@@ -88,7 +88,7 @@ async function generateAiCover(article,generated,itemId){
  return await uploadNewsImage(bytes,itemId,"image/jpeg","jpg")
 }
 async function createDraftCover(item){
- const source=safeImage(item.source_image_url||item.cover_image_url||"");
+ const source=safeImage(item.source_image_url||"");
  if(source){
   await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({cover_image_url:source,cover_image_kind:"source",updated_at:new Date().toISOString()})});
   return {ok:true,kind:"source"}
@@ -112,8 +112,9 @@ async function processOne(item){
  await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ai_attempts:attempts,last_ai_attempt_at:new Date().toISOString(),status:"needs_ai",ai_error:null,updated_at:new Date().toISOString()})});
  try{
   const generated=await ai(item);
-  const sourceImage=safeImage(item.source_image_url||item.cover_image_url||"");
-  let image=sourceImage,kind=sourceImage?"source":"default",coverError=null;
+  const sourceImage=safeImage(item.source_image_url||"");
+  const existingCover=safeImage(item.cover_image_url||"");
+  let image=sourceImage||existingCover,kind=sourceImage?"source":(existingCover?(item.cover_image_kind||"generated"):"default"),coverError=null;
   if(!image){
    try{image=await generateAiCover(item,generated,item.id);if(image)kind="generated"}
    catch(e){coverError=text(e&&e.message||e,320);console.warn("[AtrakNewsEngine] AI image fallback:",coverError)}
@@ -149,7 +150,7 @@ async function listData(){
  const items=r[0]||[],runs=r[1]||[],settings=r[2]?.[0]||{enabled:true,interval_minutes:180,max_items_per_run:5};
  const fallback={all:items.length,draft:0,needs_ai:0,published:0,rejected:0,error:0};
  items.forEach(x=>{if(fallback[x.status]!==undefined)fallback[x.status]++});
- const value=(i,key)=>Number.isFinite(Number(r[i]))?Number(r[i]):fallback[key]||0;
+ const value=(i,key)=>r[i]!==null&&r[i]!==undefined&&Number.isFinite(Number(r[i]))?Number(r[i]):fallback[key]||0;
  return {
   items,runs,settings,
   counts:{all:value(3,"all"),draft:value(4,"draft"),needs_ai:value(5,"needs_ai"),published:value(6,"published"),rejected:value(7,"rejected"),error:value(8,"error")},
