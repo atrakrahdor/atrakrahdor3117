@@ -2640,7 +2640,7 @@
       },
       "assets/css/atrak-seo-landing.css": {
         "bytes": 6391,
-        "sha256": "114ef49b2e6bc240856d48c0b772563a8e062233a9f769a57c9e9171c8f610cc"
+        "sha256": "e633caf38bbac077626fe6867b9ec70ffd210890765d42d5085da26d8f69021e"
       },
       "sitemap.xml": {
         "bytes": 2055,
@@ -2652,31 +2652,31 @@
       },
       "school/index.html": {
         "bytes": 10077,
-        "sha256": "b23fd2c154867f6f8f5e51589f90fab1d4928e7afc461abca754d35c0f5e33be"
+        "sha256": "b33d1f7ed2e896e7470c2723b008896b9432c1ebbb2adf2bb775990a9b4ab352"
       },
       "distance-education/index.html": {
         "bytes": 11086,
-        "sha256": "e0d4e4a668d32412f315d5f988e9ac70e6fba88286e741f72162a743f9194ba5"
+        "sha256": "8f1386ca4d4cb8c64458b4d8ad7636e7e054cad845da3c5b23ffa48a571540a3"
       },
       "grades/index.html": {
         "bytes": 10695,
-        "sha256": "82754746227a49d0bb9216a312152a3ea6f70a2efef0de9f578e74b40296409b"
+        "sha256": "ede69d719696de89a8739c131fef88e1cbdede6927081054f16cf8d6b0fba299"
       },
       "learning-resources/index.html": {
         "bytes": 10277,
-        "sha256": "974b719dafef998e77c6e2b7b898fb90a5bb1a2e97b99ffe9358408211f0921c"
+        "sha256": "731f9d33c7a66f172cc366b7df0f79020b2193e9bb531a9479666327c752f567"
       },
       "faq/index.html": {
         "bytes": 12272,
-        "sha256": "745ede32af055a3f3eb35d9c311ac741a14085ed4c4683ad3350bfc3a40954de"
+        "sha256": "a913595a1c5556b7231af24cf0f40f6cf574dc1afab8d7bacd8efeabd7cb0fc4"
       },
       "contact/index.html": {
         "bytes": 9938,
-        "sha256": "b4c7bf69530431c9b1c09efb1e2485825813cc93a5d74d0ada395f917a2ca022"
+        "sha256": "f8f1c0e1dbb60cd1b0dce8df0a268bcb7af621d570f3908e8cf02fdd15484a85"
       },
       "study-with-low-internet/index.html": {
         "bytes": 11750,
-        "sha256": "df8e54de0bad7e3593e9e5516f8349c58b1865a0e09fa26a07d8de07f80d0884"
+        "sha256": "7320ed94bc885b1655244841ab74ee5baceddeea465424540995228d2ceab287"
       }
     },
     "html_after_bytes": 121176,
