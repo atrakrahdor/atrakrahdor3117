@@ -224,8 +224,9 @@ function validateSEO() {
   const robotsFile = readText('robots.txt');
   if (!robotsFile.includes('Sitemap: https://atrakrahdor.github.io/atrakrahdor3117/sitemap.xml')) addError('نشانی sitemap در robots.txt نادرست است.');
   if ((sitemapFile.match(/<loc>/g) || []).length !== 31) addError('تعداد URLهای sitemap باید شامل صفحه اصلی و ۳۰ مسیر عمومی باشد.');
+  const seoBaseUrl = 'https://atrakrahdor.github.io/atrakrahdor3117/';
   for (const route of ['school','faq','news-archive','maghta-m1-p7','maghta-m2-p12','report-problem']) {
-    if (!sitemapFile.includes(`${'https://atrakrahdor.github.io/atrakrahdor3117/'}?page=${route}`)) addError(`مسیر عمومی در sitemap وجود ندارد: ${route}`);
+    if (!sitemapFile.includes(`${seoBaseUrl}?page=${route}`)) addError(`مسیر عمومی در sitemap وجود ندارد: ${route}`);
   }
 
   const temporaryOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'atrak-seo-check-'));
