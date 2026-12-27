@@ -1661,7 +1661,8 @@
       if (action === 'register' || action === 'login') { renderAuth(action); return; }
       if (action === 'school-login') {
         closePortal();
-        if (typeof window.promptStudentLogin === 'function') window.promptStudentLogin();
+        var schoolLogin = window.__atrakOriginalPromptStudentLogin;
+        if (typeof schoolLogin === 'function') schoolLogin();
         return;
       }
       if (action === 'logout') {
@@ -1853,20 +1854,21 @@
     var originalPrompt = window.promptStudentLogin;
     window.__atrakOriginalPromptStudentLogin = originalPrompt;
     var dashboardCheckInFlight = false;
-    function openVerifiedSchoolDashboardOrPrompt() {
+    function openUnifiedDashboardForCurrentAccount() {
       if (dashboardCheckInFlight) return;
       dashboardCheckInFlight = true;
-      window.openAtrakStudentDashboard(null, true).then(function (ready) {
+      // Try a verified Atrak account first, then restore the independent student account.
+      // If neither is signed in, the shared external sign-in screen also offers the Atrak login.
+      window.openUnifiedStudentDashboard(null, 'auto').then(function () {
         dashboardCheckInFlight = false;
-        if (!ready && typeof originalPrompt === 'function') originalPrompt();
-      }).catch(function () {
+      }).catch(function (error) {
         dashboardCheckInFlight = false;
+        console.warn('Unified student dashboard could not be opened:', error);
         if (typeof originalPrompt === 'function') originalPrompt();
       });
     }
     window.promptStudentLogin = function () {
-      // Verify the live Supabase session first; a local display snapshot alone is never enough.
-      openVerifiedSchoolDashboardOrPrompt();
+      openUnifiedDashboardForCurrentAccount();
     };
     var originalNavigate = window.navigateTo;
     if (typeof originalNavigate === 'function') {
@@ -1874,9 +1876,7 @@
         var params = new URLSearchParams(window.location.search);
         var embedded = params.get('student-frame') === '1';
         if (!embedded && isLegacyStudentRoute(viewKey)) {
-          // A just-completed login may not yet have a local "verified" display flag.
-          // Ask Supabase to verify it now, then enter the unified dashboard.
-          openVerifiedSchoolDashboardOrPrompt();
+          openUnifiedDashboardForCurrentAccount();
           return;
         }
         return originalNavigate.apply(this, arguments);
