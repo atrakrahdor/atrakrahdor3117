@@ -293,9 +293,9 @@ async function handleClick(e){
   setBusy(btn,true,action==='publish'?'در حال انتشار…':'در حال ذخیره…');
   try{
    var payload=getEditorPayload();await call('update',Object.assign({id:item.id},payload));
-   if(action==='publish'){await call('publish',{id:item.id});setMessage('خبر با موفقیت در بخش اخبار عمومی اترک منتشر شد.','success')}
-   else setMessage('تغییرات پیش‌نویس ذخیره شد.','success');
+   if(action==='publish')await call('publish',{id:item.id});
    await reload(item.id);
+   setMessage(action==='publish'?'خبر با موفقیت در بخش اخبار عمومی اترک منتشر شد.':'تغییرات پیش‌نویس ذخیره شد.','success');
   }catch(err){setMessage(err.message||'ذخیره یا انتشار ناموفق بود.','error')}
   finally{setBusy(btn,false,action==='publish'?'تأیید و انتشار':'ذخیرهٔ تغییرات')}
   return;
