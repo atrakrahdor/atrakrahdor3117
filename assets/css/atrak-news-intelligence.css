@@ -194,3 +194,39 @@ body.anie-lock{overflow:hidden!important}
  .anie-editor-actions .anie-btn-primary{margin-right:0}
  .anie-footer{padding:8px 12px;font-size:8px}
 }
+
+
+/* Automatic Ministry news collection controls */
+.anie-settings{
+  position:relative;display:block;margin:0 20px 12px;padding:0 13px;
+  border:1px solid var(--anie-line);border-radius:12px;background:#fff;color:#5f4c68;
+}
+.anie-settings summary{
+  padding:10px 2px;color:#75447f;font-size:11px;font-weight:900;cursor:pointer;list-style:none;
+}
+.anie-settings summary::-webkit-details-marker{display:none}
+.anie-settings summary:after{content:"＋";float:left;color:#b24b93;font-weight:900}
+.anie-settings[open] summary:after{content:"−"}
+.anie-settings-body{
+  display:grid;grid-template-columns:1.2fr 1fr 1fr auto;align-items:end;gap:12px;
+  padding:0 0 12px;
+}
+.anie-settings-body>label{display:grid;gap:5px;color:#66566f;font-size:10px;font-weight:850}
+.anie-settings-body .anie-input{min-height:34px}
+.anie-settings-toggle{display:flex!important;align-items:center;gap:8px;min-height:36px}
+.anie-settings-toggle input{width:17px;height:17px;accent-color:#c63d91}
+.anie-settings-body .anie-btn{min-height:34px;white-space:nowrap}
+[data-theme="dark"] .anie-settings,body.dark-mode .anie-settings,html.dark-mode .anie-settings{
+  background:#211a2b;border-color:rgba(226,202,234,.14);color:#e8ddec;
+}
+[data-theme="dark"] .anie-settings summary,body.dark-mode .anie-settings summary,html.dark-mode .anie-settings summary,
+[data-theme="dark"] .anie-settings-body>label,body.dark-mode .anie-settings-body>label,html.dark-mode .anie-settings-body>label{color:#d9c8e0}
+@media(max-width:900px){
+ .anie-settings-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .anie-settings{margin:0 12px 10px;padding:0 10px}
+ .anie-settings-body{grid-template-columns:minmax(0,1fr);gap:9px}
+ .anie-settings-body .anie-btn{width:100%}
+}
+
