@@ -266,14 +266,18 @@ async function handleClick(e){
   return;
  }
  if(action==='repair_cover'){
-  setBusy(btn,true,'در حال تکمیل تصویر…');setMessage('در حال بازیابی تصویر رسمی یا ساخت تصویر مفهومی برای یک پیش‌نویس ناقص…','info');
+  setBusy(btn,true,'در حال تکمیل تصاویر…');setMessage('در حال بازیابی تصویر رسمی یا ساخت تصویر مفهومی برای حداکثر دو پیش‌نویس…','info');
   try{
-   var repaired=await call('repair_covers');await reload(repaired.id||state.selectedId);
+   var repaired=await call('repair_covers');await reload(state.selectedId);
    if(!repaired.attempted)setMessage(repaired.message||'تصویر همهٔ پیش‌نویس‌ها تکمیل است.','success');
-   else if(repaired.ok)setMessage('تصویرهای این مرحله پردازش شدند؛ موفق: ؛ باقی‌مانده: '+faNum(repaired.remaining||0),'success');
-   else setMessage('این تصویر ساخته نشد: '+(repaired.error||'خطای نامشخص')+'؛ امکان تلاش مجدد از داخل همان خبر وجود دارد.','warning');
-  }catch(err){setMessage(err.message||'تکمیل تصویر ناموفق بود.','error')}
-  finally{setBusy(btn,false,'▧ تکمیل یک تصویر ناقص')}
+   else{
+    var statusText='این مرحله: '+faNum(repaired.succeeded||0)+' تصویر تکمیل شد';
+    if(repaired.failed)statusText+=' و '+faNum(repaired.failed)+' مورد ناموفق بود';
+    statusText+='؛ تصاویر باقی‌مانده: '+faNum(repaired.remaining||0);
+    setMessage(statusText,repaired.failed?'warning':'success');
+   }
+  }catch(err){setMessage(err.message||'تکمیل تصاویر ناموفق بود.','error')}
+  finally{setBusy(btn,false,'▧ تکمیل حداکثر ۲ تصویر ناقص')}
   return;
  }
  var item=state.items.find(function(x){return x.id===state.selectedId});if(!item){setMessage('ابتدا یک خبر را از فهرست انتخاب کنید.','error');return}
