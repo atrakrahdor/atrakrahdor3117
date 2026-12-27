@@ -2515,8 +2515,8 @@
         "sha256": "befb69ba2550898257da05b344599903eb4a9f467b02099730339cc20b1b0c9e"
       },
       "tools/verify-release.js": {
-        "bytes": 18208,
-        "sha256": "0dca24722910e7c65141ecf6eeb18e0a8fbec8fef32688d31bb46c204fa1eb54"
+        "bytes": 18201,
+        "sha256": "bc725691cb03f514252c44630f336607a7956467aa347ac5bc77392a5961f474"
       },
       ".github/workflows/pages.yml": {
         "bytes": 1222,
@@ -2667,8 +2667,8 @@
         "sha256": "c29e6b6b7cea24cb18483af4174aba386efe18b241fc940eed7043265952eed6"
       },
       "faq/index.html": {
-        "bytes": 11687,
-        "sha256": "0f0092d5ecd31d64961be0cdec41e40a7467b24418542222a8e3ce880b9fea9b"
+        "bytes": 11712,
+        "sha256": "ba45ed8ab7bdd0cc33b6b2cc6976b0610104dad514c0132519cd781d9c5422db"
       },
       "contact/index.html": {
         "bytes": 9378,
