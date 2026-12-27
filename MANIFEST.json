@@ -2511,8 +2511,8 @@
         "sha256": "79a70ce85799016e6252b23a9b10245fdd283a8127409b1122a88ab660ef90f4"
       },
       "index.html": {
-        "bytes": 126077,
-        "sha256": "a531f7973b60e86479d22dae75e48a174ee4f5be55e42bc47e2c179c7ce5d352"
+        "bytes": 126272,
+        "sha256": "e93b1dfe74e1dd2319cd1db6335dd7212fd57f3b1c8553b1f7c16dc53be5886d"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2531,8 +2531,8 @@
         "sha256": "12274c6daa19dc059322a1ad471f9e2ead08f7aabaae327654bb21050b4a1920"
       },
       "js/atrak-inline-runtime/runtime-001-atrak-bundle.js": {
-        "bytes": 1078846,
-        "sha256": "d877a772054d3845e1dc89b6329c46bfe375b88afe3d1d7a0809f41d627e7557"
+        "bytes": 1088495,
+        "sha256": "6f2285ce6e3c1170165ab473986a0bd89aa648d5ce07c654f091e8f4ac4dd3dd"
       },
       "js/atrak-inline-runtime/runtime-015-atrak-services-card-refresh.js": {
         "bytes": 7319,
@@ -2623,16 +2623,16 @@
         "sha256": "883545659c2c370a938f04e39c08d6fea764aa5952216039deb7e4e400f0205b"
       },
       "js/atrak-text-persistence-repair.js": {
-        "bytes": 25785,
-        "sha256": "eaf6d59835a1300a0ef9417cf31545525767f5a5fadd6bfa9c86e4818eb7bdfa"
+        "bytes": 26465,
+        "sha256": "baff67dd5fd4f763417e4cc2dbe61457455a0f8043cc5c58c0c88e3d50e0f6c7"
       },
       "supabase/migrations/20261225183051_dedicated_main_text_edits_and_storage_validation.sql": {
         "bytes": 2605,
         "sha256": "f47b849c078e20e0a7830b87c5d4e600d563e87b52df8e3916b4b498870b8093"
       },
       "TEXT-PERSISTENCE-VALIDATION_FA.md": {
-        "bytes": 5978,
-        "sha256": "e38a6357d9747bb92b5b016a734e72d81a505ef0eff3a761ea745ed109926400"
+        "bytes": 9430,
+        "sha256": "d79dbde9b8013c028e2782984c4fad6bef73eda16108d14ff45638cba835131e"
       },
       "assets/css/atrak-news-intelligence.css": {
         "bytes": 37584,
@@ -2685,6 +2685,10 @@
       "assets/css/atrak-external-student-portal.css": {
         "bytes": 232606,
         "sha256": "13283da515d082303d75536695c74bde3d16e1ae06cbd8371665080f3e4ed8e0"
+      },
+      "js/atrak-question-text-persistence.js": {
+        "bytes": 7986,
+        "sha256": "0f2219537d7c09049fdd607f196a5bf17eb06463dbb1c9eeee613ef65a92f299"
       }
     },
     "html_after_bytes": 121176,
@@ -3062,5 +3066,15 @@
     "onboarding_exit": "Return-to-site control closes the dashboard overlay.",
     "account_restore": "Header entry and protected legacy routes first attempt server-verified Atrak access, then restore authenticated external student access; no-auth users receive the shared login with a direct route to Atrak login.",
     "homepage_entry": "The public homepage menu and login-success notice direct students to the unified dashboard; old LMS naming removed from student-facing entry labels."
+  },
+  "question_text_persistence": {
+    "version": "1.0.0",
+    "question_records": "questions_lesson_<lesson-id> — admin-only writes with server read-back verification",
+    "dynamic_page_text": "lms_edits_<page-key> — verified admin writes, public member reads",
+    "restore_safety": "Admin editing stays locked until saved public page text has been restored; saving is blocked if that restore fails.",
+    "loading_feedback": "Question chapter spinner, slow-connection message, 15-second network timeout, visible retry action.",
+    "recovery": "Failed question-bank saves retain a device-local backup for the admin and restore the previous confirmed cache.",
+    "realtime_public_read": "site_state and site_text_edits are members of supabase_realtime; public SELECT remains RLS-limited to published content.",
+    "updated_at": "2026-12-27"
   }
 }
