@@ -237,11 +237,11 @@ function validateSEO() {
     if (!sitemapFile.includes(`<loc>${seoBaseUrl}${slug}/</loc>`)) addError(`صفحهٔ محتوایی در sitemap وجود ندارد: ${slug}`);
     const page = readText(`${slug}/index.html`);
     if (!page.includes(`<link rel="canonical" href="${seoBaseUrl}${slug}/">`)) addError(`canonical صفحهٔ مستقل نادرست است: ${slug}`);
-    if (!/<h1(?:\\s|>)/i.test(page)) addError(`عنوان اصلی H1 در صفحهٔ مستقل وجود ندارد: ${slug}`);
+    if (!/<h1(?:\s|>)/i.test(page)) addError(`عنوان اصلی H1 در صفحهٔ مستقل وجود ندارد: ${slug}`);
     if (!/<meta name="description" content="[^"]{70,}">/i.test(page)) addError(`توضیح متای صفحهٔ مستقل کوتاه یا ناقص است: ${slug}`);
-    const title = page.match(/<title>(.*?)<\\/title>/i)?.[1] || '';
+    const title = page.match(/<title>(.*?)<\/title>/i)?.[1] || '';
     if (!title || title.length > 75) addError(`عنوان صفحهٔ مستقل نامعتبر است: ${slug}`);
-    const jsonLd = page.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i);
+    const jsonLd = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
     if (!jsonLd) addError(`دادهٔ ساختاریافتهٔ JSON-LD در صفحه وجود ندارد: ${slug}`);
     else { try { JSON.parse(jsonLd[1]); } catch (error) { addError(`JSON-LD صفحه معتبر نیست: ${slug}: ${error.message}`); } }
   }
