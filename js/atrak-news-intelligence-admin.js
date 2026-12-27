@@ -72,6 +72,22 @@ function renderRuns(){
   box.append(row);
  });
 }
+function renderSettings(){
+ if(!root)return;
+ var enabled=root.querySelector('[data-news-engine-enabled]');
+ var interval=root.querySelector('[data-news-engine-interval]');
+ var maximum=root.querySelector('[data-news-engine-max]');
+ var note=root.querySelector('[data-news-engine-schedule]');
+ var settings=state.settings||{};
+ if(enabled)enabled.checked=settings.enabled!==false;
+ if(interval)interval.value=String(Number(settings.interval_minutes)||180);
+ if(maximum)maximum.value=String(Math.max(1,Math.min(20,Number(settings.max_items_per_run)||8)));
+ if(note){
+  var mins=Number(settings.interval_minutes)||180;
+  var every=mins%60===0?(mins/60)+' ساعت':mins+' دقیقه';
+  note.textContent=settings.enabled===false?'دریافت خودکار خاموش است':'بررسی زمان‌بندی فعال · گردآوری هر '+every;
+ }
+}
 function clearEditor(){
  state.selectedId=null;
  var editor=root.querySelector('[data-news-engine-editor]');
@@ -134,7 +150,7 @@ async function reload(selectId){
  state.loading=true;setMessage('در حال دریافت فهرست خبرها…','info');
  try{
   var data=await call('list');state.items=data.items||[];state.runs=data.runs||[];state.counts=data.counts||{};state.settings=data.settings||{};
-  renderStats();renderList();renderRuns();
+  renderStats();renderList();renderRuns();renderSettings();
   var target=selectId||state.selectedId;var item=target&&state.items.find(x=>x.id===target);
   if(item)renderEditor(item);else if(!state.selectedId||!state.items.some(x=>x.id===state.selectedId))clearEditor();
   setMessage('اطلاعات با موفقیت به‌روز شد.','success');
@@ -144,7 +160,7 @@ async function reload(selectId){
 function buildPanel(){
  if(root)return root;
  root=el('div','anie-overlay');root.id='atrakNewsEngineOverlay';root.hidden=true;
- root.innerHTML='<div class="anie-dialog" role="dialog" aria-modal="true" aria-labelledby="anieTitle"><header class="anie-header"><div class="anie-brand"><span class="anie-brand-icon">✦</span><div><span class="anie-eyebrow">ATRAK · INTELLIGENT NEWSROOM</span><h2 id="anieTitle">تحریریه هوشمند اترک</h2><p>گردآوری رسمی، آماده‌سازی هوشمند، انتشار با تأیید مدیر</p></div></div><div class="anie-header-actions"><button type="button" class="anie-btn anie-btn-ghost" data-action="refresh">به‌روزرسانی</button><button type="button" class="anie-close" data-action="close" aria-label="بستن">×</button></div></header><div class="anie-toolbar"><div class="anie-source-status"><span class="anie-live-dot"></span><span>منبع اصلی: روابط عمومی رسمی وزارت آموزش‌وپرورش</span><a href="https://t.me/irimedu" target="_blank" rel="noopener noreferrer">مشاهده کانال رسمی ↗</a></div><div class="anie-toolbar-actions"><button type="button" class="anie-btn anie-btn-primary" data-action="collect">دریافت اخبار جدید</button><span class="anie-interval-note">اجرای دستی؛ زمان‌بندی خودکار هنوز تأیید نشده</span></div></div><div class="anie-message" data-news-engine-message hidden></div><div class="anie-stats" data-news-engine-stats></div><div class="anie-content-grid"><section class="anie-list-pane"><div class="anie-section-heading"><div><h3>صف خبرها</h3><p>خبرهای دریافت‌شده و پیش‌نویس‌های آماده انتشار</p></div><span class="anie-count" data-news-engine-count>۰ خبر</span></div><div class="anie-list" data-news-engine-list></div><div class="anie-history"><h4>گزارش آخرین اجراها</h4><div data-news-engine-runs></div></div></section><aside class="anie-editor-pane is-empty" data-news-engine-editor><div class="anie-empty-editor"><span class="anie-empty-icon">✦</span><strong>یک خبر را انتخاب کنید</strong><small>پیش‌نویس را ببینید، ویرایش کنید و پس از بررسی منتشر کنید.</small></div></aside></div><footer class="anie-footer"><span>هیچ خبری بدون تأیید مدیر منتشر نمی‌شود.</span><span>اخبار رسمی · جلوگیری از تکرار · بازبینی انسانی</span></footer></div>';
+ root.innerHTML='<div class="anie-dialog" role="dialog" aria-modal="true" aria-labelledby="anieTitle"><header class="anie-header"><div class="anie-brand"><span class="anie-brand-icon">✦</span><div><span class="anie-eyebrow">ATRAK · INTELLIGENT NEWSROOM</span><h2 id="anieTitle">تحریریه هوشمند اترک</h2><p>گردآوری رسمی، آماده‌سازی هوشمند، انتشار با تأیید مدیر</p></div></div><div class="anie-header-actions"><button type="button" class="anie-btn anie-btn-ghost" data-action="refresh">به‌روزرسانی</button><button type="button" class="anie-close" data-action="close" aria-label="بستن">×</button></div></header><div class="anie-toolbar"><div class="anie-source-status"><span class="anie-live-dot"></span><span>منبع اصلی: روابط عمومی رسمی وزارت آموزش‌وپرورش</span><a href="https://t.me/irimedu" target="_blank" rel="noopener noreferrer">مشاهده کانال رسمی ↗</a></div><div class="anie-toolbar-actions"><button type="button" class="anie-btn anie-btn-primary" data-action="collect">دریافت اخبار جدید</button><span class="anie-interval-note" data-news-engine-schedule>زمان‌بندی خودکار فعال است</span></div></div><details class="anie-settings"><summary>تنظیمات گردآوری خودکار</summary><div class="anie-settings-body"><label class="anie-settings-toggle"><input type="checkbox" data-news-engine-enabled><span>دریافت خودکار خبرها فعال باشد</span></label><label>فاصلهٔ گردآوری<select class="anie-input" data-news-engine-interval><option value="60">هر ۱ ساعت</option><option value="180">هر ۳ ساعت</option><option value="360">هر ۶ ساعت</option><option value="720">هر ۱۲ ساعت</option><option value="1440">هر ۲۴ ساعت</option></select></label><label>حداکثر خبر در هر اجرا<input class="anie-input" type="number" min="1" max="20" step="1" value="8" data-news-engine-max></label><button type="button" class="anie-btn anie-btn-primary" data-action="save-settings">ذخیره تنظیمات</button></div></details><div class="anie-message" data-news-engine-message hidden></div><div class="anie-stats" data-news-engine-stats></div><div class="anie-content-grid"><section class="anie-list-pane"><div class="anie-section-heading"><div><h3>صف خبرها</h3><p>خبرهای دریافت‌شده و پیش‌نویس‌های آماده انتشار</p></div><span class="anie-count" data-news-engine-count>۰ خبر</span></div><div class="anie-list" data-news-engine-list></div><div class="anie-history"><h4>گزارش آخرین اجراها</h4><div data-news-engine-runs></div></div></section><aside class="anie-editor-pane is-empty" data-news-engine-editor><div class="anie-empty-editor"><span class="anie-empty-icon">✦</span><strong>یک خبر را انتخاب کنید</strong><small>پیش‌نویس را ببینید، ویرایش کنید و پس از بررسی منتشر کنید.</small></div></aside></div><footer class="anie-footer"><span>هیچ خبری بدون تأیید مدیر منتشر نمی‌شود.</span><span>اخبار رسمی · جلوگیری از تکرار · بازبینی انسانی</span></footer></div>';
  document.body.append(root);
  root.addEventListener('click',handleClick);
  root.addEventListener('change',function(e){if(e.target&&e.target.dataset.filter){state.filter=e.target.dataset.filter;renderStats();renderList()}});
@@ -163,6 +179,18 @@ async function handleClick(e){
  var action=btn.dataset.action;
  if(action==='close'){closePanel();return}
  if(action==='refresh'){await reload();return}
+ if(action==='save-settings'){
+  var enabledField=root.querySelector('[data-news-engine-enabled]');
+  var intervalField=root.querySelector('[data-news-engine-interval]');
+  var maxField=root.querySelector('[data-news-engine-max]');
+  var payload={enabled:!!(enabledField&&enabledField.checked),interval_minutes:Number(intervalField&&intervalField.value)||180,max_items_per_run:Number(maxField&&maxField.value)||8};
+  if(payload.max_items_per_run<1||payload.max_items_per_run>20){setMessage('حداکثر تعداد خبر باید بین ۱ تا ۲۰ باشد.','error');return}
+  btn.disabled=true;btn.textContent='در حال ذخیره…';
+  try{await call('settings',payload);await reload();setMessage('تنظیمات دریافت خودکار ذخیره شد.','success')}
+  catch(err){setMessage(err.message||'ذخیره تنظیمات ناموفق بود.','error')}
+  finally{btn.disabled=false;btn.textContent='ذخیره تنظیمات'}
+  return;
+ }
  if(action==='collect'){
   btn.disabled=true;btn.textContent='در حال دریافت…';setMessage('در حال بررسی منابع رسمی وزارت و آماده‌سازی خبرهای تازه…','info');
   try{var result=await call('collect');await reload();setMessage('گردآوری پایان یافت: '+(result.posts_found||0)+' خبر بررسی شد، '+(result.drafts_created||0)+' پیش‌نویس آماده شد، '+(result.duplicates_skipped||0)+' مورد تکراری بود.',result.status==='success'?'success':'error');}
