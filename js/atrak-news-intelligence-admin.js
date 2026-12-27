@@ -161,7 +161,7 @@ function renderEditor(item){
  var sourceText=el('div','anie-source-copy');sourceText.append(el('strong','','منبع اصلی خبر'),el('span','',item.source_name||'مرکز اطلاع‌رسانی و روابط عمومی وزارت آموزش‌وپرورش'));
  var sourceLink=el('a','anie-source-link','بازکردن منبع اصلی ↗');sourceLink.href=safeSource(item);sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceText.append(sourceLink);source.append(sourceText);editor.append(source);
  var quality=qualityChecks(item),qbox=el('section','anie-quality');
- var qhead=el('div','anie-quality-head');qhead.append(el('div','',el('strong','','چک‌لیست آمادگی انتشار')));qhead.append(el('strong','anie-quality-score',faNum(quality.score)+'٪'));qbox.append(qhead);
+ var qhead=el('div','anie-quality-head');var qtitle=el('div','');qtitle.append(el('strong','','چک‌لیست آمادگی انتشار'));qhead.append(qtitle);qhead.append(el('strong','anie-quality-score',faNum(quality.score)+'٪'));qbox.append(qhead);
  var meter=el('div','anie-quality-meter'),fill=el('span','');fill.style.width=quality.score+'%';meter.append(fill);qbox.append(meter);
  var checks=el('div','anie-quality-checks');quality.checks.forEach(function(c){var itemNode=el('span','anie-quality-check '+(c.ok?'is-ok':'is-pending'));itemNode.append(el('span','',c.ok?'✓':'○'),el('span','',c.label));checks.append(itemNode)});qbox.append(checks);
  var warn=el('p','anie-quality-note','این شاخص فقط کامل‌بودن اجزای خبر را می‌سنجد؛ صحت ادعاها باید با متن منبع بررسی شود.');qbox.append(warn);editor.append(qbox);
