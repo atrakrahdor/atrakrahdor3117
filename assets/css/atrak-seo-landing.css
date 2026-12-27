@@ -44,3 +44,62 @@ a{color:inherit}
 @media(max-width:780px){.seo-top-inner{align-items:flex-start;flex-direction:column;padding:12px 16px}.seo-nav{gap:3px}.seo-wrap{margin:20px auto;padding:0 12px 34px}.seo-main{grid-template-columns:1fr}.seo-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-hero{border-radius:21px}.seo-article{border-radius:18px}}
 @media(max-width:460px){.seo-aside{grid-template-columns:1fr}.seo-nav a{padding:5px 8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Primary route back to the main Atrak website — intentionally first in every SEO landing page. */
+.seo-main-entry{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-height:94px;
+  margin:0 0 23px;
+  padding:19px 25px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:20px;
+  background:linear-gradient(112deg,#17243a 0%,#263a57 100%);
+  color:#fff;
+  text-decoration:none;
+  box-shadow:0 12px 30px rgba(23,36,58,.12);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.seo-main-entry:before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:4px;
+  background:#e9a1bd;
+  opacity:.95;
+}
+.seo-main-entry:hover{
+  transform:translateY(-2px);
+  border-color:rgba(233,161,189,.5);
+  box-shadow:0 17px 36px rgba(23,36,58,.17);
+}
+.seo-main-entry:focus-visible{
+  outline:3px solid #d94f83;
+  outline-offset:3px;
+}
+.seo-main-entry__copy{display:grid;gap:2px;min-width:0}
+.seo-main-entry__eyebrow{font-size:11px;font-weight:800;letter-spacing:.02em;color:#f0bfd0}
+.seo-main-entry__title{font-size:clamp(17px,2.1vw,22px);font-weight:900;line-height:1.55;color:#fff}
+.seo-main-entry__hint{font-size:12px;line-height:1.8;color:rgba(255,255,255,.72)}
+.seo-main-entry__arrow{
+  flex:0 0 46px;
+  width:46px;height:46px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.27);
+  border-radius:50%;
+  color:#fff;
+  font-size:24px;
+  line-height:1;
+  transition:transform .2s ease,background .2s ease;
+}
+.seo-main-entry:hover .seo-main-entry__arrow{transform:translateX(-3px);background:rgba(255,255,255,.1)}
+@media(max-width:520px){
+  .seo-main-entry{min-height:84px;padding:15px 17px;border-radius:17px;gap:12px}
+  .seo-main-entry__hint{font-size:11px}
+  .seo-main-entry__arrow{flex-basis:40px;width:40px;height:40px;font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.seo-main-entry,.seo-main-entry__arrow{transition:none}.seo-main-entry:hover{transform:none}}
