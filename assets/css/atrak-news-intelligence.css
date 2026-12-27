@@ -354,3 +354,8 @@ body.anie-lock{overflow:hidden!important}
 .anie-system-pill.is-online i{background:#48d6a0;box-shadow:0 0 0 4px rgba(72,214,160,.12)}
 .anie-system-pill.is-offline i{background:#f06f83;box-shadow:0 0 0 4px rgba(240,111,131,.13)}
 .anie-system-pill.is-checking i{background:#e5ba69;box-shadow:0 0 0 4px rgba(229,186,105,.12)}
+
+/* Crawlable news title links: preserve the existing editorial card appearance. */
+.atrak-news-crawl-link{color:inherit;text-decoration:none}
+.atrak-news-crawl-link:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.atrak-news-crawl-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
