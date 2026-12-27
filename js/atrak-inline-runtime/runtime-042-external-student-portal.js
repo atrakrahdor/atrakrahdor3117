@@ -31,7 +31,10 @@
     newsFetchError: '',
     currentSitePage: null,
     sitePageReturnView: 'overview',
-    currentNewsItem: null
+    currentNewsItem: null,
+    accountType: 'external',
+    schoolUser: null,
+    requestedView: 'overview'
   };
 
   function escapeHtml(value) {
@@ -150,7 +153,7 @@
     return root;
   }
 
-  function openPortal(trigger) {
+  function openPortalShell(trigger) {
     if (trigger && typeof trigger.focus === 'function') state.lastTrigger = trigger;
     else if (document.activeElement && document.activeElement !== document.body) state.lastTrigger = document.activeElement;
     var root = getRoot();
@@ -165,17 +168,110 @@
         loadDashboardNews(true);
       }
     }, 180000);
-    state.profile = readPreviewProfile();
-    state.membership = null;
-    state.accessStatus = 'preview';
-    state.currentCourse = null;
-    if (state.profile && Number(state.profile.grade) >= 7 && Number(state.profile.grade) <= 12) {
-      renderDashboard('overview');
-      loadSharedCourseImages();
-      loadDashboardNews(true);
-    } else renderOnboarding();
     var closeButton = root.querySelector('[data-ext-close]');
     if (closeButton) closeButton.focus();
+    return root;
+  }
+
+  function showPortalLoading(message) {
+    var main = document.getElementById('atrakExtMain');
+    if (main) main.innerHTML = '<div class="atrak-ext-loading"><span class="atrak-ext-spinner"></span><strong>' +
+      escapeHtml(message || 'در حال بررسی حساب دانش‌آموزی…') + '</strong></div>';
+  }
+
+  function openPortal(trigger) {
+    openPortalShell(trigger);
+    state.accountType = 'external';
+    state.schoolUser = null;
+    state.profile = null;
+    state.membership = null;
+    state.accessStatus = 'unknown';
+    state.currentCourse = null;
+    state.currentView = 'overview';
+    showPortalLoading('در حال بررسی حساب دانش‌آموز آزاد…');
+    restoreExternalSession();
+  }
+
+  async function verifySchoolStudentSession() {
+    try {
+      if (typeof window.getStudentAuthClient !== 'function') return false;
+      var client = window.getStudentAuthClient();
+      var auth = await client.auth.getUser();
+      var user = auth && auth.data && auth.data.user;
+      if (auth.error || !user || !user.id) return false;
+
+      // The server re-checks the current approval status; browser snapshots are display-only.
+      var verification = await client.functions.invoke('student-national-id-auth', {
+        body: { action: 'session_status' }
+      });
+      if (verification.error || !verification.data || verification.data.ok !== true ||
+          verification.data.status !== 'approved') return false;
+
+      var metadata = user.user_metadata || {};
+      var name = String((verification.data.profile && verification.data.profile.full_name) ||
+        metadata.full_name || 'دانش‌آموز').trim();
+      window.__atrakStudentAuthVerified = true;
+      state.accountType = 'school';
+      state.schoolUser = user;
+      state.email = user.email || '';
+      state.draftName = name;
+      state.profile = {
+        user_id: user.id,
+        full_name: name,
+        grade: Number(metadata.dashboard_grade) || null,
+        field_of_study: String(metadata.dashboard_field_of_study || ''),
+        school_name: 'مدرسه اترک'
+      };
+      state.membership = null;
+      state.accessStatus = 'school';
+      state.currentCourse = null;
+      var view = viewLabels[state.requestedView] ? state.requestedView : 'overview';
+      if (Number(state.profile.grade) >= 7 && Number(state.profile.grade) <= 12 &&
+          (Number(state.profile.grade) <= 9 || state.profile.field_of_study)) {
+        renderDashboard(view);
+        loadSharedCourseImages();
+        loadDashboardNews(true);
+      } else {
+        renderOnboarding();
+      }
+      return true;
+    } catch (error) {
+      console.warn('Atrak student session verification failed:', error);
+      return false;
+    }
+  }
+
+  async function openAtrakStudentDashboard(trigger, silent) {
+    openPortalShell(trigger);
+    state.accountType = 'school';
+    state.schoolUser = null;
+    state.profile = null;
+    state.membership = null;
+    state.accessStatus = 'unknown';
+    state.currentView = 'overview';
+    showPortalLoading('در حال بررسی دسترسی دانش‌آموز اترک…');
+    var verified = await verifySchoolStudentSession();
+    if (verified) return true;
+    window.__atrakStudentAuthVerified = false;
+    if (!silent) {
+      closePortal();
+      if (typeof window.__atrakOriginalPromptStudentLogin === 'function') {
+        window.__atrakOriginalPromptStudentLogin();
+      } else if (typeof window.promptStudentLogin === 'function') {
+        window.promptStudentLogin();
+      }
+    }
+    return false;
+  }
+
+  async function openUnifiedStudentDashboard(trigger, preferredAccount) {
+    state.requestedView = new URLSearchParams(window.location.search).get('student-view') || 'overview';
+    if (preferredAccount !== 'external') {
+      var schoolReady = await openAtrakStudentDashboard(trigger, true);
+      if (schoolReady) return true;
+    }
+    openPortal(trigger);
+    return false;
   }
 
   function closePortal() {
@@ -375,18 +471,21 @@
   async function restoreExternalSession() {
     try {
       var client = getClient();
-      var sessionResult = await client.auth.getSession();
-      if (sessionResult.error) throw sessionResult.error;
-      var session = sessionResult.data && sessionResult.data.session;
-      if (!session || !session.access_token) {
+      var authResult = await client.auth.getUser();
+      if (authResult.error) throw authResult.error;
+      var user = authResult.data && authResult.data.user;
+      if (!user || !user.id) {
         state.profile = null;
         state.membership = null;
         renderAuth('login');
-        return;
+        return false;
       }
-      state.email = (session.user && session.user.email) || '';
-      state.draftName = normalizeDisplayName(session.user && session.user.user_metadata && session.user.user_metadata.full_name);
+      state.accountType = 'external';
+      state.schoolUser = null;
+      state.email = user.email || '';
+      state.draftName = normalizeDisplayName(user.user_metadata && user.user_metadata.full_name);
       await loadProfile();
+      return true;
     } catch (error) {
       console.warn('Atrak external student session restore failed:', error);
       renderAuth('login', error.message || 'بازیابی نشست انجام نشد. دوباره وارد شوید.', 'error');
@@ -398,6 +497,7 @@
     if (main) main.innerHTML = '<div class="atrak-ext-loading"><span class="atrak-ext-spinner"></span><strong>در حال بارگذاری پروفایل آموزشی…</strong></div>';
     try {
       var data = await invokePortal({ action: 'profile_get' });
+      state.accountType = 'external';
       state.profile = data.profile || null;
       state.membership = data.membership || null;
       state.accessStatus = data.access_status || 'awaiting_payment';
@@ -405,8 +505,11 @@
       if (!state.profile) {
         renderOnboarding();
       } else {
-        renderDashboard(state.currentView || 'overview');
+        renderDashboard(viewLabels[state.requestedView] ? state.requestedView : (state.currentView || 'overview'));
+        loadSharedCourseImages();
+        loadDashboardNews(true);
       }
+      return true;
     } catch (error) {
       var text = error.message || '';
       if (/تأیید ایمیل|ایمیل حساب/.test(text)) {
@@ -439,11 +542,12 @@
       '<div class="atrak-ext-onboard-wrap" dir="rtl">' +
         '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>STUDENT PROFILE</small></span></div>' +
         '<div class="atrak-ext-onboard-progress"><span class="done"></span><span class="active"></span><span></span></div>' +
-        '<span class="atrak-ext-eyebrow">پیش‌نمایش فضای دانش‌آموز آزاد</span>' +
-        '<h1>پایه و رشتهٔ تحصیلی‌ات را انتخاب کن</h1>' +
-        '<p class="atrak-ext-muted">بدون ورود، ایمیل، رمز عبور یا ساخت حساب؛ فقط دو گزینهٔ آموزشی را انتخاب کن.</p>' +
-        '<div class="atrak-ext-message is-info">انتخاب‌ها و پروفایل فقط روی همین مرورگر ذخیره می‌شوند؛ حساب آنلاین، اشتراک یا پرداخت واقعی ایجاد نمی‌شود.</div>' +
+        '<span class="atrak-ext-eyebrow">' + (state.accountType === 'school' ? 'پروفایل دانش‌آموز اترک' : 'تکمیل حساب دانش‌آموز آزاد') + '</span>' +
+        '<h1>پروفایل آموزشی خودت را تکمیل کن</h1>' +
+        '<p class="atrak-ext-muted">پایه و رشته را یک‌بار ثبت کن تا درس‌ها و منابع مناسب حساب خودت در داشبورد نمایش داده شوند.</p>' +
+        (message ? '<div class="atrak-ext-message is-info">' + escapeHtml(message) + '</div>' : '') +
         '<form class="atrak-ext-profile-form" data-ext-profile-form>' +
+          '<label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" type="text" autocomplete="name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || state.draftName || '') + '" placeholder="نام کامل دانش‌آموز"></label>' +
           '<div class="atrak-ext-field-grid">' +
             '<label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>' +
               [7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (grade === n ? ' selected' : '') + '>پایهٔ ' + ['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7] + '</option>'; }).join('') +
@@ -451,7 +555,7 @@
             '<label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"' + (grade <= 9 ? ' disabled' : '') + ' required>' + trackOptions(grade, field) + '</select></label>' +
           '</div>' +
           '<div class="atrak-ext-message" data-ext-message hidden></div>' +
-          '<div class="atrak-ext-profile-note"><b>پیش‌نمایش محلی</b><span>پس از انتخاب پایه و رشته، درس‌ها و منابع منتشرشدهٔ همان مسیر در LMS اصلی نمایش داده می‌شوند.</span></div>' +
+          '<div class="atrak-ext-profile-note"><b>پروفایل متصل به حساب</b><span>' + (state.accountType === 'school' ? 'اطلاعات آموزشی به حساب رسمی دانش‌آموزی اترک متصل می‌شود.' : 'اطلاعات آموزشی امن در حساب دانش‌آموزی شما ذخیره می‌شود.') + '</span></div>' +
           '<button class="atrak-ext-primary" type="submit"><span>مشاهدهٔ داشبورد</span><b>←</b></button>' +
         '</form>' +
         '<button class="atrak-ext-text-btn" type="button" data-ext-action="close">بازگشت به سایت</button>' +
@@ -507,7 +611,17 @@
     { route:'distance-history', title:'تاریخچه آموزش از راه دور', icon:'◷' },
     { route:'report-problem', title:'گزارش مشکل', icon:'⚑' },
     { route:'news-archive', title:'آرشیو رسمی اخبار', icon:'▤' },
-    { route:'school', title:'معرفی مدرسه', icon:'⌂' }
+    { route:'school', title:'معرفی مدرسه', icon:'⌂' },
+    { route:'lms-theory', title:'دروس نظری و کتابخانهٔ درسی', icon:'▤' },
+    { route:'lms-kardanesh', title:'محتوای کاردانش', icon:'▣' },
+    { route:'m1-p7', title:'درس‌های پایه هفتم', icon:'۷' },
+    { route:'m1-p8', title:'درس‌های پایه هشتم', icon:'۸' },
+    { route:'m1-p9', title:'درس‌های پایه نهم', icon:'۹' },
+    { route:'m2-riazi', title:'مسیر رشتهٔ ریاضی', icon:'∑' },
+    { route:'m2-tajrobi', title:'مسیر رشتهٔ تجربی', icon:'⚗' },
+    { route:'m2-ensani', title:'مسیر رشتهٔ انسانی', icon:'▥' },
+    { route:'exam-center', title:'مرکز آزمون و تمرین', icon:'▧' },
+    { route:'lesson-videos', title:'ویدئوهای آموزشی', icon:'▶' }
   ];
   function readPreviewProfile() {
     try {
@@ -782,36 +896,23 @@
   function openSitePage(route, title) {
     var page = embeddedSitePages.find(function (item) { return item.route === String(route || ''); });
     if (!page) return false;
-    var target = new URL(window.location.pathname, window.location.origin);
-    target.searchParams.set('page', page.route);
-    target.searchParams.delete('student-frame');
-    target.searchParams.delete('student-dashboard');
-    target.searchParams.delete('student-view');
-    target.searchParams.delete('student-feature');
-    window.open(target.toString(), '_blank', 'noopener,noreferrer');
+    state.sitePageReturnView = state.currentView || 'overview';
+    state.currentSitePage = { route: page.route, title: title || page.title };
+    renderDashboard('site-page');
     return true;
   }
 
   function openDashboardViewTab(view) {
     var allowed = dashboardNavKeys.concat(['subscription']);
     if (allowed.indexOf(String(view || '')) < 0) return false;
-    var target = new URL(window.location.pathname, window.location.origin);
-    target.searchParams.set('student-dashboard', '1');
-    target.searchParams.set('student-view', String(view));
-    target.searchParams.delete('student-feature');
-    window.open(target.toString(), '_blank', 'noopener,noreferrer');
+    renderDashboard(String(view));
     return true;
   }
 
   function openDashboardFeatureTab(feature) {
     var allowed = ['ai','calendar','age','calculator','math-center','lab','route','support','consultation','notifications'];
     if (allowed.indexOf(String(feature || '')) < 0) return false;
-    var target = new URL(window.location.pathname, window.location.origin);
-    target.searchParams.set('student-feature', String(feature));
-    target.searchParams.delete('student-dashboard');
-    target.searchParams.delete('student-view');
-    target.searchParams.delete('page');
-    window.open(target.toString(), '_blank', 'noopener,noreferrer');
+    launchDashboardFeature(String(feature));
     return true;
   }
   function dashboardDate() {
@@ -979,6 +1080,10 @@
       dashboardTool('view-courses','▶','درس‌های من','درس‌های پایه و رشته','tool-blue')+
       dashboardPageTool('virtual-edu','◫','آموزش مجازی','راهنمای آموزش آنلاین','tool-violet')+
       dashboardPageTool('maghta','◉','مقاطع تحصیلی','پایه‌ها و مسیرهای آموزشی','tool-cyan')+
+      dashboardPageTool('exam-center','▧','مرکز آزمون','آزمون‌ها و تمرین‌های آموزشی','tool-blue')+
+      dashboardPageTool('lesson-videos','▶','ویدئوهای آموزشی','فیلم‌ها و محتوای درسی','tool-violet')+
+      dashboardPageTool('lms-theory','▤','کتابخانهٔ دروس نظری','همهٔ امکانات درسی قبلی','tool-gold')+
+      dashboardPageTool('lms-kardanesh','▣','محتوای کاردانش','منابع شاخهٔ کاردانش','tool-teal')+
       dashboardPageTool('store','▣','فروشگاه و خدمات','اشتراک‌ها و خدمات اترک','tool-teal')+
       dashboardPageTool('faq','?','سؤالات متداول','راهنمای پاسخ‌ها','tool-sky')+
       '</div></section><div class="atrak-ext-reference-grid">' +
@@ -1040,10 +1145,13 @@
     }
     if (view === 'support') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">STUDENT SUPPORT</span><h1>پشتیبانی و مشاوره</h1><p>برای راهنمایی آموزشی و پشتیبانی سامانه، مسیر مناسب را انتخاب کن.</p></div><div class="atrak-ext-support-options"><article><span class="atrak-ext-support-option-icon">' + dashboardIcon('tool-support') + '</span><b>پشتیبانی آنلاین</b><p>پرسش دربارهٔ امکانات سایت و مشکلات سامانه</p><button type="button" data-ext-action="tool-support">شروع گفت‌وگو ←</button></article><article><span class="atrak-ext-support-option-icon">' + dashboardIcon('tool-consultation') + '</span><b>مشاورهٔ آموزشی</b><p>ارتباط با بخش مشاورهٔ آموزشی اترک</p><button type="button" data-ext-action="tool-consultation">شروع مشاوره ←</button></article><article><span class="atrak-ext-support-option-icon">' + dashboardIcon('support-center') + '</span><b>مرکز ارتباط با اترک</b><p>پیگیری درخواست و راهنمایی دربارهٔ خدمات مدرسه</p><button type="button" data-ext-action="open-support">ورود به مرکز ارتباط ←</button></article></div>';
     if (view === 'subscription') {
+      if (state.accountType === 'school') {
+        return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">ATRAK STUDENT ACCESS</span><h1>دسترسی دانش‌آموز اترک</h1><p>ورود شما با حساب تأییدشدهٔ مدرسه انجام شده است.</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · OFFICIAL STUDENT</span><span class="atrak-ext-plan-icon">✓</span></div><h2>حساب رسمی دانش‌آموزی</h2><p>منابع، کتابخانهٔ درسی، آزمون‌ها و ابزارهای آموزشی از طریق داشبورد یکپارچه در دسترس شما قرار دارند.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>' + escapeHtml(profile.grade || 'تکمیل‌نشده') + '</b></span><span><small>رشته / شاخه</small><b>' + fieldText + '</b></span><span><small>وضعیت</small><b>تأییدشده</b></span></div></article>';
+      }
       var statusClass=active?'is-active':'is-pending';
-      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت فعلی این پیش‌نمایش و شرایط دسترسی</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>انتخاب پایه و رشته برای نمایش محتوای متناسب انجام شده است؛ این صفحه به معنای خرید یا فعال‌شدن اشتراک نیست.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>درگاه پرداخت هنوز متصل نشده است</b><small>پرداخت و فعال‌سازی اشتراک تا زمان اتصال و تأیید امن سمت سرور غیرفعال است.</small></div><button type="button" disabled aria-disabled="true">پرداخت غیرفعال</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
+      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>پروفایل آموزشی به حساب شما متصل است؛ وضعیت اشتراک پس از تأیید امن از سمت سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>درگاه پرداخت هنوز متصل نشده است</b><small>پرداخت و فعال‌سازی اشتراک تا زمان اتصال و تأیید امن سمت سرور غیرفعال است.</small></div><button type="button" disabled aria-disabled="true">پرداخت غیرفعال</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
     }
-    if (view === 'profile') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>مشخصات نمایشی و مسیر تحصیلی‌ات را مدیریت کن.</p></div><div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">این پروفایل در حافظهٔ همین مرورگر ذخیره می‌شود و هنوز به حساب مدرسه متصل نیست.</div><div class="atrak-ext-message" data-ext-message hidden></div><form data-ext-edit-profile class="atrak-ext-profile-form"><label class="atrak-ext-field"><span>نام و نام خانوادگی (اختیاری)</span><input name="full_name" maxlength="80" value="'+escapeHtml(profile.full_name||'')+'" placeholder="نام نمایشی"></label><div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>'+[7,8,9,10,11,12].map(function(n){return '<option value="'+n+'"'+(Number(profile.grade)===n?' selected':'')+'>پایهٔ '+['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7]+'</option>';}).join('')+'</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"'+(Number(profile.grade)<=9?' disabled':'')+' required>'+trackOptions(profile.grade,profile.field_of_study)+'</select></label></div><label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" maxlength="100" value="'+escapeHtml(profile.school_name||'')+'" placeholder="نام مدرسه"></label><button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ تنظیمات</span><b>←</b></button></form><button type="button" class="atrak-ext-danger-action" data-ext-action="reset-profile">پاک‌کردن پروفایل از این دستگاه</button></div>';
+    if (view === 'profile') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>مشخصات نمایشی و مسیر تحصیلی‌ات را مدیریت کن.</p></div><div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">' + (state.accountType === 'school' ? 'اطلاعات پایه و رشته به حساب دانش‌آموزی اترک متصل می‌شود.' : 'تغییرات پروفایل آموزشی در حساب دانش‌آموزی شما ذخیره می‌شوند.') + '</div><div class="atrak-ext-message" data-ext-message hidden></div><form data-ext-edit-profile class="atrak-ext-profile-form"><label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" minlength="3" maxlength="80" required value="'+escapeHtml(profile.full_name||'')+'" placeholder="نام نمایشی"></label><div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>'+[7,8,9,10,11,12].map(function(n){return '<option value="'+n+'"'+(Number(profile.grade)===n?' selected':'')+'>پایهٔ '+['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7]+'</option>';}).join('')+'</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"'+(Number(profile.grade)<=9?' disabled':'')+' required>'+trackOptions(profile.grade,profile.field_of_study)+'</select></label></div><label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" maxlength="100" value="'+escapeHtml(profile.school_name||'')+'" placeholder="نام مدرسه"></label><button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ تنظیمات</span><b>←</b></button></form><button type="button" class="atrak-ext-danger-action" data-ext-action="reset-profile">پاک‌کردن پروفایل از این دستگاه</button></div>';
     if (view === 'library') return '<div class="atrak-ext-library-heading"><button type="button" data-ext-action="back-courses">← بازگشت به درس‌ها</button><span>ATRAK · SUBJECT LIBRARY</span></div><div id="atrakExtLearningMount" class="atrak-ext-library-mount"><div class="atrak-ext-empty"><b>در حال بازکردن کتابخانهٔ درس…</b></div></div>';
     return renderDashboardOverview(profile,courses,allResources,progress);
   }
@@ -1270,7 +1378,7 @@
         '<button type="button" class="atrak-ext-mobile-nav-backdrop" data-ext-action="close-nav" aria-label="بستن منوی داشبورد"></button>' +
         '<aside class="atrak-ext-sidebar" id="atrakExtSidebar" dir="rtl">' +
           '<div class="atrak-ext-side-brand"><img src="assets/images/atrak-school-logo.webp" alt="لوگوی اترک" width="56" height="56" decoding="async"><span><b>اترک</b><small>مدرسه آموزش از راه دور و مهارت‌آموزی</small></span><button type="button" class="atrak-ext-sidebar-close" data-ext-action="close-nav" aria-label="بستن منو">×</button></div>' +
-          '<button type="button" class="atrak-ext-side-profile" data-ext-action="view-profile"><span class="atrak-ext-avatar">' + escapeHtml((profile.full_name || 'د').slice(0,1)) + '</span><span class="atrak-ext-side-profile-copy"><b>' + escapeHtml(profile.full_name || 'دانش‌آموز') + '</b><small>پایه ' + escapeHtml(profile.grade || '—') + ' · ' + escapeHtml(profile.field_of_study || 'متوسطه') + '</small><i>کاربر اترک</i></span><span class="atrak-ext-profile-chevron">‹</span></button>' +
+          '<button type="button" class="atrak-ext-side-profile" data-ext-action="view-profile"><span class="atrak-ext-avatar">' + escapeHtml((profile.full_name || 'د').slice(0,1)) + '</span><span class="atrak-ext-side-profile-copy"><b>' + escapeHtml(profile.full_name || 'دانش‌آموز') + '</b><small>پایه ' + escapeHtml(profile.grade || '—') + ' · ' + escapeHtml(profile.field_of_study || 'متوسطه') + '</small><i>' + (state.accountType === 'school' ? 'دانش‌آموز رسمی اترک' : 'دانش‌آموز آزاد') + '</i></span><span class="atrak-ext-profile-chevron">‹</span></button>' +
           '<div class="atrak-ext-side-caption">فضای آموزشی</div>' +
           '<nav class="atrak-ext-side-nav" aria-label="منوی داشبورد">' + nav + '</nav>' +
           '<div class="atrak-ext-side-caption atrak-ext-side-pages-caption">صفحات و خدمات سایت</div>' +
@@ -1439,6 +1547,10 @@
     var fullName = normalizeDisplayName(data.get('full_name'));
     var schoolName = String(data.get('school_name') || (state.profile && state.profile.school_name) || '').trim().replace(/\s+/g, ' ').slice(0, 100);
 
+    if (fullName.length < 3 || fullName.length > 80) {
+      showMessage('نام و نام خانوادگی را کامل وارد کنید.', 'error');
+      return;
+    }
     if (!Number.isInteger(grade) || grade < 7 || grade > 12) {
       showMessage('لطفاً پایهٔ تحصیلی را انتخاب کنید.', 'error');
       return;
@@ -1449,19 +1561,37 @@
       return;
     }
 
-    state.profile = {
-      full_name: fullName || (state.profile && state.profile.full_name) || '',
-      grade: grade,
-      field_of_study: field,
-      school_name: schoolName || null
-    };
-    state.membership = null;
-    state.accessStatus = 'preview';
-    if (!savePreviewProfile()) {
-      showMessage('ذخیره‌سازی محلی ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن.', 'error');
-      return;
+    setBusy(true, 'در حال ذخیرهٔ پروفایل…');
+    try {
+      if (state.accountType === 'school') {
+        var client = window.getStudentAuthClient();
+        var current = await client.auth.getUser();
+        if (current.error || !current.data || !current.data.user) throw new Error('نشست دانش‌آموز اترک معتبر نیست؛ دوباره وارد شوید.');
+        var metadata = current.data.user.user_metadata || {};
+        var updated = await client.auth.updateUser({ data: {
+          ...metadata, full_name: fullName, dashboard_grade: grade, dashboard_field_of_study: field
+        }});
+        if (updated.error) throw updated.error;
+        state.schoolUser = updated.data.user || current.data.user;
+        state.profile = { user_id: state.schoolUser.id, full_name: fullName, grade: grade, field_of_study: field, school_name: 'مدرسه اترک' };
+        state.accessStatus = 'school';
+      } else {
+        var saved = await invokePortal({
+          action: 'profile_save', full_name: fullName, grade: grade,
+          field_of_study: field, school_name: schoolName || null
+        });
+        state.profile = saved.profile || { full_name: fullName, grade: grade, field_of_study: field, school_name: schoolName || null };
+        state.membership = saved.membership || null;
+        state.accessStatus = saved.access_status || 'awaiting_payment';
+      }
+      state.draftName = fullName;
+      loadSharedCourseImages();
+      renderDashboard('overview');
+    } catch (error) {
+      showMessage(error.message || 'ذخیرهٔ پروفایل انجام نشد.', 'error');
+    } finally {
+      state.busy = false;
     }
-    renderDashboard('overview');
   }
 
   async function handleClick(event) {
@@ -1488,7 +1618,23 @@
         if (typeof window.promptStudentLogin === 'function') window.promptStudentLogin();
         return;
       }
-      if (action === 'logout') { renderOnboarding(); return; }
+      if (action === 'logout') {
+        if (state.accountType === 'school') {
+          if (typeof window.logoutStudent === 'function') await window.logoutStudent();
+          window.__atrakStudentAuthVerified = false;
+          state.schoolUser = null;
+          state.profile = null;
+          closePortal();
+        } else {
+          try { await getClient().auth.signOut(); } catch (error) {}
+          state.profile = null;
+          state.membership = null;
+          state.email = '';
+          state.draftName = '';
+          renderAuth('login', 'از حساب دانش‌آموزی خارج شدید.', 'success');
+        }
+        return;
+      }
       if (action === 'reset-profile') {
         if (window.confirm('پروفایل آزمایشی و تنظیمات ذخیره‌شده فقط از این مرورگر پاک شود؟')) {
           try { localStorage.removeItem(PROFILE_STORAGE_KEY); } catch (error) {}
@@ -1635,30 +1781,79 @@
       section.setAttribute('dir', 'rtl');
       section.setAttribute('aria-labelledby', 'atrakExtHomePreviewTitle');
       section.innerHTML =
-        '<div class="atrak-ext-home-preview-copy"><span class="atrak-ext-home-preview-kicker">ATRAK · OPEN LEARNING</span>' +
-        '<h2 id="atrakExtHomePreviewTitle">دانش‌آموز آزاد هستی؟</h2>' +
-        '<p>پایه و رشتهٔ تحصیلی‌ات را انتخاب کن و پیش‌نمایش فضای آموزشی اترک را ببین.</p></div>' +
-        '<button type="button" class="atrak-ext-home-preview-button" aria-haspopup="dialog"><span>انتخاب پایه و رشته</span><b aria-hidden="true">←</b></button>';
+        '<div class="atrak-ext-home-preview-copy"><span class="atrak-ext-home-preview-kicker">ATRAK · STUDENT DASHBOARD</span>' +
+        '<h2 id="atrakExtHomePreviewTitle">دانش‌آموز خارج از اترک هستی؟</h2>' +
+        '<p>با حساب مستقل وارد داشبورد آموزشی خودت شو یا حساب دانش‌آموزی بساز؛ همهٔ منابع و امکانات در یک محیط.</p></div>' +
+        '<button type="button" class="atrak-ext-home-preview-button" aria-haspopup="dialog"><span>ورود / ساخت حساب دانش‌آموز آزاد</span><b aria-hidden="true">←</b></button>';
       var button = section.querySelector('button');
       button.addEventListener('click', function () { openPortal(button); });
     }
     if (storeSection.nextElementSibling !== section) storeSection.insertAdjacentElement('afterend', section);
   }
 
+  function isLegacyStudentRoute(route) {
+    route = String(route || '');
+    return ['lms-portal','lms-theory','lms-theory-m1','lms-theory-m2','lms-kardanesh',
+      'exam-center','lesson-videos','lesson-video-chapter','content'].indexOf(route) >= 0 ||
+      /^m1-p[789]/.test(route) || /^m2-/.test(route);
+  }
+
+  function installStudentNavigationBridge() {
+    if (window.__atrakUnifiedStudentNavigationInstalled) return;
+    window.__atrakUnifiedStudentNavigationInstalled = true;
+    var originalPrompt = window.promptStudentLogin;
+    window.__atrakOriginalPromptStudentLogin = originalPrompt;
+    window.promptStudentLogin = function () {
+      try {
+        if (window.__atrakStudentAuthVerified && typeof window.getStudentSession === 'function' &&
+            window.getStudentSession()) {
+          window.openAtrakStudentDashboard();
+          return;
+        }
+      } catch (error) {}
+      if (typeof originalPrompt === 'function') return originalPrompt.apply(this, arguments);
+    };
+    var originalNavigate = window.navigateTo;
+    if (typeof originalNavigate === 'function') {
+      window.navigateTo = function (viewKey) {
+        var params = new URLSearchParams(window.location.search);
+        var embedded = params.get('student-frame') === '1';
+        if (!embedded && isLegacyStudentRoute(viewKey)) {
+          if (window.__atrakStudentAuthVerified && typeof window.getStudentSession === 'function' &&
+              window.getStudentSession()) window.openAtrakStudentDashboard();
+          else if (typeof originalPrompt === 'function') originalPrompt();
+          return;
+        }
+        return originalNavigate.apply(this, arguments);
+      };
+    }
+  }
+
   function boot() {
     installHomePreviewEntry();
-
+    installStudentNavigationBridge();
     var params = new URLSearchParams(window.location.search);
+    state.requestedView = params.get('student-view') || 'overview';
     if (params.get('student-dashboard') === '1') {
-      openPortal();
-      var requestedView = params.get('student-view') || 'overview';
-      if (state.profile && viewLabels[requestedView]) renderDashboard(requestedView);
+      openUnifiedStudentDashboard(null, params.get('student-account') || 'auto');
+    } else if (isLegacyStudentRoute(params.get('page')) && params.get('student-frame') !== '1') {
+      try {
+        var nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.delete('page');
+        nextUrl.searchParams.set('student-dashboard', '1');
+        nextUrl.searchParams.set('student-account', 'auto');
+        window.history.replaceState({}, '', nextUrl.toString());
+        if (window.state && typeof window.renderCurrentView === 'function') {
+          window.state.currentView = 'home';
+          window.state.history = ['home'];
+          window.state.historyIndex = 0;
+          window.renderCurrentView();
+        }
+      } catch (error) {}
+      openUnifiedStudentDashboard(null, 'auto');
     }
     var requestedFeature = params.get('student-feature');
-    if (requestedFeature) {
-      window.setTimeout(function () { launchDashboardFeature(requestedFeature); }, 450);
-    }
-
+    if (requestedFeature) window.setTimeout(function () { launchDashboardFeature(requestedFeature); }, 450);
     var host = document.getElementById('mainAppContent');
     if (!host || !window.MutationObserver) return;
     var observer = new MutationObserver(function () { installHomePreviewEntry(); });
@@ -1689,6 +1884,8 @@
   window.addEventListener('pageshow', restoreStudentPortalAfterReader);
 
   window.openExternalStudentPortal = openPortal;
+  window.openAtrakStudentDashboard = openAtrakStudentDashboard;
+  window.openUnifiedStudentDashboard = openUnifiedStudentDashboard;
   window.closeExternalStudentPortal = closePortal;
 
   if (document.readyState === 'loading') {
