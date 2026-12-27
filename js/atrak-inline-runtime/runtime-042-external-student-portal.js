@@ -1253,6 +1253,12 @@
         } catch (bridgeError) {
           console.warn('Student dashboard embedded-page context could not be attached:', bridgeError);
         }
+        if (state.accountType === 'external') {
+          try {
+            var embeddedRoute = new URL(child.location.href).searchParams.get('page');
+            if (embeddedRoute && typeof child.navigateTo === 'function') child.navigateTo(embeddedRoute);
+          } catch (routeError) {}
+        }
         if (!doc.getElementById('atrakStudentFrameStyle')) {
           var style = doc.createElement('style');
           style.id = 'atrakStudentFrameStyle';
@@ -1623,6 +1629,7 @@
       state.draftName = fullName;
       loadSharedCourseImages();
       renderDashboard('overview');
+      loadDashboardNews(true);
     } catch (error) {
       showMessage(error.message || 'ذخیرهٔ پروفایل انجام نشد.', 'error');
     } finally {
@@ -1657,6 +1664,9 @@
       if (action === 'logout') {
         if (state.accountType === 'school') {
           if (typeof window.logoutStudent === 'function') await window.logoutStudent();
+          else if (typeof window.getStudentAuthClient === 'function') {
+            try { await window.getStudentAuthClient().auth.signOut(); } catch (signOutError) {}
+          }
           window.__atrakStudentAuthVerified = false;
           state.schoolUser = null;
           state.profile = null;
