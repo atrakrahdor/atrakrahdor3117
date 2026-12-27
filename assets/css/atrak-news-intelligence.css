@@ -47,7 +47,7 @@ body.anie-lock{overflow:hidden!important}
 .anie-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#27ad78;box-shadow:0 0 0 4px rgba(39,173,120,.1)}
 .anie-automation-card p{margin:8px 0 5px;color:#6b7890;font-size:9px;line-height:1.8}
 .anie-automation-card>small{display:block;color:#9ba5b4;font-size:9px;line-height:1.8}
-.anie-settings{margin-top:9px;border-top:1px solid #edf0f5;padding-top:7px}
+.anie-settings{position:relative;margin-top:9px;border-top:1px solid #edf0f5;padding-top:7px}
 .anie-settings summary{padding:4px 0;color:#74518e;font-size:9px;font-weight:900;cursor:pointer;list-style:none}
 .anie-settings summary::-webkit-details-marker{display:none}
 .anie-settings summary:after{content:"＋";float:left;color:#9b6db4}
