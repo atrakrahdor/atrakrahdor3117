@@ -142,7 +142,7 @@ async function listData(){
   countRows("&status=eq.published"),
   countRows("&status=eq.rejected"),
   countRows("&status=eq.error"),
-  countRows("&status=eq.draft&cover_image_url=is.null"),
+  countRows("&status=eq.draft&cover_image_url=is.null&source_image_url=is.null"),
   countRows("&cover_image_kind=eq.source"),
   countRows("&cover_image_kind=eq.generated")
  ];
@@ -165,7 +165,7 @@ async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="coll
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=2");
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
  const results=await Promise.all(rows.map(item=>createDraftCover(item)));
- const remaining=await countRows("&status=eq.draft&cover_image_url=is.null").catch(()=>null);
+ const remaining=await countRows("&status=eq.draft&cover_image_url=is.null&source_image_url=is.null").catch(()=>null);
  return {attempted:true,processed:rows.length,succeeded:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,remaining,results:results.map(x=>({ok:x.ok,kind:x.kind,error:x.error||null}))}
 }
 if(a==="retry_cover"){
@@ -177,7 +177,7 @@ if(a==="repair_cover"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=1");
  if(!rows||!rows[0])return {ok:true,attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
  const result=await createDraftCover(rows[0]);
- const remaining=await countRows("&status=eq.draft&cover_image_url=is.null").catch(()=>null);
+ const remaining=await countRows("&status=eq.draft&cover_image_url=is.null&source_image_url=is.null").catch(()=>null);
  return Object.assign({attempted:true,id:rows[0].id,remaining},result)
 }if(a==="retry_ai"){const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(text(b.id,80))+"&limit=1");if(!rows||!rows[0])throw new Error("خبر پیدا نشد.");const p=await processOne(rows[0]);if(!p.ok)throw new Error(p.error);const updated=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(rows[0].id)+"&limit=1");return updated&&updated[0]||p}if(a==="reject"){const r=await db("atrak_news_inbox?id=eq."+encodeURIComponent(text(b.id,80)),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:u.id,admin_notes:text(b.admin_notes,1000),updated_at:new Date().toISOString()})});if(!r||!r[0])throw new Error("خبر پیدا نشد.");return r[0]}if(a==="publish")return await publish(text(b.id,80),u);if(a==="settings"){const p={updated_at:new Date().toISOString(),updated_by:u.id};if(typeof b.enabled==="boolean")p.enabled=b.enabled;if(b.max_items_per_run!==undefined)p.max_items_per_run=Math.max(1,Math.min(8,Math.round(Number(b.max_items_per_run)||5)));if(b.interval_minutes!==undefined)p.interval_minutes=Math.max(60,Math.min(1440,Math.round(Number(b.interval_minutes)||180)));const r=await db("atrak_news_engine_settings?id=eq.1",{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(p)});return r&&r[0]||null}throw new Error("عملیات شناخته نشد.")}
 async function cronAuthorized(req){const supplied=text(req.headers.get("x-atrak-cron-token")||"",256);if(!supplied)return false;const suppliedHash=await sha256Hex(supplied),rows=await db("atrak_news_engine_cron_auth?select=token_hash&id=eq.1&limit=1"),expected=String(rows&&rows[0]&&rows[0].token_hash||"");if(expected.length!==64||suppliedHash.length!==64)return false;let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^suppliedHash.charCodeAt(i);return diff===0}
