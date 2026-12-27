@@ -350,3 +350,7 @@ body.anie-lock{overflow:hidden!important}
 @media(max-width:680px){
  [data-theme="dark"] .anie-settings-body,body.dark-mode .anie-settings-body,html.dark-mode .anie-settings-body{background:#1b2637;border-color:#3a4659}
 }
+
+.anie-system-pill.is-online i{background:#48d6a0;box-shadow:0 0 0 4px rgba(72,214,160,.12)}
+.anie-system-pill.is-offline i{background:#f06f83;box-shadow:0 0 0 4px rgba(240,111,131,.13)}
+.anie-system-pill.is-checking i{background:#e5ba69;box-shadow:0 0 0 4px rgba(229,186,105,.12)}
