@@ -253,8 +253,8 @@
     var verified = await verifySchoolStudentSession();
     if (verified) return true;
     window.__atrakStudentAuthVerified = false;
+    closePortal();
     if (!silent) {
-      closePortal();
       if (typeof window.__atrakOriginalPromptStudentLogin === 'function') {
         window.__atrakOriginalPromptStudentLogin();
       } else if (typeof window.promptStudentLogin === 'function') {
