@@ -1061,6 +1061,18 @@ body.atrak-ext-portal-open .asl2-detail-modal,body.atrak-ext-portal-open .asl2-p
   color:#bfd5f4;font:inherit;font-size:10px;cursor:pointer;
 }
 .atrak-ext-side-support b{color:#80baff}
+.atrak-ext-side-logout{
+  width:100%;min-height:37px;margin-top:8px;padding:0 12px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(226,151,169,.22)!important;border-radius:10px;
+  background:rgba(151,65,91,.12)!important;color:#e8c1ce!important;
+  font:inherit;font-size:9px;font-weight:800;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.atrak-ext-side-logout:hover{
+  background:rgba(151,65,91,.22)!important;border-color:rgba(226,151,169,.4)!important;
+  transform:translateY(-1px);
+}
 .atrak-ext-side-version{padding:17px 5px 0;text-align:center;color:#5e78a3;font-size:8px;letter-spacing:1px}
 .atrak-ext-dashboard-topbar{
   min-height:74px;padding:0 23px;display:flex;align-items:center;gap:12px;
