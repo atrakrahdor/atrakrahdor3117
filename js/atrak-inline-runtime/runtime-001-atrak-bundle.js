@@ -13171,7 +13171,16 @@ async function saveQuestionFromEditor(
     const list =
         lessonQuestions[
             safeCategory
-        ];
+        ].filter(function (item) {
+            if (typeof item === 'string') return !!(item.trim() && item.trim() !== '.');
+            if (!item || typeof item !== 'object') return false;
+            const q = String(item.question || item.text || '').trim();
+            const a = String(item.answer || '').trim();
+            return !!((q && q !== '.') || a);
+        });
+
+    // رکوردهای قدیمیِ خالی/نقطه‌ای فقط جای‌نگهدار بودند، نه سؤال واقعی.
+    lessonQuestions[safeCategory] = list;
 
 
     /* =====================================================
@@ -23702,7 +23711,13 @@ async function loadQuestionChapterSettingsFromCloud() {
         }
         function hasAnyCategory(record) {
             return ['textbook', 'first-term', 'second-term'].some(function (key) {
-                return !!(record && Array.isArray(record[key]) && record[key].length);
+                return !!(record && Array.isArray(record[key]) && record[key].some(function (item) {
+                    if (typeof item === 'string') return item.trim() && item.trim() !== '.';
+                    if (!item || typeof item !== 'object') return false;
+                    var question = String(item.question || item.text || '').trim();
+                    var answer = String(item.answer || '').trim();
+                    return (question && question !== '.') || answer;
+                }));
             });
         }
 
@@ -23808,7 +23823,13 @@ async function loadQuestionChapterSettingsFromCloud() {
         }
  
         var renderCategory = canonicalQuestionCategory(category);
-        var list = Array.isArray(data[renderCategory]) ? data[renderCategory] : [];
+        var list = Array.isArray(data[renderCategory]) ? data[renderCategory].filter(function (item) {
+            if (typeof item === 'string') return !!(item.trim() && item.trim() !== '.');
+            if (!item || typeof item !== 'object') return false;
+            var question = String(item.question || item.text || '').trim();
+            var answer = String(item.answer || '').trim();
+            return !!((question && question !== '.') || answer);
+        }) : [];
  
         var bodyHTML = loadError
             ? '<div style="text-align:center;padding:30px;color:var(--text-muted);">' +
