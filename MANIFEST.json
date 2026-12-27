@@ -2512,7 +2512,7 @@
       },
       "index.html": {
         "bytes": 125758,
-        "sha256": "ff02200cfca9684376ca20f694f07d501b404998348cd836bcb418a8e1e6d92e"
+        "sha256": "257e39f85fee9a44fb245cef57525ab0ea57e2e37f87b3418968781691f7fa16"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2679,8 +2679,8 @@
         "sha256": "63c3d1b9242176fa8a6f01757db1f0b6862c0aae6595f0413c92925dd0227e9e"
       },
       "js/atrak-inline-runtime/runtime-042-external-student-portal.js": {
-        "bytes": 132077,
-        "sha256": "ae3578a3534bfdbd6024a7d421837f3594e621d34eddf331104d34770b6aba1a"
+        "bytes": 132348,
+        "sha256": "54ffbd306c60888c8458570ac40ee5e71cb6d6d592ac506daf04238345ff4f6d"
       },
       "assets/css/atrak-external-student-portal.css": {
         "bytes": 232606,
@@ -3057,6 +3057,7 @@
     "navigation": "Dashboard sections, internal pages and tools open within the unified dashboard shell",
     "security": "School student identity and approval are re-verified from Supabase; client-side dashboard state is display-only",
     "last_updated": "2026-12-27",
-    "dashboard_entry": "No standalone legacy LMS entry; protected legacy pages are accessible inside the shared dashboard."
+    "dashboard_entry": "No standalone legacy LMS entry; protected legacy pages are accessible inside the shared dashboard.",
+    "authentication_routing": "Every protected Atrak LMS route verifies the active Supabase user and current server-side approval before opening the shared dashboard; a successful login immediately verifies its new session before dashboard entry."
   }
 }
