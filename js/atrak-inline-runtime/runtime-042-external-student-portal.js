@@ -133,8 +133,8 @@
     root.className = 'atrak-ext-overlay';
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML =
-      '<section class="atrak-ext-shell" role="dialog" aria-modal="true" aria-label="فضای دانش‌آموزان آزاد">' +
-        '<header class="atrak-ext-mobile-head"><span class="atrak-ext-brand-mini"><b>ATRAK</b><i>LEARNING PORTAL</i></span>' +
+      '<section class="atrak-ext-shell" role="dialog" aria-modal="true" aria-label="داشبورد یکپارچهٔ دانش‌آموزان اترک">' +
+        '<header class="atrak-ext-mobile-head"><span class="atrak-ext-brand-mini"><b>ATRAK</b><i>STUDENT DASHBOARD</i></span>' +
         '<button type="button" class="atrak-ext-icon-btn" data-ext-close aria-label="بستن">×</button></header>' +
         '<main id="atrakExtMain" class="atrak-ext-main"></main>' +
       '</section>';
@@ -1151,7 +1151,7 @@
       var statusClass=active?'is-active':'is-pending';
       return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>پروفایل آموزشی به حساب شما متصل است؛ وضعیت اشتراک پس از تأیید امن از سمت سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>درگاه پرداخت هنوز متصل نشده است</b><small>پرداخت و فعال‌سازی اشتراک تا زمان اتصال و تأیید امن سمت سرور غیرفعال است.</small></div><button type="button" disabled aria-disabled="true">پرداخت غیرفعال</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
     }
-    if (view === 'profile') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>مشخصات نمایشی و مسیر تحصیلی‌ات را مدیریت کن.</p></div><div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">' + (state.accountType === 'school' ? 'اطلاعات پایه و رشته به حساب دانش‌آموزی اترک متصل می‌شود.' : 'تغییرات پروفایل آموزشی در حساب دانش‌آموزی شما ذخیره می‌شوند.') + '</div><div class="atrak-ext-message" data-ext-message hidden></div><form data-ext-edit-profile class="atrak-ext-profile-form"><label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" minlength="3" maxlength="80" required value="'+escapeHtml(profile.full_name||'')+'" placeholder="نام نمایشی"></label><div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>'+[7,8,9,10,11,12].map(function(n){return '<option value="'+n+'"'+(Number(profile.grade)===n?' selected':'')+'>پایهٔ '+['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7]+'</option>';}).join('')+'</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"'+(Number(profile.grade)<=9?' disabled':'')+' required>'+trackOptions(profile.grade,profile.field_of_study)+'</select></label></div><label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" maxlength="100" value="'+escapeHtml(profile.school_name||'')+'" placeholder="نام مدرسه"></label><button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ تنظیمات</span><b>←</b></button></form><button type="button" class="atrak-ext-danger-action" data-ext-action="reset-profile">پاک‌کردن پروفایل از این دستگاه</button></div>';
+    if (view === 'profile') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>مشخصات نمایشی و مسیر تحصیلی‌ات را مدیریت کن.</p></div><div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">' + (state.accountType === 'school' ? 'اطلاعات پایه و رشته به حساب دانش‌آموزی اترک متصل می‌شود.' : 'تغییرات پروفایل آموزشی در حساب دانش‌آموزی شما ذخیره می‌شوند.') + '</div><div class="atrak-ext-message" data-ext-message hidden></div><form data-ext-edit-profile class="atrak-ext-profile-form"><label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" minlength="3" maxlength="80" required value="'+escapeHtml(profile.full_name||'')+'" placeholder="نام نمایشی"></label><div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>'+[7,8,9,10,11,12].map(function(n){return '<option value="'+n+'"'+(Number(profile.grade)===n?' selected':'')+'>پایهٔ '+['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7]+'</option>';}).join('')+'</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"'+(Number(profile.grade)<=9?' disabled':'')+' required>'+trackOptions(profile.grade,profile.field_of_study)+'</select></label></div><label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" maxlength="100" value="'+escapeHtml(profile.school_name||'')+'" placeholder="نام مدرسه"></label><button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ تنظیمات</span><b>←</b></button></form><button type="button" class="atrak-ext-danger-action" data-ext-action="logout">خروج از حساب دانش‌آموزی</button></div>';
     if (view === 'library') return '<div class="atrak-ext-library-heading"><button type="button" data-ext-action="back-courses">← بازگشت به درس‌ها</button><span>ATRAK · SUBJECT LIBRARY</span></div><div id="atrakExtLearningMount" class="atrak-ext-library-mount"><div class="atrak-ext-empty"><b>در حال بازکردن کتابخانهٔ درس…</b></div></div>';
     return renderDashboardOverview(profile,courses,allResources,progress);
   }
@@ -1218,6 +1218,41 @@
         var doc = frame.contentDocument;
         var child = frame.contentWindow;
         if (!doc || !doc.head || !doc.body) throw new Error('محتوای صفحه بارگذاری نشد.');
+        // Pass a short-lived, verified dashboard context to the same-origin legacy page.
+        // This is a UI bridge only; it does not change server-side authorization.
+        try {
+          var childProfile = state.profile || {};
+          child.__atrakStudentDashboardContext = {
+            accountType: state.accountType,
+            userId: String(childProfile.user_id || (state.schoolUser && state.schoolUser.id) || state.email || 'student'),
+            fullName: String(childProfile.full_name || 'دانش‌آموز'),
+            grade: Number(childProfile.grade) || null,
+            fieldOfStudy: String(childProfile.field_of_study || '')
+          };
+          if (state.accountType === 'external') {
+            child.__atrakExternalDashboardStudent = true;
+            child.__atrakStudentAuthVerified = true;
+            if (typeof child.isStudentLoggedIn === 'function' && !child.__atrakExternalStudentCheckWrapped) {
+              var originalStudentCheck = child.isStudentLoggedIn;
+              child.isStudentLoggedIn = function () {
+                return child.__atrakExternalDashboardStudent === true || originalStudentCheck.apply(this, arguments);
+              };
+              child.__atrakExternalStudentCheckWrapped = true;
+            }
+            if (typeof child.getStudentSession === 'function' && !child.__atrakExternalStudentSnapshotWrapped) {
+              var originalStudentSnapshot = child.getStudentSession;
+              child.getStudentSession = function () {
+                if (child.__atrakExternalDashboardStudent !== true) return originalStudentSnapshot.apply(this, arguments);
+                var context = child.__atrakStudentDashboardContext || {};
+                return { userId: context.userId || 'external-student', username: context.fullName || 'دانش‌آموز',
+                  fullName: context.fullName || 'دانش‌آموز', savedAt: Date.now() };
+              };
+              child.__atrakExternalStudentSnapshotWrapped = true;
+            }
+          }
+        } catch (bridgeError) {
+          console.warn('Student dashboard embedded-page context could not be attached:', bridgeError);
+        }
         if (!doc.getElementById('atrakStudentFrameStyle')) {
           var style = doc.createElement('style');
           style.id = 'atrakStudentFrameStyle';
@@ -1386,7 +1421,8 @@
           '<div class="atrak-ext-side-bottom">' +
             '<button type="button" class="atrak-ext-side-service" data-ext-action="subscription"><span class="atrak-ext-side-service-icon">' + dashboardIcon('services') + '</span><span><b>خدمات و اشتراک اترک</b><small>اطلاعات دسترسی و خدمات آموزشی</small></span><i>‹</i></button>' +
             '<button type="button" class="atrak-ext-side-support" data-ext-action="tool-support">پشتیبانی آنلاین <b>↗</b></button>' +
-            '<div class="atrak-ext-side-version">ATRAK · STUDENT SPACE</div>' +
+            '<button type="button" class="atrak-ext-side-logout" data-ext-action="logout">خروج از حساب دانش‌آموزی</button>' +
+            '<div class="atrak-ext-side-version">ATRAK · STUDENT DASHBOARD</div>' +
           '</div>' +
         '</aside>' +
         '<section class="atrak-ext-dashboard-content">' +
@@ -1843,12 +1879,7 @@
         nextUrl.searchParams.set('student-dashboard', '1');
         nextUrl.searchParams.set('student-account', 'auto');
         window.history.replaceState({}, '', nextUrl.toString());
-        if (window.state && typeof window.renderCurrentView === 'function') {
-          window.state.currentView = 'home';
-          window.state.history = ['home'];
-          window.state.historyIndex = 0;
-          window.renderCurrentView();
-        }
+        if (typeof window.navigateTo === 'function') window.navigateTo('home');
       } catch (error) {}
       openUnifiedStudentDashboard(null, 'auto');
     }
