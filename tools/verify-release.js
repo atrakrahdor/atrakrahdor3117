@@ -201,7 +201,7 @@ function validateSEO() {
     'مدرسه آنلاین بجنورد',
     'atrak-social-preview.jpg',
     'atrak-seo.css',
-    '__ATRAK_SITE_URL__'
+    'https://atrakrahdor.github.io/atrakrahdor3117/'
   ];
   for (const token of requiredText) {
     if (!html.includes(token)) addError(`نشانهٔ SEO ضروری در index.html یافت نشد: ${token}`);
@@ -220,8 +220,13 @@ function validateSEO() {
   if (!builder.includes('sitemap.xml') || !builder.includes('robots.txt') || !builder.includes('school')) {
     addError('ساخت نقشهٔ سایت یا robots.txt در ابزار انتشار SEO ناقص است.');
   }
-  const workflow = readText('.github/workflows/pages.yml');
-  if (!workflow.includes('cp index.html .nojekyll _site/')) addError('گردش‌کار GitHub Pages باید index.html را به _site کپی کند.');
+  const sitemapFile = readText('sitemap.xml');
+  const robotsFile = readText('robots.txt');
+  if (!robotsFile.includes('Sitemap: https://atrakrahdor.github.io/atrakrahdor3117/sitemap.xml')) addError('نشانی sitemap در robots.txt نادرست است.');
+  if ((sitemapFile.match(/<loc>/g) || []).length !== 31) addError('تعداد URLهای sitemap باید شامل صفحه اصلی و ۳۰ مسیر عمومی باشد.');
+  for (const route of ['school','faq','news-archive','maghta-m1-p7','maghta-m2-p12','report-problem']) {
+    if (!sitemapFile.includes(`${'https://atrakrahdor.github.io/atrakrahdor3117/'}?page=${route}`)) addError(`مسیر عمومی در sitemap وجود ندارد: ${route}`);
+  }
 
   const temporaryOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'atrak-seo-check-'));
   try {
@@ -234,7 +239,7 @@ function validateSEO() {
       if (builtIndex.includes('__ATRAK_SITE_URL__')) addError('جای‌نگهدار URL در HTML خروجی Build باقی مانده است.');
       if (!builtIndex.includes('https://preview.example/atrak/assets/images/atrak-social-preview.jpg')) addError('URL تصویر اجتماعی در Build کامل نشده است.');
       if (!sitemap.includes('https://preview.example/atrak/?page=school')) addError('URL صفحه معرفی مدرسه در sitemap نیست.');
-      if ((sitemap.match(/<loc>/g) || []).length !== 21) addError('تعداد URLهای sitemap با فهرست صفحات عمومی هماهنگ نیست.');
+      if ((sitemap.match(/<loc>/g) || []).length !== 31) addError('تعداد URLهای sitemap با فهرست صفحات عمومی هماهنگ نیست.');
       if (!robots.includes('Sitemap: https://preview.example/atrak/sitemap.xml')) addError('مسیر sitemap در robots.txt صحیح نیست.');
     }
   } finally {
@@ -272,6 +277,8 @@ function validateRequiredFiles() {
     'assets/fonts/atrak-offline-arabic-700.woff2',
     'assets/images/atrak-social-preview.jpg',
     'tools/build-seo.js',
+    'robots.txt',
+    'sitemap.xml',
     'data/atrak-exam-bank.json',
     'data/atrak-exam-bank.js',
     'js/atrak-virtual-lab.js',
