@@ -354,7 +354,19 @@
     var key = pageKey();
     if (!key) throw new Error('شناسهٔ صفحهٔ LMS مشخص نیست.');
     if (!isAdmin()) throw new Error('برای ذخیرهٔ متن‌های LMS باید وارد مدیریت باشید.');
+    // Do not write the freshly rendered defaults over saved question text
+    // until the public page-edit record has finished restoring.
+    var pageRestore = window.__AtrakPageEditsReady;
+    if (pageRestore && pageRestore.key === key && pageRestore.promise) {
+      var restored = await pageRestore.promise;
+      if (restored === false) {
+        throw new Error('ابتدا باید متن ذخیره‌شدهٔ این بخش از سرور بارگذاری شود؛ سپس می‌توان آن را ذخیره کرد.');
+      }
+    }
     var edits = collectLmsPageEdits();
+    if (!Object.keys(edits).length) {
+      throw new Error('متن قابل ویرایشی برای ذخیره پیدا نشد.');
+    }
     saveLmsLocalBackup(edits, key);
     await writeLmsPageEdits(key, edits);
     if (showMessage) notify('متن‌های این صفحه در Supabase ذخیره و از مسیر عمومی تأیید شدند.', 'success');
