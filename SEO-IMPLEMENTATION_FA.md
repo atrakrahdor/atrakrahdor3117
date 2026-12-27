@@ -15,13 +15,13 @@
 
 ## استقرار
 
-گردش‌کار GitHub Pages پس از `actions/configure-pages` مقدار واقعی `base_url` را می‌گیرد و سپس اجرا می‌کند:
+### وضعیت انتشار فعلی
 
-```bash
-node tools/build-seo.js "https://OWNER.github.io/REPOSITORY" _site
-```
+سایت اکنون از شاخهٔ `main` در GitHub Pages منتشر می‌شود؛ بنابراین فایل‌های `robots.txt` و `sitemap.xml` مستقیماً در ریشهٔ مخزن نگهداری می‌شوند و همراه سایت منتشر خواهند شد. نشانی مبنا در نسخهٔ فعلی:
 
-در GitHub Actions نیازی به جایگزینی دستی URL نیست. اگر دامنهٔ اختصاصی داشته باشید، خروجی `configure-pages` همان دامنه را می‌دهد؛ پس از افزودن دامنه در تنظیمات Pages و تنظیم DNS، canonical، OG URL، تصویر اجتماعی، sitemap و robots به‌صورت خودکار با دامنهٔ جدید ساخته می‌شوند.
+`https://atrakrahdor.github.io/atrakrahdor3117/`
+
+ابزار `tools/build-seo.js` برای زمانی نگه داشته شده که فرایند ساخت خروجی جداگانه فعال شود. اگر دامنهٔ اختصاصی در آینده به GitHub Pages متصل شد، باید URL مبنا در `index.html`، `robots.txt` و `sitemap.xml` به دامنهٔ تأییدشده تغییر کند؛ تا قبل از اتصال و تأیید DNS نباید دامنهٔ در حال ثبت را canonical کرد.
 
 ## کارهای ضروری پس از انتشار توسط مالک سایت
 
