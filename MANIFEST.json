@@ -2639,8 +2639,8 @@
         "sha256": "25163b40a1883c176a69e51700eab2ee5c7c26f30476bf06a289c0d4c2ed71b5"
       },
       "assets/css/atrak-seo-landing.css": {
-        "bytes": 4386,
-        "sha256": "837e7b8d2540d130f92c6d39d0b4ca5c8140683136aaad85c2e05f2e0aa2d615"
+        "bytes": 6391,
+        "sha256": "114ef49b2e6bc240856d48c0b772563a8e062233a9f769a57c9e9171c8f610cc"
       },
       "sitemap.xml": {
         "bytes": 2055,
@@ -2651,32 +2651,32 @@
         "sha256": "778f8f15b7c86588081cdc579b1014220e3132ccf2627112792ab5b5afbe7ba2"
       },
       "school/index.html": {
-        "bytes": 9517,
-        "sha256": "1e2592f68ddd0c86d26bdb225f84f5390d5f519050f9a88245fe613ca65b6666"
+        "bytes": 10077,
+        "sha256": "b23fd2c154867f6f8f5e51589f90fab1d4928e7afc461abca754d35c0f5e33be"
       },
       "distance-education/index.html": {
-        "bytes": 10526,
-        "sha256": "c868cba6b41620610a5cda5ac528927768f7f79c92416823a7cf30039f85a5d5"
+        "bytes": 11086,
+        "sha256": "e0d4e4a668d32412f315d5f988e9ac70e6fba88286e741f72162a743f9194ba5"
       },
       "grades/index.html": {
-        "bytes": 10135,
-        "sha256": "fe3453edccffda531e47f7f34b332f5420fc6baab76a805bb261f779c99a8469"
+        "bytes": 10695,
+        "sha256": "82754746227a49d0bb9216a312152a3ea6f70a2efef0de9f578e74b40296409b"
       },
       "learning-resources/index.html": {
-        "bytes": 9717,
-        "sha256": "c29e6b6b7cea24cb18483af4174aba386efe18b241fc940eed7043265952eed6"
+        "bytes": 10277,
+        "sha256": "974b719dafef998e77c6e2b7b898fb90a5bb1a2e97b99ffe9358408211f0921c"
       },
       "faq/index.html": {
-        "bytes": 11712,
-        "sha256": "ba45ed8ab7bdd0cc33b6b2cc6976b0610104dad514c0132519cd781d9c5422db"
+        "bytes": 12272,
+        "sha256": "745ede32af055a3f3eb35d9c311ac741a14085ed4c4683ad3350bfc3a40954de"
       },
       "contact/index.html": {
-        "bytes": 9378,
-        "sha256": "3a70ebe376e7524a590534d149a93b1df68a8cd92d75923c3eadb29349ef5f9f"
+        "bytes": 9938,
+        "sha256": "b4c7bf69530431c9b1c09efb1e2485825813cc93a5d74d0ada395f917a2ca022"
       },
       "study-with-low-internet/index.html": {
-        "bytes": 11190,
-        "sha256": "88f2c21df2ece5234d5f19c28193dab5620ace689d959705b2c5893a3fe53d03"
+        "bytes": 11750,
+        "sha256": "df8e54de0bad7e3593e9e5516f8349c58b1865a0e09fa26a07d8de07f80d0884"
       }
     },
     "html_after_bytes": 121176,
@@ -2879,7 +2879,8 @@
       "contact",
       "study-with-low-internet"
     ],
-    "sitemap_url_count": 17
+    "sitemap_url_count": 17,
+    "main_site_entry_cta_on_landing_pages": true
   },
   "responsive_announcement_media": {
     "feature": "Separate mobile and desktop artwork for the five homepage announcement carousel cards.",
