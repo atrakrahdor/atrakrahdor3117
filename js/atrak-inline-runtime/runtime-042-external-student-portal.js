@@ -1657,6 +1657,7 @@
     var actionButton = event.target.closest('[data-ext-action]');
     if (actionButton) {
       var action = actionButton.dataset.extAction;
+      if (action === 'close') { closePortal(); return; }
       if (action === 'register' || action === 'login') { renderAuth(action); return; }
       if (action === 'school-login') {
         closePortal();
