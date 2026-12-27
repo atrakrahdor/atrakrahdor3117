@@ -6,7 +6,7 @@ const SOURCE="وزارت آموزش و پرورش";
 const CATS=["اخبار وزارت","امور مدارس","دانش‌آموزان","امتحانات و ارزشیابی","معلمان","فرهنگی و پرورشی","مسابقات و رویدادها","فناوری آموزشی","سایر"];
 function text(v,n){return String(v==null?"":v).replace(/\u0000/g,"").trim().slice(0,n)}
 function headers(extra){const h=Object.assign({apikey:SECRET,Accept:"application/json"},extra||{});if(!SECRET.startsWith("sb_secret_"))h.Authorization="Bearer "+SECRET;return h}
-function cors(o){const a=["https://atrakrahdor.github.io","http://localhost:8765","http://127.0.0.1:8765"];return {"Access-Control-Allow-Origin":o&&a.includes(o)?o:a[0],"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}}
+function cors(o){const a=["https://atrakrahdor.github.io","http://localhost:8765","http://127.0.0.1:8765"];return {"Access-Control-Allow-Origin":o&&a.includes(o)?o:a[0],"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, prefer","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}}
 function out(status,data,h){return new Response(JSON.stringify(data),{status,headers:h})}
 async function db(path,opt){const o=Object.assign({method:"GET",headers:headers(),cache:"no-store"},opt||{});o.headers=headers(o.headers||{});const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,o);const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(_){d=t}if(!r.ok)throw new Error("پایگاه داده ("+r.status+"): "+String(t).slice(0,350));return d}
 async function countRows(filters=""){
