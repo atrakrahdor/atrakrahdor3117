@@ -36,6 +36,24 @@
     var params = new URLSearchParams(location.search);
     var page = params.get('page');
     var publicRoutes = ['school','online-school','faq','news-archive','honors','distance-history','services','virtual-edu','monitoring','support','support-center','contact-us','report-problem','footer-registration','footer-content-rights','footer-privacy','footer-terms','footer-trust','resources','certificate','maghta','maghta-m1','maghta-m2','maghta-kardanesh','maghta-m1-p7','maghta-m1-p8','maghta-m1-p9','maghta-m2-p10','maghta-m2-p11','maghta-m2-p12'];
+    var canonicalLandingRoutes = {
+      'school':'school/',
+      'online-school':'distance-education/',
+      'faq':'faq/',
+      'virtual-edu':'learning-resources/',
+      'resources':'learning-resources/',
+      'contact-us':'contact/',
+      'maghta':'grades/',
+      'maghta-m1':'grades/',
+      'maghta-m2':'grades/',
+      'maghta-kardanesh':'grades/',
+      'maghta-m1-p7':'grades/',
+      'maghta-m1-p8':'grades/',
+      'maghta-m1-p9':'grades/',
+      'maghta-m2-p10':'grades/',
+      'maghta-m2-p11':'grades/',
+      'maghta-m2-p12':'grades/'
+    };
     if (page === 'news-detail') return;
     if (page && publicRoutes.indexOf(page) === -1) {
       var robots = document.querySelector('meta[name="robots"]');
@@ -46,7 +64,8 @@
     }
     var path = location.pathname.replace(/index\.html?$/i, '');
     if (!path.endsWith('/')) path += '/';
-    var canonical = location.origin + path + (page ? '?page=' + encodeURIComponent(page) : '');
+    var landingPath = page ? canonicalLandingRoutes[page] : '';
+    var canonical = location.origin + path + (landingPath || (page ? '?page=' + encodeURIComponent(page) : ''));
     var link = document.createElement('link');
     link.id = 'atrakCanonical'; link.rel = 'canonical'; link.href = canonical;
     document.head.appendChild(link);
@@ -517,6 +536,19 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
     <a href="tel:+989905117017">۰۹۹۰۵۱۱۷۰۱۷</a>
     <a href="tel:+989397069089">۰۹۳۹۷۰۶۹۰۸۹</a>
     <p class="atrak-seo-guide__note">اطلاعات پذیرش، شهریه، ظرفیت و زمان‌بندی را پیش از اقدام مستقیماً از مدرسه تأیید کنید.</p>
+  </div>
+  <div class="atrak-seo-guide__contact">
+    <h3>راهنماهای آموزشی و اطلاعات مدرسه</h3>
+    <p>برای مطالعهٔ راهنماهای فارسی و دسترسی مستقیم به اطلاعات هر بخش:</p>
+    <div class="atrak-seo-guide__links">
+      <a href="school/">معرفی مدرسه اترک</a>
+      <a href="distance-education/">آموزش از راه دور</a>
+      <a href="grades/">مقاطع و پایه‌های تحصیلی</a>
+      <a href="learning-resources/">منابع آموزشی و سامانه LMS</a>
+      <a href="faq/">سؤالات متداول</a>
+      <a href="study-with-low-internet/">مطالعه با اینترنت ضعیف</a>
+      <a href="contact/">تماس با مدرسه</a>
+    </div>
   </div>
 </section>
 
