@@ -2511,8 +2511,8 @@
         "sha256": "79a70ce85799016e6252b23a9b10245fdd283a8127409b1122a88ab660ef90f4"
       },
       "index.html": {
-        "bytes": 125758,
-        "sha256": "70fad2bbbcbd1303eb7786b3e44cfac54dfec9d2989bb7efecc4434acf2a5069"
+        "bytes": 126077,
+        "sha256": "a531f7973b60e86479d22dae75e48a174ee4f5be55e42bc47e2c179c7ce5d352"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2679,8 +2679,8 @@
         "sha256": "63c3d1b9242176fa8a6f01757db1f0b6862c0aae6595f0413c92925dd0227e9e"
       },
       "js/atrak-inline-runtime/runtime-042-external-student-portal.js": {
-        "bytes": 132384,
-        "sha256": "7cddda98df4824bbbafcded9643fea2912c8532f9c14d4a7cee0a22b53624188"
+        "bytes": 132461,
+        "sha256": "23d64d8425d2d220a1f58d5ee55e7b6486717f27945be61f35150a9b000779b6"
       },
       "assets/css/atrak-external-student-portal.css": {
         "bytes": 232606,
@@ -3060,6 +3060,7 @@
     "dashboard_entry": "No standalone legacy LMS entry; protected legacy pages are accessible inside the shared dashboard.",
     "authentication_routing": "Protected Atrak learning routes and the header sign-in entry verify the live Supabase session and current server approval before opening the shared dashboard.",
     "onboarding_exit": "Return-to-site control closes the dashboard overlay.",
-    "account_restore": "Header entry and protected legacy routes first attempt server-verified Atrak access, then restore authenticated external student access; no-auth users receive the shared login with a direct route to Atrak login."
+    "account_restore": "Header entry and protected legacy routes first attempt server-verified Atrak access, then restore authenticated external student access; no-auth users receive the shared login with a direct route to Atrak login.",
+    "homepage_entry": "The public homepage menu and login-success notice direct students to the unified dashboard; old LMS naming removed from student-facing entry labels."
   }
 }
