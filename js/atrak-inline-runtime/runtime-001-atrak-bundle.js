@@ -26267,6 +26267,24 @@ window.GRADE7.questions = {
 
   var PRIVATE_PREFIXES = ['lms-', 'm2-'];
   var SITE_KEYWORDS = ['مدرسه آموزش از راه دور اترک','مدرسه اترک بجنورد','آموزش از راه دور بجنورد','مدرسه آنلاین بجنورد','آموزش مجازی','متوسطه اول','متوسطه دوم','پایه هفتم تا دوازدهم','کاردانش','سامانه LMS','خراسان شمالی'];
+  var STATIC_SEO_PATHS = {
+    'school':'school/',
+    'online-school':'distance-education/',
+    'faq':'faq/',
+    'virtual-edu':'learning-resources/',
+    'resources':'learning-resources/',
+    'contact-us':'contact/',
+    'maghta':'grades/',
+    'maghta-m1':'grades/',
+    'maghta-m2':'grades/',
+    'maghta-kardanesh':'grades/',
+    'maghta-m1-p7':'grades/',
+    'maghta-m1-p8':'grades/',
+    'maghta-m1-p9':'grades/',
+    'maghta-m2-p10':'grades/',
+    'maghta-m2-p11':'grades/',
+    'maghta-m2-p12':'grades/'
+  };
   var previousView = null;
   var originalRender = window.renderCurrentView;
   var originalNavigate = window.navigateTo;
@@ -26363,6 +26381,7 @@ window.GRADE7.questions = {
     if (data.noindex || isPrivateRoute(key)) return '';
     if (key === 'news-detail' && !(new URLSearchParams(location.search).get('news'))) return '';
     if (!/^https?:$/.test(location.protocol)) return '';
+    if (STATIC_SEO_PATHS[key]) return baseURL() + STATIC_SEO_PATHS[key];
     return routeURL(key, key === 'news-detail' ? new URLSearchParams(location.search).get('news') : '');
   }
   function addSchema(key, data, title, description, canonical) {
@@ -26453,7 +26472,10 @@ window.GRADE7.questions = {
       });
     }
   }
-  function crawlableHref(key) { return key === 'home' ? baseURL() : '?page=' + encodeURIComponent(key); }
+  function crawlableHref(key) {
+    if (key === 'home') return baseURL();
+    return STATIC_SEO_PATHS[key] ? baseURL() + STATIC_SEO_PATHS[key] : '?page=' + encodeURIComponent(key);
+  }
   function isPublicIndexRoute(key) {
     if (!key || isPrivateRoute(key) || key === 'news-detail') return false;
     var d = SEO_DATA[key];
