@@ -49,6 +49,7 @@ function visibleItems(){return state.filter==='all'?state.items:state.items.filt
 function renderList(){
  var box=root.querySelector('[data-news-engine-list]');box.replaceChildren();
  var items=visibleItems();
+ var count=root.querySelector('[data-news-engine-count]');if(count)count.textContent=new Intl.NumberFormat('fa-IR').format(items.length)+' خبر';
  if(!items.length){box.append(el('div','anie-empty','در این دسته خبری وجود ندارد. برای دریافت تازه‌ترین اخبار وزارت، دکمهٔ «دریافت اخبار جدید» را بزنید.'));return}
  items.forEach(function(item){
   var card=el('button','anie-item'+(state.selectedId===item.id?' is-selected':''));card.type='button';card.dataset.id=item.id;
@@ -110,7 +111,7 @@ function renderEditor(item){
  var source=el('div','anie-source-box');
  source.append(el('strong','','منبع رسمی'));
  source.append(el('span','',item.source_name||'وزارت آموزش و پرورش'));
- var sourceLink=el('a','',item.source_url||item.source_post_url||'مشاهده منبع');sourceLink.href=item.source_url||item.source_post_url||'#';sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';source.append(sourceLink);
+ var sourceLink=el('a','','مشاهده خبر اصلی در منبع رسمی ↗');sourceLink.href=item.source_url||item.source_post_url||'#';sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';source.append(sourceLink);
  if(item.source_published_at)source.append(el('small','', 'تاریخ منبع: '+faDate(item.source_published_at)));
  editor.append(source);
  var original=el('details','anie-original');var sum=el('summary','','متن دریافت‌شده از منبع');original.append(sum,el('p','',item.original_text||'متن منبع ثبت نشده است.'));editor.append(original);
@@ -136,7 +137,7 @@ function renderEditor(item){
  actions.append(button('تأیید و انتشار','anie-btn anie-btn-primary','publish'));
  editor.append(actions);
  var preview=el('div','anie-image-preview');
- var img=el('img','');img.alt='پیش‌نمایش تصویر';img.src=item.cover_image_url||item.source_image_url||FALLBACK;img.onerror=function(){this.onerror=null;this.src=FALLBACK};preview.append(img,el('span','',item.cover_image_kind==='source'?'تصویر دریافت‌شده از منبع':'تصویر پیش‌فرض؛ در صورت نبود تصویر رسمی'));editor.append(preview);
+ var img=el('img','');img.alt='پیش‌نمایش تصویر';img.src=item.cover_image_url||item.source_image_url||FALLBACK;img.onerror=function(){this.onerror=null;this.src=FALLBACK};var imageNote=item.cover_image_kind==='source'?'تصویر رسمی دریافت‌شده از منبع':item.cover_image_kind==='generated'?'تصویر مفهومی ساخته‌شده با هوش مصنوعی؛ عکس واقعی رویداد نیست':'تصویر پیش‌فرض؛ تصویر مستند از منبع دریافت نشده است';preview.append(img,el('span','',imageNote));editor.append(preview);
 }
 function getEditorPayload(){
  var form=root.querySelector('[data-editor-form]');if(!form)throw new Error('فرم ویرایش در دسترس نیست.');
