@@ -23445,6 +23445,9 @@ async function loadQuestionChapterSettingsFromCloud() {
             // Only unlock text editing after the shared server version has been restored.
             if (typeof state !== 'undefined' && state && state.isAdmin === true &&
                 typeof enableAdminEditableFields === 'function') {
+                root.querySelectorAll('[data-atrak-edit-lock]').forEach(function (el) {
+                    el.removeAttribute('data-atrak-edit-lock');
+                });
                 enableAdminEditableFields();
             }
             var currentStatus = root.querySelector('#atrak-page-text-load-status');
