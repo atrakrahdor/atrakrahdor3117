@@ -1851,15 +1851,21 @@
     window.__atrakUnifiedStudentNavigationInstalled = true;
     var originalPrompt = window.promptStudentLogin;
     window.__atrakOriginalPromptStudentLogin = originalPrompt;
+    var dashboardCheckInFlight = false;
+    function openVerifiedSchoolDashboardOrPrompt() {
+      if (dashboardCheckInFlight) return;
+      dashboardCheckInFlight = true;
+      window.openAtrakStudentDashboard(null, true).then(function (ready) {
+        dashboardCheckInFlight = false;
+        if (!ready && typeof originalPrompt === 'function') originalPrompt();
+      }).catch(function () {
+        dashboardCheckInFlight = false;
+        if (typeof originalPrompt === 'function') originalPrompt();
+      });
+    }
     window.promptStudentLogin = function () {
-      try {
-        if (window.__atrakStudentAuthVerified && typeof window.getStudentSession === 'function' &&
-            window.getStudentSession()) {
-          window.openAtrakStudentDashboard();
-          return;
-        }
-      } catch (error) {}
-      if (typeof originalPrompt === 'function') return originalPrompt.apply(this, arguments);
+      // Verify the live Supabase session first; a local display snapshot alone is never enough.
+      openVerifiedSchoolDashboardOrPrompt();
     };
     var originalNavigate = window.navigateTo;
     if (typeof originalNavigate === 'function') {
@@ -1867,9 +1873,9 @@
         var params = new URLSearchParams(window.location.search);
         var embedded = params.get('student-frame') === '1';
         if (!embedded && isLegacyStudentRoute(viewKey)) {
-          if (window.__atrakStudentAuthVerified && typeof window.getStudentSession === 'function' &&
-              window.getStudentSession()) window.openAtrakStudentDashboard();
-          else if (typeof originalPrompt === 'function') originalPrompt();
+          // A just-completed login may not yet have a local "verified" display flag.
+          // Ask Supabase to verify it now, then enter the unified dashboard.
+          openVerifiedSchoolDashboardOrPrompt();
           return;
         }
         return originalNavigate.apply(this, arguments);
