@@ -23253,7 +23253,13 @@ async function loadQuestionChapterSettingsFromCloud() {
             }
  
             snapshotBaseline();
-            applyPageEdits(false);
+            var activePageKey = pageKey();
+            if (activePageKey) {
+                var restorePromise = applyPageEdits(false);
+                window.__AtrakPageEditsReady = { key: activePageKey, promise: restorePromise };
+            } else {
+                window.__AtrakPageEditsReady = null;
+            }
             scheduleInkNormalize();
         } catch (e) {
             console.warn('اعمال متن‌های ذخیره‌شده روی صفحه انجام نشد:', e);
@@ -23385,31 +23391,66 @@ async function loadQuestionChapterSettingsFromCloud() {
     }
  
     async function fetchPageEdits(key) {
-        var response = await fetch(
-            SUPABASE_URL + '/rest/v1/site_state?select=data&id=eq.' +
-            encodeURIComponent(pageRowId(key)),
-            { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' }
-        );
-        if (!response.ok) throw new Error('status ' + response.status);
-        var rows = await response.json();
-        var data = rows[0] && rows[0].data;
-        return (data && data.edits && typeof data.edits === 'object') ? data.edits : {};
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+        try {
+            var options = { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' };
+            if (controller) options.signal = controller.signal;
+            var response = await fetch(
+                SUPABASE_URL + '/rest/v1/site_state?select=data&id=eq.' +
+                encodeURIComponent(pageRowId(key)),
+                options
+            );
+            if (!response.ok) throw new Error('status ' + response.status);
+            var rows = await response.json();
+            var data = rows[0] && rows[0].data;
+            return (data && data.edits && typeof data.edits === 'object') ? data.edits : {};
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
     }
  
     async function applyPageEdits(useCache) {
         var key = pageKey();
-        if (!key) return;
- 
+        if (!key) return true;
+        var root = document.getElementById('mainAppContent');
+        if (!root) return false;
+
+        var status = root.querySelector('#atrak-page-text-load-status');
+        if (!status || status.getAttribute('data-page-key') !== key) {
+            if (status) status.remove();
+            status = document.createElement('div');
+            status.id = 'atrak-page-text-load-status';
+            status.setAttribute('data-page-key', key);
+            status.setAttribute('data-lms-control', '1');
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            status.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 16px;padding:13px 16px;border:1px solid rgba(59,130,246,.18);border-radius:13px;background:rgba(59,130,246,.07);color:var(--text-color);font:700 12px/1.9 Vazirmatn,Tahoma,sans-serif;text-align:center;';
+            status.innerHTML = '<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;border:2px solid rgba(59,130,246,.2);border-top-color:#3b82f6;border-radius:50%;animation:atrakPageTextSpin .8s linear infinite;"></span><span>در حال دریافت متن‌های ذخیره‌شدهٔ این بخش از سرور…</span>';
+            if (!document.getElementById('atrakPageTextLoadStyle')) {
+                var style = document.createElement('style');
+                style.id = 'atrakPageTextLoadStyle';
+                style.textContent = '@keyframes atrakPageTextSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#atrak-page-text-load-status span[aria-hidden=true]{animation:none!important}}';
+                document.head.appendChild(style);
+            }
+            root.insertBefore(status, root.firstChild);
+        }
+
+        var slowTimer = setTimeout(function () {
+            if (status && status.isConnected && status.getAttribute('data-page-key') === key) {
+                var label = status.querySelector('span:last-child');
+                if (label) label.textContent = 'اتصال کمی کند است؛ متن سؤال‌ها و پاسخ‌های ذخیره‌شده هنوز در حال دریافت است. لطفاً صفحه را نبندید.';
+            }
+        }, 1400);
+
         try {
             var edits = (useCache && pageEditsCache[key]) ? pageEditsCache[key] : await fetchPageEdits(key);
             pageEditsCache[key] = edits;
- 
-            // اگر کاربر در این فاصله صفحه را عوض کرده، چیزی اعمال نشود
-            if (pageKey() !== key) return;
- 
-            var root = document.getElementById('mainAppContent');
-            if (!root) return;
- 
+
+            if (pageKey() !== key) return false;
+            root = document.getElementById('mainAppContent');
+            if (!root) return false;
+
             Object.keys(edits).forEach(function (id) {
                 var el;
                 try { el = root.querySelector('[data-editable="' + id.replace(/"/g, '\\"') + '"]'); } catch (e) { el = null; }
@@ -23419,11 +23460,33 @@ async function loadQuestionChapterSettingsFromCloud() {
                 if (item.color) el.style.color = item.color;
                 if (item.fontSize) el.style.fontSize = item.fontSize;
             });
+
+            var currentStatus = root.querySelector('#atrak-page-text-load-status');
+            if (currentStatus && currentStatus.getAttribute('data-page-key') === key) currentStatus.remove();
+            return true;
         } catch (e) {
             console.warn('[lms-fix] دریافت متن‌های صفحه انجام نشد:', e);
+            root = document.getElementById('mainAppContent');
+            var currentStatus = root && root.querySelector('#atrak-page-text-load-status');
+            if (currentStatus && currentStatus.getAttribute('data-page-key') === key) {
+                currentStatus.style.display = 'block';
+                currentStatus.style.borderColor = 'rgba(220,38,38,.22)';
+                currentStatus.style.background = 'rgba(220,38,38,.06)';
+                currentStatus.innerHTML = '<div><strong>بارگذاری متن‌های ذخیره‌شده کامل نشد.</strong><p style="margin:5px 0 9px;font-weight:500;">ممکن است اینترنت کند یا ارتباط با سرور قطع شده باشد. متن خالی به‌جای اطلاعات ذخیره‌شده نمایش داده نمی‌شود.</p><button type="button" data-atrak-retry-page-text style="border:0;border-radius:9px;padding:8px 14px;background:#2563eb;color:#fff;font:inherit;font-weight:800;cursor:pointer;">تلاش دوباره</button></div>';
+                var retry = currentStatus.querySelector('[data-atrak-retry-page-text]');
+                if (retry) retry.addEventListener('click', function () {
+                    retry.disabled = true;
+                    retry.textContent = 'در حال تلاش…';
+                    var next = applyPageEdits(false);
+                    window.__AtrakPageEditsReady = { key: key, promise: next };
+                });
+            }
+            return false;
+        } finally {
+            clearTimeout(slowTimer);
         }
     }
- 
+
     // ذخیره‌ی متن‌ها: روی صفحه‌های سوالات به رکورد جدا می‌رود
     (function wrapSaveAllEdits() {
         var originalSave = window.saveAllEdits;
@@ -23624,34 +23687,49 @@ async function loadQuestionChapterSettingsFromCloud() {
     async function loadChapterData(chapterId, parentLessonId, category) {
         var safeCategory = canonicalQuestionCategory(category);
         var firstRecord = {};
+        var parentRecord = {};
+        var firstError = null;
+        var parentError = null;
 
-        // اول سوالات ذخیره‌شده مخصوص همین فصل/درس را بررسی کن.
+        function hasCategory(record) {
+            return !!(record && Array.isArray(record[safeCategory]) && record[safeCategory].some(function (item) {
+                if (typeof item === 'string') return item.trim() && item.trim() !== '.';
+                if (!item || typeof item !== 'object') return false;
+                var question = String(item.question || item.text || '').trim();
+                var answer = String(item.answer || '').trim();
+                return (question && question !== '.') || answer;
+            }));
+        }
+        function hasAnyCategory(record) {
+            return ['textbook', 'first-term', 'second-term'].some(function (key) {
+                return !!(record && Array.isArray(record[key]) && record[key].length);
+            });
+        }
+
         try {
             firstRecord = await loadQuestionRecordForKey(chapterId);
         } catch (error) {
-            firstRecord = {};
+            firstError = error;
             console.warn('[lms-fix] دریافت سوالات شناسه فصل ناموفق بود:', error);
         }
-        if (Array.isArray(firstRecord[safeCategory]) && firstRecord[safeCategory].length) {
-            return firstRecord;
-        }
+        if (hasCategory(firstRecord)) return firstRecord;
 
-        // سپس قالب ذخیره‌شده در سطح کل کتاب را بررسی کن.
         if (parentLessonId && parentLessonId !== chapterId) {
-            var parentRecord = {};
             try {
                 parentRecord = await loadQuestionRecordForKey(parentLessonId);
             } catch (error) {
+                parentError = error;
                 console.warn('[lms-fix] دریافت سوالات شناسه کتاب ناموفق بود:', error);
             }
-            if (Array.isArray(parentRecord[safeCategory]) && parentRecord[safeCategory].length) {
-                return parentRecord;
-            }
-            if (!['textbook', 'first-term', 'second-term'].some(function (key) {
-                return Array.isArray(firstRecord[key]) && firstRecord[key].length;
-            })) return parentRecord;
+            if (hasCategory(parentRecord)) return parentRecord;
+            if (hasAnyCategory(firstRecord)) return firstRecord;
+            if (hasAnyCategory(parentRecord)) return parentRecord;
+        } else if (hasAnyCategory(firstRecord)) {
+            return firstRecord;
         }
 
+        // اگر هیچ منبعی با موفقیت خوانده نشده، خطای واقعی را به‌عنوان «بدون سؤال» پنهان نکن.
+        if (firstError || parentError) throw firstError || parentError;
         return firstRecord;
     }
  
@@ -23705,7 +23783,14 @@ async function loadQuestionChapterSettingsFromCloud() {
             lessonId: parentLessonId,
             lessonName: parentLessonName
         });
- 
+
+        container.innerHTML =
+            '<section class="glass-card" style="padding:34px 20px;text-align:center;min-height:180px;display:grid;place-items:center;">' +
+            '<div role="status" aria-live="polite">' +
+            '<span aria-hidden="true" style="display:inline-block;width:25px;height:25px;border:3px solid rgba(59,130,246,.18);border-top-color:#3b82f6;border-radius:50%;animation:atrakPageTextSpin .8s linear infinite;"></span>' +
+            '<strong style="display:block;margin-top:12px;font-size:14px;color:var(--text-color);">در حال بارگذاری سؤال‌ها و پاسخ‌های این بخش…</strong>' +
+            '<p style="margin:7px 0 0;font-size:12px;color:var(--text-muted);">اگر اتصال کند باشد، اطلاعات ذخیره‌شده همچنان در حال دریافت است.</p></div></section>';
+
         var data;
         var loadError = null;
         try {
@@ -23782,6 +23867,13 @@ async function loadQuestionChapterSettingsFromCloud() {
         }
  
         afterDynamicRender();
+
+        var pageRestore = window.__AtrakPageEditsReady;
+        if (pageRestore && pageRestore.key === pageKey()) {
+            try { await pageRestore.promise; } catch (restoreError) {
+                console.warn('[lms-fix] بازیابی متن‌های ذخیره‌شده انجام نشد:', restoreError);
+            }
+        }
  
         if (typeof updateBreadcrumbs === 'function') {
             try { updateBreadcrumbs(); } catch (e) {}
