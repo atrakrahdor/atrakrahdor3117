@@ -23228,6 +23228,14 @@ async function loadQuestionChapterSettingsFromCloud() {
             snapshotBaseline();
             var activePageKey = pageKey();
             if (activePageKey) {
+                // Keep admin text fields read-only until their previously saved HTML
+                // has been fetched, so an early click cannot overwrite it with defaults.
+                if (state.isAdmin && root) {
+                    root.querySelectorAll('[data-editable][contenteditable="true"]').forEach(function (el) {
+                        el.setAttribute('contenteditable', 'false');
+                        el.setAttribute('data-atrak-edit-lock', '1');
+                    });
+                }
                 var restorePromise = applyPageEdits(false);
                 window.__AtrakPageEditsReady = { key: activePageKey, promise: restorePromise };
             } else {
@@ -23434,6 +23442,11 @@ async function loadQuestionChapterSettingsFromCloud() {
                 if (item.fontSize) el.style.fontSize = item.fontSize;
             });
 
+            // Only unlock text editing after the shared server version has been restored.
+            if (typeof state !== 'undefined' && state && state.isAdmin === true &&
+                typeof enableAdminEditableFields === 'function') {
+                enableAdminEditableFields();
+            }
             var currentStatus = root.querySelector('#atrak-page-text-load-status');
             if (currentStatus && currentStatus.getAttribute('data-page-key') === key) currentStatus.remove();
             return true;
