@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const SOURCE_BASE_URL = 'https://atrakrahdor.github.io/atrakrahdor3117/';
 const baseInput = process.argv[2];
 const outputDir = path.resolve(process.argv[3] || path.join(ROOT, '_site'));
 
@@ -24,7 +25,7 @@ const baseUrl = parsed.toString().replace(/\/+$/, '') + '/';
 fs.mkdirSync(outputDir, { recursive: true });
 
 const sourceIndex = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const builtIndex = sourceIndex.replaceAll('__ATRAK_SITE_URL__', baseUrl);
+const builtIndex = sourceIndex.replaceAll('__ATRAK_SITE_URL__', baseUrl).replaceAll(SOURCE_BASE_URL, baseUrl);
 if (builtIndex.includes('__ATRAK_SITE_URL__')) {
   console.error('جای‌نگهدار دامنه در HTML جایگزین نشده است.');
   process.exit(1);
@@ -34,10 +35,36 @@ fs.writeFileSync(path.join(outputDir, 'index.html'), builtIndex, 'utf8');
 // Only routes declared as public in the site's route-aware SEO_DATA are listed.
 // Protected student/LMS routes and ephemeral news-detail query URLs are omitted.
 const publicRoutes = [
-  'school', 'online-school', 'faq', 'news-archive', 'honors', 'distance-history',
-  'services', 'virtual-edu', 'monitoring', 'support', 'support-center',
-  'contact-us', 'footer-registration', 'footer-trust', 'resources', 'certificate',
-  'maghta', 'maghta-m1', 'maghta-m2', 'maghta-kardanesh'
+  'school',
+  'online-school',
+  'faq',
+  'news-archive',
+  'honors',
+  'distance-history',
+  'services',
+  'virtual-edu',
+  'monitoring',
+  'support',
+  'support-center',
+  'contact-us',
+  'report-problem',
+  'footer-registration',
+  'footer-content-rights',
+  'footer-privacy',
+  'footer-terms',
+  'footer-trust',
+  'resources',
+  'certificate',
+  'maghta',
+  'maghta-m1',
+  'maghta-m2',
+  'maghta-kardanesh',
+  'maghta-m1-p7',
+  'maghta-m1-p8',
+  'maghta-m1-p9',
+  'maghta-m2-p10',
+  'maghta-m2-p11',
+  'maghta-m2-p12'
 ];
 const locations = [baseUrl, ...publicRoutes.map((route) => `${baseUrl}?page=${encodeURIComponent(route)}`)];
 const xmlEscape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
