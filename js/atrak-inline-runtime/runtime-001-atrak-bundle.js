@@ -687,6 +687,8 @@ function bindAtrakNewsCardEvents(container) {
     container.addEventListener('click', function(event) {
         const card = event.target.closest('[data-news-id]');
         if (!card || !container.contains(card)) return;
+        const link = event.target.closest('a[href]');
+        if (link && card.contains(link)) event.preventDefault();
         openAtrakNews(card.dataset.newsId);
     });
 
@@ -743,6 +745,7 @@ function renderAtrakNews() {
     const featured = news[0];
     const supporting = news.slice(1, 4);
     const featuredId = escapeAtrakNewsHTML(featured.id);
+    const featuredHref = '?page=news-detail&amp;news=' + encodeURIComponent(String(featured.id));
 
     track.innerHTML = `
         <div class="atrak-news-editorial-layout">
@@ -773,7 +776,7 @@ function renderAtrakNews() {
                         <span class="atrak-news-meta-separator"></span>
                         <span>اخبار مدرسه اترک</span>
                     </div>
-                    <h3 class="atrak-news-featured-title">${escapeAtrakNewsHTML(featured.title)}</h3>
+                    <h3 class="atrak-news-featured-title"><a class="atrak-news-crawl-link" href="${featuredHref}">${escapeAtrakNewsHTML(featured.title)}</a></h3>
                     <p class="atrak-news-featured-excerpt">${escapeAtrakNewsHTML(getAtrakNewsExcerpt(featured, 190))}</p>
                     <div class="atrak-news-featured-action">
                         <span>مطالعه گزارش</span>
@@ -809,7 +812,7 @@ function renderAtrakNews() {
                                 </div>
                                 <div class="atrak-news-side-copy">
                                     <time>${formatAtrakNewsDate(item.date)}</time>
-                                    <h3>${escapeAtrakNewsHTML(item.title)}</h3>
+                                    <h3><a class="atrak-news-crawl-link" href="?page=news-detail&amp;news=${encodeURIComponent(String(item.id))}">${escapeAtrakNewsHTML(item.title)}</a></h3>
                                     <span class="atrak-news-side-read">مشاهده خبر <b aria-hidden="true">←</b></span>
                                 </div>
                             </article>
@@ -1130,7 +1133,7 @@ function renderAtrakNewsArchive() {
                 </div>
                 <div class="atrak-news-archive-content">
                     <time class="atrak-news-date">${formatAtrakNewsDate(item.date)}</time>
-                    <h3>${escapeAtrakNewsHTML(item.title)}</h3>
+                    <h3><a class="atrak-news-crawl-link" href="?page=news-detail&amp;news=${encodeURIComponent(String(item.id))}">${escapeAtrakNewsHTML(item.title)}</a></h3>
                     <p>${escapeAtrakNewsHTML(getAtrakNewsExcerpt(item, isLead ? 190 : 118))}</p>
                     <span class="atrak-news-archive-read">مطالعه خبر <b aria-hidden="true">↙</b></span>
                 </div>
@@ -26529,8 +26532,21 @@ window.GRADE7.questions = {
     meta('meta[name="twitter:description"]','content',description);
     meta('meta[name="twitter:card"]','content','summary_large_image');
     var imageUrl = /^https?:$/.test(location.protocol) ? baseURL() + 'assets/images/atrak-social-preview.jpg' : 'assets/images/atrak-social-preview.jpg';
+    var imageAlt = 'بنر مدرسه آموزش از راه دور اترک';
+    if (key === 'news-detail') {
+      try {
+        var selectedNewsId = new URLSearchParams(location.search).get('news');
+        var selectedNews = (typeof getAtrakNews === 'function' ? getAtrakNews() : []).find(function (item) { return String(item.id) === String(selectedNewsId); });
+        if (selectedNews && selectedNews.image) {
+          var candidateImage = new URL(String(selectedNews.image), baseURL());
+          if (/^https?:$/.test(candidateImage.protocol)) imageUrl = candidateImage.href;
+        }
+        var detailTitle = root && root.querySelector('.atrak-news-detail-title');
+        if (detailTitle && safeText(detailTitle.textContent)) imageAlt = safeText(detailTitle.textContent);
+      } catch (e) {}
+    }
     meta('meta[property="og:image"]','content',imageUrl);
-    meta('meta[property="og:image:alt"]','content','بنر مدرسه آموزش از راه دور اترک');
+    meta('meta[property="og:image:alt"]','content',imageAlt);
     meta('meta[name="twitter:image"]','content',imageUrl);
     var canonical = canonicalFor(key,data);
     var can = document.getElementById('atrakCanonical');
