@@ -32,45 +32,19 @@ if (builtIndex.includes('__ATRAK_SITE_URL__')) {
 }
 fs.writeFileSync(path.join(outputDir, 'index.html'), builtIndex, 'utf8');
 
-// Only routes declared as public in the site's route-aware SEO_DATA are listed.
-// Protected student/LMS routes and ephemeral news-detail query URLs are omitted.
-const publicRoutes = [
-  'school',
-  'online-school',
-  'faq',
-  'news-archive',
-  'honors',
-  'distance-history',
-  'services',
-  'virtual-edu',
-  'monitoring',
-  'support',
-  'support-center',
-  'contact-us',
-  'report-problem',
-  'footer-registration',
-  'footer-content-rights',
-  'footer-privacy',
-  'footer-terms',
-  'footer-trust',
-  'resources',
-  'certificate',
-  'maghta',
-  'maghta-m1',
-  'maghta-m2',
-  'maghta-kardanesh',
-  'maghta-m1-p7',
-  'maghta-m1-p8',
-  'maghta-m1-p9',
-  'maghta-m2-p10',
-  'maghta-m2-p11',
-  'maghta-m2-p12'
+// Include only canonical, public URLs with meaningful page content.
+const staticPages = ["school", "distance-education", "grades", "learning-resources", "faq", "contact", "study-with-low-internet"];
+const dynamicRoutes = ["news-archive", "honors", "distance-history", "services", "monitoring", "support", "support-center", "certificate", "footer-registration"];
+const locations = [
+  baseUrl,
+  ...staticPages.map((slug) => `${baseUrl}${slug}/`),
+  ...dynamicRoutes.map((route) => `${baseUrl}?page=${encodeURIComponent(route)}`)
 ];
-const locations = [baseUrl, ...publicRoutes.map((route) => `${baseUrl}?page=${encodeURIComponent(route)}`)];
 const xmlEscape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  locations.map((url) => `  <url><loc>${xmlEscape(url)}</loc></url>`).join('\n') +
+  locations.map((url) => `  <url><loc>${xmlEscape(url)}</loc><lastmod>${today}</lastmod></url>`).join('\n') +
   `\n</urlset>\n`;
 fs.writeFileSync(path.join(outputDir, 'sitemap.xml'), sitemap, 'utf8');
 
