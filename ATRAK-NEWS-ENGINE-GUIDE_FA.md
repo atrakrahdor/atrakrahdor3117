@@ -36,7 +36,7 @@
 ## اجزای فنی
 - پنل: js/atrak-news-intelligence-admin.js
 - ظاهر اختصاصی پنل: assets/css/atrak-news-intelligence.css
-- Edge Function: supabase/functions/atrak-news-engine/index.ts (نسخهٔ فعال ۱۹)
+- Edge Function: supabase/functions/atrak-news-engine/index.ts (نسخهٔ فعال ۲۱)
 - صندوق خبر: public.atrak_news_inbox
 - تنظیمات: public.atrak_news_engine_settings
 - گزارش اجراها: public.atrak_news_engine_runs
