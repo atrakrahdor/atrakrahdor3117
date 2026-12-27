@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://atrakrahdor.github.io/atrakrahdor3117/sitemap.xml
