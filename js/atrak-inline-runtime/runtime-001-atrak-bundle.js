@@ -22606,42 +22606,45 @@ async function loadQuestionsLessonFromCloud(lessonId) {
     }
 
     const rowId = getQuestionsLessonRowId(lessonId);
-
-    const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(rowId)}&select=data`,
-        {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    let response;
+    try {
+        const options = {
             method: 'GET',
-            headers: {
-                apikey: SUPABASE_ANON_KEY
-            },
+            headers: { apikey: SUPABASE_ANON_KEY },
             cache: 'no-store'
+        };
+        if (controller) options.signal = controller.signal;
+        response = await fetch(
+            `${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(rowId)}&select=data`,
+            options
+        );
+    } catch (error) {
+        if (error && error.name === 'AbortError') {
+            throw new Error('دریافت سؤال‌ها بیش از ۱۵ ثانیه طول کشید؛ اتصال را بررسی و دوباره تلاش کنید.');
         }
-    );
+        throw error;
+    } finally {
+        if (timeout) clearTimeout(timeout);
+    }
 
     if (!response.ok) {
         const details = await response.text().catch(() => '');
-        throw new Error(
-            `دریافت سوالات درس ناموفق بود: ${response.status} ${details}`
-        );
+        throw new Error(`دریافت سوالات درس ناموفق بود: ${response.status} ${details}`);
     }
 
     const rows = await response.json();
     const data = rows[0] && rows[0].data;
-
-    const questions =
-        data &&
-        data.questions &&
-        typeof data.questions === 'object'
-            ? data.questions
-            : null;
+    const questions = data && data.questions && typeof data.questions === 'object'
+        ? data.questions
+        : null;
 
     if (questions) {
-        window.__atrakQuestionsCloudCache =
-            window.__atrakQuestionsCloudCache || {};
+        window.__atrakQuestionsCloudCache = window.__atrakQuestionsCloudCache || {};
         window.__atrakQuestionsCloudCache[String(lessonId)] = questions;
         return questions;
     }
-
     return null;
 }
 
@@ -22861,75 +22864,36 @@ function saveLmsLessonToCloud(
 // دریافت سوالات یک درس از Cloud
 // =========================================================
 
-async function loadLmsLessonFromCloud(
-    lessonKey
-) {
+async function loadLmsLessonFromCloud(lessonKey) {
+    if (!isCloudStorageConfigured()) return null;
 
-    if (!isCloudStorageConfigured()) {
-        return null;
-    }
-
+    const rowId = getLmsQuestionRowId(lessonKey);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
     try {
-
-        const rowId =
-            getLmsQuestionRowId(
-                lessonKey
-            );
-
-        const response =
-            await fetch(
-                `${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(rowId)}&select=data`,
-                {
-                    headers: {
-                        apikey:
-                            SUPABASE_ANON_KEY
-                    }
-                }
-            );
-
+        const options = { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' };
+        if (controller) options.signal = controller.signal;
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(rowId)}&select=data`,
+            options
+        );
         if (!response.ok) {
-
-            console.error(
-                'خطا در دریافت سوالات LMS:',
-                response.status
-            );
-
-            return null;
+            const details = await response.text().catch(() => '');
+            throw new Error('دریافت نسخهٔ قدیمی سؤال‌ها ناموفق بود: ' + response.status + ' ' + details);
         }
-
-        const rows =
-            await response.json();
-
-        if (
-            !Array.isArray(rows) ||
-            !rows.length
-        ) {
-            return null;
-        }
-
-        const data =
-            rows[0] &&
-            rows[0].data;
-
-        if (
-            !data ||
-            typeof data !== 'object'
-        ) {
-            return null;
-        }
-
-        return (
-            data.questions || null
-        );
-
+        const rows = await response.json();
+        if (!Array.isArray(rows) || !rows.length) return null;
+        const data = rows[0] && rows[0].data;
+        return data && typeof data === 'object' ? (data.questions || null) : null;
     } catch (error) {
-
-        console.error(
-            'خطا در دریافت سوالات LMS:',
-            error
-        );
-
+        if (error && error.name === 'AbortError') {
+            console.warn('[AtrakQuestions] legacy question lookup timed out:', lessonKey);
+        } else {
+            console.error('خطا در دریافت سوالات LMS:', error);
+        }
         return null;
+    } finally {
+        if (timeout) clearTimeout(timeout);
     }
 }
 
