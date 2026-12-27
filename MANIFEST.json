@@ -2512,7 +2512,7 @@
       },
       "index.html": {
         "bytes": 125758,
-        "sha256": "5a20c4e9a8cbdbbc4da84c012ec3e0da9cde7ecd896ea6b808151bad744160ef"
+        "sha256": "ff02200cfca9684376ca20f694f07d501b404998348cd836bcb418a8e1e6d92e"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2679,8 +2679,8 @@
         "sha256": "63c3d1b9242176fa8a6f01757db1f0b6862c0aae6595f0413c92925dd0227e9e"
       },
       "js/atrak-inline-runtime/runtime-042-external-student-portal.js": {
-        "bytes": 131733,
-        "sha256": "8a13d8c3b4fcdc1a4958a014df0b2172be377dd22803aff90c452268632b828a"
+        "bytes": 132077,
+        "sha256": "ae3578a3534bfdbd6024a7d421837f3594e621d34eddf331104d34770b6aba1a"
       },
       "assets/css/atrak-external-student-portal.css": {
         "bytes": 232606,
@@ -3049,11 +3049,14 @@
       "m2-tajrobi",
       "m2-ensani",
       "exam-center",
-      "lesson-videos"
+      "lesson-videos",
+      "lms-theory-m1",
+      "lms-theory-m2"
     ],
     "legacy_access": "Legacy learning pages remain embedded inside the student dashboard; top-level legacy LMS routes redirect to the dashboard",
     "navigation": "Dashboard sections, internal pages and tools open within the unified dashboard shell",
     "security": "School student identity and approval are re-verified from Supabase; client-side dashboard state is display-only",
-    "last_updated": "2026-12-27"
+    "last_updated": "2026-12-27",
+    "dashboard_entry": "No standalone legacy LMS entry; protected legacy pages are accessible inside the shared dashboard."
   }
 }
