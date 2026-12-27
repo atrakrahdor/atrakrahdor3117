@@ -94,7 +94,7 @@ function renderList(){
   var meta=el('span','anie-item-meta');meta.append(el('span','',item.ai_category||'بدون دسته‌بندی'),el('span','',faDate(item.source_published_at||item.collected_at||item.created_at,false)));
   body.append(meta);
   var footer=el('span','anie-item-footer');footer.append(el('span','anie-status anie-status-'+item.status,statusLabel(item.status)));
-  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),item.cover_image_kind==='generated'?'تصویر مفهومی':item.cover_image_kind==='source'?'تصویر رسمی':'بدون تصویر'));
+  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='generated'?'تصویر مفهومی':mediaKind(item)==='source'?'تصویر رسمی':mediaKind(item)==='custom'?'تصویر جایگزین':'بدون تصویر'));
   card.append(visual,body,footer);box.append(card);
  });
 }
@@ -122,7 +122,7 @@ function renderSettings(){
  var source=root.querySelector('[data-news-engine-source-state]');if(source)source.textContent='منبع اصلی: روابط عمومی رسمی وزارت آموزش‌وپرورش';
 }
 function qualityChecks(item){
- var u=safeSource(item),host='';try{host=new URL(u,location.href).hostname.toLowerCase()}catch(e){}
+ var u=item.source_url||item.source_post_url||'',host='';try{host=new URL(u,location.href).hostname.toLowerCase()}catch(e){}
  var official=host==='medu.gov.ir'||host.endsWith('.medu.gov.ir')||host==='t.me'||host.endsWith('.t.me');
  var checks=[
   {label:'پیوند منبع برای راستی‌آزمایی موجود است',ok:official,weight:16},
@@ -167,7 +167,7 @@ function renderEditor(item){
  var warn=el('p','anie-quality-note','این شاخص فقط کامل‌بودن اجزای خبر را می‌سنجد؛ صحت ادعاها باید با متن منبع بررسی شود.');qbox.append(warn);editor.append(qbox);
  var preview=el('div','anie-image-preview');
  var image=el('img','');image.alt='پیش‌نمایش تصویر خبر';image.loading='lazy';image.referrerPolicy='no-referrer';image.src=safeImage(item);image.onerror=function(){this.onerror=null;this.src=FALLBACK};
- var imageInfo=el('div','anie-image-info');imageInfo.append(el('strong','',item.cover_image_kind==='source'?'تصویر رسمی منبع':item.cover_image_kind==='generated'?'تصویر مفهومی هوش مصنوعی':'تصویر آماده نیست'),el('small','',item.cover_image_kind==='generated'?'تصویر مفهومی است و عکس مستند رویداد محسوب نمی‌شود.':item.cover_image_kind==='source'?'تصویر از صفحه یا کانال منبع دریافت شده است.':'برای این خبر هنوز تصویر ذخیره نشده است.'));
+ var imageInfo=el('div','anie-image-info');imageInfo.append(el('strong','',mediaKind(item)==='source'?'تصویر رسمی منبع':mediaKind(item)==='generated'?'تصویر مفهومی هوش مصنوعی':mediaKind(item)==='custom'?'تصویر جایگزین مدیر':'تصویر آماده نیست'),el('small','',mediaKind(item)==='generated'?'تصویر مفهومی است و عکس مستند رویداد محسوب نمی‌شود.':mediaKind(item)==='source'?'تصویر از صفحه یا کانال منبع دریافت شده است.':mediaKind(item)==='custom'?'تصویر جایگزین توسط مدیر تعیین شده است.':'برای این خبر هنوز تصویر ذخیره نشده است.'));
  preview.append(image,imageInfo);editor.append(preview);
  var form=el('div','anie-form');form.dataset.editorForm='true';
  form.append(field('عنوان نهایی خبر','ai_title',item.ai_title||item.original_title));
@@ -193,6 +193,13 @@ function renderEditor(item){
  actions.append(makeButton('رد خبر','reject','anie-btn-danger'));
  var publishButton=makeButton(item.status==='published'?'قبلاً منتشر شده':'تأیید و انتشار','publish','anie-btn-primary');
  publishButton.disabled=item.status==='published';actions.append(publishButton);editor.append(actions);
+ if(item.status==='published'){
+  var publishedNote=el('div','anie-note','این خبر قبلاً در بخش عمومی منتشر شده است. ویرایش این نسخهٔ آرشیوی، خبر عمومی را تغییر نمی‌دهد.');
+  editor.insertBefore(publishedNote,actions);
+  form.querySelectorAll('input,textarea,select').forEach(function(control){control.disabled=true});
+  actions.querySelectorAll('button').forEach(function(control){control.disabled=true});
+  publishButton.disabled=true;
+ }
 }
 function getEditorPayload(){
  var form=root.querySelector('[data-editor-form]');if(!form)throw new Error('فرم ویرایش در دسترس نیست.');
