@@ -601,7 +601,6 @@
     { route:'maghta-m1', title:'متوسطهٔ اول', icon:'▧' },
     { route:'maghta-m2', title:'متوسطهٔ دوم', icon:'▥' },
     { route:'maghta-kardanesh', title:'شاخهٔ کاردانش', icon:'▣' },
-    { route:'virtual-edu', title:'آموزش مجازی', icon:'◫' },
     { route:'online-school', title:'مدرسه آنلاین', icon:'⌂' },
     { route:'honors', title:'افتخارات اترک', icon:'🏆' },
     { route:'store', title:'فروشگاه و خدمات', icon:'▣' },
@@ -612,7 +611,9 @@
     { route:'report-problem', title:'گزارش مشکل', icon:'⚑' },
     { route:'news-archive', title:'آرشیو رسمی اخبار', icon:'▤' },
     { route:'school', title:'معرفی مدرسه', icon:'⌂' },
-    { route:'lms-theory', title:'دروس نظری و کتابخانهٔ درسی', icon:'▤' },
+    { route:'lms-theory', title:'کتابخانهٔ کامل دروس نظری', icon:'▤' },
+    { route:'lms-theory-m1', title:'منابع متوسطهٔ اول', icon:'▧' },
+    { route:'lms-theory-m2', title:'منابع متوسطهٔ دوم', icon:'▥' },
     { route:'lms-kardanesh', title:'محتوای کاردانش', icon:'▣' },
     { route:'m1-p7', title:'درس‌های پایه هفتم', icon:'۷' },
     { route:'m1-p8', title:'درس‌های پایه هشتم', icon:'۸' },
@@ -1065,7 +1066,7 @@
     for(var i=0;i<allResources.length;i++){if(allResources[i].resource&&allResources[i].resource.type==='video'){video=allResources[i];break;}}
     var featured=video
       ? '<article class="atrak-ext-feature-resource"><div class="atrak-ext-feature-resource-cover">' + (getCourseCardImage(video.course)?'<img src="'+escapeHtml(getCourseCardImage(video.course))+'" alt="" loading="lazy">':'<span>▶</span>') + '<i>ویدئوی آموزشی</i></div><div class="atrak-ext-feature-resource-copy"><span>ادامهٔ یادگیری</span><b>'+escapeHtml(video.resource.title||'ویدئوی آموزشی')+'</b><small>'+escapeHtml(video.course.name)+'</small><button type="button" data-ext-resource-open data-ext-course-id="'+escapeHtml(video.course.id)+'" data-ext-resource-type="video">مشاهدهٔ ویدئو ←</button></div></article>'
-      : '<article class="atrak-ext-feature-resource"><div class="atrak-ext-feature-resource-cover"><span>▤</span></div><div class="atrak-ext-feature-resource-copy"><span>کتابخانهٔ درسی</span><b>منابع پایهٔ '+escapeHtml(grade)+'</b><small>کتاب‌ها، جزوه‌ها و ویدئوهای منتشرشده در LMS</small><button type="button" data-ext-action="view-resources">مشاهدهٔ منابع ←</button></div></article>';
+      : '<article class="atrak-ext-feature-resource"><div class="atrak-ext-feature-resource-cover"><span>▤</span></div><div class="atrak-ext-feature-resource-copy"><span>کتابخانهٔ درسی</span><b>منابع پایهٔ '+escapeHtml(grade)+'</b><small>کتاب‌ها، جزوه‌ها و ویدئوهای منتشرشده در کتابخانهٔ آموزشی اترک</small><button type="button" data-ext-action="view-resources">مشاهدهٔ منابع ←</button></div></article>';
     return '<div class="atrak-ext-overview">' +
       '<section class="atrak-ext-reference-hero"><div class="atrak-ext-reference-hero-copy"><span>ATRAK · STUDENT SPACE</span><h1>از آموزش تا گرفتن <em>دیپلم رسمی</em></h1><p>تحت نظارت رسمی آموزش و پرورش</p><i></i></div><div class="atrak-ext-reference-hero-art"><svg viewBox="0 0 270 150" aria-hidden="true"><path d="M24 113h124v21H24z" fill="#d9e7fa"/><path d="M34 89h104v24H34z" fill="#fff"/><path d="M44 70h85v19H44z" fill="#8db7ea"/><path d="M22 64 96 24l80 41-79 32z" fill="#102344" stroke="#e9c56c" stroke-width="2"/><path d="m96 24 1 43M174 65v36" stroke="#f1ca68" stroke-width="2"/><path d="M170 100q8 8 15 0" fill="none" stroke="#f1ca68" stroke-width="3"/><path d="M199 25c15 11 25 29 27 48-15-5-26-16-33-31" fill="#8fb9ef" opacity=".8"/></svg></div></section>' +
       '<section class="atrak-ext-welcome-line"><div><span class="atrak-ext-eyebrow">فضای آموزشی اختصاصی</span><h2>سلام '+escapeHtml(name)+'، خوش آمدی.</h2><p>پایهٔ '+escapeHtml(grade)+' · '+escapeHtml(track)+'</p></div><div class="atrak-ext-welcome-line-badge"><span>✓</span><b>مسیر یادگیری تو آماده است</b></div></section>' +
@@ -1078,7 +1079,8 @@
       dashboardTool('tool-math-center','∑','ابزارهای ریاضی','آمار، نمودار و معادلات','tool-sky')+
       dashboardTool('view-resources','▤','کتابخانه و منابع','کتاب، جزوه و ویدئو','tool-gold')+
       dashboardTool('view-courses','▶','درس‌های من','درس‌های پایه و رشته','tool-blue')+
-      dashboardPageTool('virtual-edu','◫','آموزش مجازی','راهنمای آموزش آنلاین','tool-violet')+
+      dashboardPageTool('lms-theory-m1','▤','کتابخانهٔ متوسطهٔ اول','دروس و منابع پایه‌های هفتم تا نهم','tool-violet')+
+      dashboardPageTool('lms-theory-m2','▥','کتابخانهٔ متوسطهٔ دوم','دروس و منابع پایه‌های دهم تا دوازدهم','tool-cyan')+
       dashboardPageTool('maghta','◉','مقاطع تحصیلی','پایه‌ها و مسیرهای آموزشی','tool-cyan')+
       dashboardPageTool('exam-center','▧','مرکز آزمون','آزمون‌ها و تمرین‌های آموزشی','tool-blue')+
       dashboardPageTool('lesson-videos','▶','ویدئوهای آموزشی','فیلم‌ها و محتوای درسی','tool-violet')+
@@ -1099,7 +1101,7 @@
       dashboardTool('tool-consultation','☏','مشاورهٔ آموزشی','گفت‌وگوی راهنمایی','')+
       '</div></section>' +
       '<section class="atrak-ext-dashboard-site-pages"><div class="atrak-ext-section-heading"><div><span class="atrak-ext-eyebrow">EXPLORE ATRAK</span><h2>همهٔ بخش‌های اترک</h2></div><small>هر بخش در صفحهٔ اختصاصی خودش باز می‌شود</small></div><div class="atrak-ext-dashboard-site-pages-grid">' +
-      embeddedSitePages.map(function(item){return '<button type="button" data-ext-site-route="'+item.route+'" data-ext-site-title="'+escapeHtml(item.title)+'" title="'+escapeHtml(item.title)+'"><span>'+dashboardIcon(item.route)+'</span><b>'+escapeHtml(item.title)+'</b><i>بازکردن در صفحهٔ جدید ↗</i></button>';}).join('') +
+      embeddedSitePages.map(function(item){return '<button type="button" data-ext-site-route="'+item.route+'" data-ext-site-title="'+escapeHtml(item.title)+'" title="'+escapeHtml(item.title)+'"><span>'+dashboardIcon(item.route)+'</span><b>'+escapeHtml(item.title)+'</b><i>بازکردن در داشبورد ←</i></button>';}).join('') +
       '</div></section></div>';
   }
 
@@ -1411,7 +1413,7 @@
     }).join('');
     var siteNav = embeddedSitePages.map(function (item) {
       var activePage = state.currentView === 'site-page' && state.currentSitePage && state.currentSitePage.route === item.route;
-      return '<button type="button" class="' + (activePage ? 'is-active' : '') + '" data-ext-site-route="' + item.route + '" data-ext-site-title="' + escapeHtml(item.title) + '"><span class="atrak-ext-site-nav-icon">' + dashboardIcon(item.route) + '</span><span>' + escapeHtml(item.title) + '</span><i>↗</i></button>';
+      return '<button type="button" class="' + (activePage ? 'is-active' : '') + '" data-ext-site-route="' + item.route + '" data-ext-site-title="' + escapeHtml(item.title) + '"><span class="atrak-ext-site-nav-icon">' + dashboardIcon(item.route) + '</span><span>' + escapeHtml(item.title) + '</span><i>‹</i></button>';
     }).join('');
     var topbarTitle = state.currentView === 'site-page' && state.currentSitePage ? state.currentSitePage.title : (viewLabels[state.currentView] || 'داشبورد');
     main.innerHTML =
