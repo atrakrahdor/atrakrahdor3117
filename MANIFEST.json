@@ -1241,13 +1241,13 @@
         "data-inlined-from": "js/atrak.bundle.js",
         "data-standalone-source": "js/atrak-inline-runtime/runtime-001-atrak-bundle.js"
       },
-      "decoded_bytes": 1077007,
-      "sha256": "d30f41a541e62a15ebe36e769f06e9a479cc65f57332e05c5eed4d5cea57fe98",
+      "decoded_bytes": 1078846,
+      "sha256": "d877a772054d3845e1dc89b6329c46bfe375b88afe3d1d7a0809f41d627e7557",
       "source_metadata": "js/atrak-inline-runtime/runtime-001-atrak-bundle.js",
       "inlined_from": "js/atrak.bundle.js",
       "source_bytes": 1944344,
       "source_sha256": "38f0ae895577a82032548fdf3c254ead894e798ee9da9d6859e9393fc3be140f",
-      "bytes": 1077007
+      "bytes": 1078846
     },
     {
       "order": 2,
@@ -2507,32 +2507,32 @@
         "sha256": "bb460509e3503a5642d0816535401db5b008642dece0f2f80ce829ede984d13a"
       },
       "tools/build-seo.js": {
-        "bytes": 2502,
-        "sha256": "b46d934e7ba0fb4971287b5ac2fc7048da665eb843ec9753070d382452665d01"
+        "bytes": 2634,
+        "sha256": "79a70ce85799016e6252b23a9b10245fdd283a8127409b1122a88ab660ef90f4"
       },
       "index.html": {
-        "bytes": 122546,
-        "sha256": "6ec11813ab6efb3884747f01508331f69b7cd71b9308a8a464564b17938966d8"
+        "bytes": 125469,
+        "sha256": "befb69ba2550898257da05b344599903eb4a9f467b02099730339cc20b1b0c9e"
       },
       "tools/verify-release.js": {
-        "bytes": 15353,
-        "sha256": "23d7dcaad36e9c8288378f397e966304ab071f1d69bb83e98af4cee733809f73"
+        "bytes": 18208,
+        "sha256": "0dca24722910e7c65141ecf6eeb18e0a8fbec8fef32688d31bb46c204fa1eb54"
       },
       ".github/workflows/pages.yml": {
         "bytes": 1222,
         "sha256": "2c5199798e005626700fd50d0b2120c1407eb7cb4198874d6abb733d26a279b1"
       },
       "SEO-IMPLEMENTATION_FA.md": {
-        "bytes": 8549,
-        "sha256": "22ea058a29e5ca1f61a016571426ab42e2ebcf3c18017647b242610ecc477598"
+        "bytes": 10385,
+        "sha256": "c92dc2348ea59be874dfe9e656cc61ad1be57d4208afc4e3f87d67fb671a142b"
       },
       "VALIDATION-REPORT_FA.md": {
         "bytes": 3037,
         "sha256": "12274c6daa19dc059322a1ad471f9e2ead08f7aabaae327654bb21050b4a1920"
       },
       "js/atrak-inline-runtime/runtime-001-atrak-bundle.js": {
-        "bytes": 1077007,
-        "sha256": "d30f41a541e62a15ebe36e769f06e9a479cc65f57332e05c5eed4d5cea57fe98"
+        "bytes": 1078846,
+        "sha256": "d877a772054d3845e1dc89b6329c46bfe375b88afe3d1d7a0809f41d627e7557"
       },
       "js/atrak-inline-runtime/runtime-015-atrak-services-card-refresh.js": {
         "bytes": 7319,
@@ -2633,6 +2633,50 @@
       "TEXT-PERSISTENCE-VALIDATION_FA.md": {
         "bytes": 5978,
         "sha256": "e38a6357d9747bb92b5b016a734e72d81a505ef0eff3a761ea745ed109926400"
+      },
+      "assets/css/atrak-news-intelligence.css": {
+        "bytes": 37584,
+        "sha256": "25163b40a1883c176a69e51700eab2ee5c7c26f30476bf06a289c0d4c2ed71b5"
+      },
+      "assets/css/atrak-seo-landing.css": {
+        "bytes": 4386,
+        "sha256": "837e7b8d2540d130f92c6d39d0b4ca5c8140683136aaad85c2e05f2e0aa2d615"
+      },
+      "sitemap.xml": {
+        "bytes": 2055,
+        "sha256": "a72041f3529fa29ae35f1a6030da1ca83493f028f1952b0ef288a6e02bc9a8cf"
+      },
+      "robots.txt": {
+        "bytes": 91,
+        "sha256": "778f8f15b7c86588081cdc579b1014220e3132ccf2627112792ab5b5afbe7ba2"
+      },
+      "school/index.html": {
+        "bytes": 9517,
+        "sha256": "1e2592f68ddd0c86d26bdb225f84f5390d5f519050f9a88245fe613ca65b6666"
+      },
+      "distance-education/index.html": {
+        "bytes": 10526,
+        "sha256": "c868cba6b41620610a5cda5ac528927768f7f79c92416823a7cf30039f85a5d5"
+      },
+      "grades/index.html": {
+        "bytes": 10135,
+        "sha256": "fe3453edccffda531e47f7f34b332f5420fc6baab76a805bb261f779c99a8469"
+      },
+      "learning-resources/index.html": {
+        "bytes": 9717,
+        "sha256": "c29e6b6b7cea24cb18483af4174aba386efe18b241fc940eed7043265952eed6"
+      },
+      "faq/index.html": {
+        "bytes": 11687,
+        "sha256": "0f0092d5ecd31d64961be0cdec41e40a7467b24418542222a8e3ce880b9fea9b"
+      },
+      "contact/index.html": {
+        "bytes": 9378,
+        "sha256": "3a70ebe376e7524a590534d149a93b1df68a8cd92d75923c3eadb29349ef5f9f"
+      },
+      "study-with-low-internet/index.html": {
+        "bytes": 11190,
+        "sha256": "88f2c21df2ece5234d5f19c28193dab5620ace689d959705b2c5893a3fe53d03"
       }
     },
     "html_after_bytes": 121176,
@@ -2825,7 +2869,17 @@
       "sitemap.xml",
       "robots.txt"
     ],
-    "base_url_source": "actions/configure-pages outputs.base_url"
+    "base_url_source": "actions/configure-pages outputs.base_url",
+    "farsi_static_landing_pages": [
+      "school",
+      "distance-education",
+      "grades",
+      "learning-resources",
+      "faq",
+      "contact",
+      "study-with-low-internet"
+    ],
+    "sitemap_url_count": 17
   },
   "responsive_announcement_media": {
     "feature": "Separate mobile and desktop artwork for the five homepage announcement carousel cards.",
