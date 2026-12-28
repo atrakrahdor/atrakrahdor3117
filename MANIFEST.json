@@ -2511,8 +2511,8 @@
         "sha256": "79a70ce85799016e6252b23a9b10245fdd283a8127409b1122a88ab660ef90f4"
       },
       "index.html": {
-        "bytes": 126272,
-        "sha256": "e93b1dfe74e1dd2319cd1db6335dd7212fd57f3b1c8553b1f7c16dc53be5886d"
+        "bytes": 126270,
+        "sha256": "eb18c695f7238964e8a5cce7042c1a6b4b21c50b2e5f20270219305828d308f8"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2689,6 +2689,10 @@
       "js/atrak-question-text-persistence.js": {
         "bytes": 7986,
         "sha256": "0f2219537d7c09049fdd607f196a5bf17eb06463dbb1c9eeee613ef65a92f299"
+      },
+      "js/atrak-news-intelligence-admin.js": {
+        "bytes": 37743,
+        "sha256": "f0f90aa33af817fe733671d24ab3111e18783da6d11e69f11103e864ea6efbed"
       }
     },
     "html_after_bytes": 121176,
@@ -3076,5 +3080,13 @@
     "recovery": "Failed question-bank saves retain a device-local backup for the admin and restore the previous confirmed cache.",
     "realtime_public_read": "site_state and site_text_edits are members of supabase_realtime; public SELECT remains RLS-limited to published content.",
     "updated_at": "2026-12-27"
+  },
+  "news_media_kind_fix": {
+    "version": "1.0.0",
+    "issue": "Undefined mediaKind helper in news admin list and editor caused render failure",
+    "fix": "Added robust image-origin classification; cache-busted admin JS asset",
+    "admin_commit": "280851e91bbb3b22c0742502f28c5e3e1eda07f9",
+    "index_commit": "e9ef6e9ec901953b4ac7540f72e6a340da402230",
+    "updated_at": "2026-12-28"
   }
 }
