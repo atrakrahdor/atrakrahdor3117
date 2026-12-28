@@ -1,0 +1,22 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies and local build artifacts
+node_modules/
+dist/
+build/
+coverage/
+
+# Logs and private key material
+*.log
+*.pem
+*.key
