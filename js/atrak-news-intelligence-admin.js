@@ -41,6 +41,20 @@ function setMessage(message,type){
 }
 function safeImage(item){return item.cover_image_url||item.source_image_url||FALLBACK}
 function safeSource(item){return item.source_url||item.source_post_url||'https://t.me/irimedu'}
+function mediaKind(item){
+ if(!item||typeof item!=='object')return 'none';
+ var raw=String(item.cover_image_kind||item.image_kind||item.media_kind||item.cover_image_origin||'').trim().toLowerCase().replace(/[\\s-]+/g,'_');
+ if(['source','official','original','source_image','official_source'].indexOf(raw)>=0)return 'source';
+ if(['generated','ai','ai_generated','concept','conceptual','generated_by_ai'].indexOf(raw)>=0)return 'generated';
+ if(['custom','uploaded','admin','manual','admin_uploaded'].indexOf(raw)>=0)return 'custom';
+ if(raw==='none'||raw==='missing')return 'none';
+ var cover=String(item.cover_image_url||'').trim();
+ var source=String(item.source_image_url||'').trim();
+ if(!cover&&!source)return 'none';
+ if(!cover&&source)return 'source';
+ if(cover&&source&&cover===source)return 'source';
+ return 'generated';
+}
 function statusCount(key){return Number(state.counts[key]||0)}
 function filterLabel(key){return ({all:'همه خبرها',draft:'آماده بررسی',needs_ai:'در صف پردازش',error:'نیازمند رسیدگی',published:'منتشرشده',rejected:'ردشده','missing-image':'بدون تصویر'})[key]||key}
 function filterValue(key){return key==='missing-image'?Number(state.media.missing_covers||0):key==='all'?statusCount('all'):statusCount(key)}
