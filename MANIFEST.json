@@ -2512,7 +2512,7 @@
       },
       "index.html": {
         "bytes": 126270,
-        "sha256": "eb18c695f7238964e8a5cce7042c1a6b4b21c50b2e5f20270219305828d308f8"
+        "sha256": "9afcc81520273c2ab4f2645d160dcb42559cddf8c9c204990bf84630fb9faaef"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2692,7 +2692,7 @@
       },
       "js/atrak-news-intelligence-admin.js": {
         "bytes": 37743,
-        "sha256": "f0f90aa33af817fe733671d24ab3111e18783da6d11e69f11103e864ea6efbed"
+        "sha256": "bdf0ea3df12be8612c1e4a0cf3de22150a6ddd857c9e44ccd75170bb544e40b4"
       }
     },
     "html_after_bytes": 121176,
