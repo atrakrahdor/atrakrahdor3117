@@ -27,7 +27,31 @@ function buildCoverDataUri(title,category){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0f7"/><stop offset=".55" stop-color="#f8d7e9"/><stop offset="1" stop-color="#e7d8f1"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="#ec4899" stop-opacity=".24"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="420" rx="26" fill="url(#g)"/><circle cx="1030" cy="30" r="330" fill="url(#r)"/><circle cx="1080" cy="360" r="190" fill="#6d3d7c" opacity=".06"/><path d="M0 350 Q220 230 440 350 T900 340 T1200 290" fill="none" stroke="#dc4a96" stroke-opacity=".22" stroke-width="3"/><g transform="translate(78 82)"><rect width="82" height="82" rx="22" fill="#fff" fill-opacity=".72" stroke="#b88bb9" stroke-opacity=".55"/><path d="M20 24 Q41 15 61 24 V60 Q40 52 20 60 Z" fill="none" stroke="#7d4a84" stroke-width="3"/><path d="M41 24 V60" stroke="#ec4899" stroke-width="3"/><text x="0" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#7b4a80">ATRAK • NEWS</text></g><text x="1090" y="118" text-anchor="end" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#7c4c82">'+c+'</text><text x="1090" y="210" text-anchor="end" font-family="Arial,sans-serif" font-size="42" font-weight="800" fill="#481b50">'+t+'</text><text x="1090" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="21" fill="#805d83">مدرسه آموزش از راه دور اترک</text><rect x="880" y="316" width="210" height="4" rx="2" fill="#e83e93"/></svg>';
  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg)
 }
-async function jsonBody(req){try{const s=await req.text();if(s.length>64000)return null;return s?JSON.parse(s):{}}catch(_){return null}}
+async function jsonBody(req){
+ const contentType=(req.headers.get("content-type")||"").toLowerCase();
+ if(contentType&&!contentType.includes("application/json"))return null;
+ const contentLength=Number(req.headers.get("content-length")||0);
+ const maxBytes=64*1024;
+ if(Number.isFinite(contentLength)&&contentLength>maxBytes)return null;
+ const reader=req.body&&req.body.getReader?req.body.getReader():null;
+ if(!reader)return {};
+ const chunks=[];let total=0;
+ try{
+  while(true){
+   const part=await reader.read();
+   if(part.done)break;
+   if(!part.value)continue;
+   total+=part.value.byteLength;
+   if(total>maxBytes){await reader.cancel();return null}
+   chunks.push(part.value)
+  }
+ }catch(_){return null}
+ finally{try{reader.releaseLock()}catch(_){}}
+ if(total===0)return {};
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+ try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}catch(_){return null}
+}
 function extractAssistantText(payload){const result=payload&&payload.result?payload.result:payload;let value=result&&result.choices&&result.choices[0]&&result.choices[0].message?result.choices[0].message.content:(result&&result.response||result&&result.output_text||"");if(Array.isArray(value))value=value.map(x=>typeof x==="string"?x:(x&&x.text||"")).join("\n");if(value&&typeof value==="object")value=JSON.stringify(value);return String(value||"").trim()}
 function parseJsonObject(raw){let s=String(raw||"").trim();try{return JSON.parse(s)}catch(_){}const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<=a)throw new Error("پاسخ مدل فاقد شیء JSON است.");return JSON.parse(s.slice(a,b+1))}
 function normalizeAiResult(v,model,article){const category=CATS.includes(v.category)?v.category:"اخبار وزارت";const title=text(v.title,180);let summary=text(v.summary,600);const source=text(article&&article.original_text||"",3600);let content=text(v.content,6000);if(summary.length<25&&source.length>=25)summary=text(v.summary||article.original_title,600);let usedSourceFallback=false;if(content.length<100){const fallback=[summary,source].filter(Boolean).join("\n\n").trim();if(fallback.length>=100){content=fallback.slice(0,6000);usedSourceFallback=true}}const result={ai_title:title,ai_summary:summary,ai_content:content,ai_category:category,ai_tags:Array.isArray(v.tags)?v.tags.map(x=>text(x,32)).filter(Boolean).slice(0,6):[],ai_importance:Math.max(1,Math.min(5,Math.round(Number(v.importance)||2))),ai_model:model,ai_error:null};if(result.ai_title.length<8||result.ai_summary.length<25||result.ai_content.length<100)throw new Error("خروجی هوش مصنوعی ناقص است و متن منبع نیز برای تکمیل کافی نیست.");if(usedSourceFallback)console.warn("[AtrakNewsEngine] Short AI body completed with original source excerpt:",text(article.original_title,120));return result}
@@ -181,4 +205,25 @@ if(a==="repair_cover"){
  return Object.assign({attempted:true,id:rows[0].id,remaining},result)
 }if(a==="retry_ai"){const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(text(b.id,80))+"&limit=1");if(!rows||!rows[0])throw new Error("خبر پیدا نشد.");const p=await processOne(rows[0]);if(!p.ok)throw new Error(p.error);const updated=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(rows[0].id)+"&limit=1");return updated&&updated[0]||p}if(a==="reject"){const r=await db("atrak_news_inbox?id=eq."+encodeURIComponent(text(b.id,80)),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:u.id,admin_notes:text(b.admin_notes,1000),updated_at:new Date().toISOString()})});if(!r||!r[0])throw new Error("خبر پیدا نشد.");return r[0]}if(a==="publish")return await publish(text(b.id,80),u);if(a==="settings"){const p={updated_at:new Date().toISOString(),updated_by:u.id};if(typeof b.enabled==="boolean")p.enabled=b.enabled;if(b.max_items_per_run!==undefined)p.max_items_per_run=Math.max(1,Math.min(8,Math.round(Number(b.max_items_per_run)||5)));if(b.interval_minutes!==undefined)p.interval_minutes=Math.max(60,Math.min(1440,Math.round(Number(b.interval_minutes)||180)));const r=await db("atrak_news_engine_settings?id=eq.1",{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(p)});return r&&r[0]||null}throw new Error("عملیات شناخته نشد.")}
 async function cronAuthorized(req){const supplied=text(req.headers.get("x-atrak-cron-token")||"",256);if(!supplied)return false;const suppliedHash=await sha256Hex(supplied),rows=await db("atrak_news_engine_cron_auth?select=token_hash&id=eq.1&limit=1"),expected=String(rows&&rows[0]&&rows[0].token_hash||"");if(expected.length!==64||suppliedHash.length!==64)return false;let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^suppliedHash.charCodeAt(i);return diff===0}
-Deno.serve(async req=>{const h=cors(req.headers.get("origin"));if(req.method==="OPTIONS")return new Response("ok",{headers:h});if(req.method!=="POST")return out(405,{ok:false,error:"Method not allowed"},h);const origin=req.headers.get("origin");if(origin&&origin!=="https://atrakrahdor.github.io"&&origin!=="http://localhost:8765"&&origin!=="http://127.0.0.1:8765")return out(403,{ok:false,error:"مبدأ مجاز نیست."},h);try{const b=await jsonBody(req);if(!b)return out(400,{ok:false,error:"بدنه JSON معتبر نیست یا بیش از حد بزرگ است."},h);if(!SUPABASE_URL||!PUB||!SECRET)return out(500,{ok:false,error:"تنظیمات امن Supabase کامل نیست."},h);if(req.headers.get("apikey")!==PUB)return out(401,{ok:false,error:"کلید عمومی معتبر نیست."},h);const hasCron=Boolean(req.headers.get("x-atrak-cron-token")),cron=hasCron?await cronAuthorized(req):false;if(hasCron&&!cron)return out(401,{ok:false,error:"توکن زمان‌بندی معتبر نیست."},h);const u=cron?null:await admin(req),data=await action(b,u,cron);return out(200,{ok:true,data},h)}catch(e){const message=text(e&&e.message||e,900)||"خطای نامشخص";console.error("[AtrakNewsEngine]",message);return out(/مدیریت|نشست|مجوز|کلید|مبدأ|مجاز/i.test(message)?403:500,{ok:false,error:message},h)}});
+Deno.serve(async req=>{
+ const origin=req.headers.get("origin"),h=cors(origin);
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});
+ if(req.method!=="POST")return out(405,{ok:false,error:"Method not allowed"},h);
+ if(origin&&origin!=="https://atrakrahdor.github.io"&&origin!=="http://localhost:8765"&&origin!=="http://127.0.0.1:8765")return out(403,{ok:false,error:"مبدأ مجاز نیست."},h);
+ try{
+  if(!SUPABASE_URL||!PUB||!SECRET)return out(500,{ok:false,error:"تنظیمات امن Supabase کامل نیست."},h);
+  if(req.headers.get("apikey")!==PUB)return out(401,{ok:false,error:"کلید عمومی معتبر نیست."},h);
+  const hasCron=Boolean(req.headers.get("x-atrak-cron-token"));
+  const cron=hasCron?await cronAuthorized(req):false;
+  if(hasCron&&!cron)return out(401,{ok:false,error:"توکن زمان‌بندی معتبر نیست."},h);
+  const u=cron?null:await admin(req);
+  const b=await jsonBody(req);
+  if(!b||typeof b!=="object"||Array.isArray(b))return out(400,{ok:false,error:"بدنه JSON معتبر نیست یا بیش از ۶۴ کیلوبایت است."},h);
+  const data=await action(b,u,cron);
+  return out(200,{ok:true,data},h)
+ }catch(e){
+  const message=text(e&&e.message||e,900)||"خطای نامشخص";
+  console.error("[AtrakNewsEngine]",message);
+  return out(/مدیریت|نشست|مجوز|کلید|مبدأ|مجاز|توکن/i.test(message)?403:500,{ok:false,error:message},h)
+ }
+});
