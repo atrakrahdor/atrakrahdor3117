@@ -2512,7 +2512,7 @@
       },
       "index.html": {
         "bytes": 126270,
-        "sha256": "9afcc81520273c2ab4f2645d160dcb42559cddf8c9c204990bf84630fb9faaef"
+        "sha256": "eb18c695f7238964e8a5cce7042c1a6b4b21c50b2e5f20270219305828d308f8"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2692,7 +2692,35 @@
       },
       "js/atrak-news-intelligence-admin.js": {
         "bytes": 37743,
-        "sha256": "bdf0ea3df12be8612c1e4a0cf3de22150a6ddd857c9e44ccd75170bb544e40b4"
+        "sha256": "f0f90aa33af817fe733671d24ab3111e18783da6d11e69f11103e864ea6efbed"
+      },
+      ".gitignore": {
+        "bytes": 289,
+        "sha256": "28009e38351ecc5f1c6c80b0f78a38853980ad23458d37c2788b4e9f8e4a7a8a"
+      },
+      "SECURITY-HARDENING-REPORT_FA.md": {
+        "bytes": 5661,
+        "sha256": "42158fc5b4ec8a66ea66fbed28af1cd0010dd817e3382bab1daa1dd556d45a7c"
+      },
+      "supabase/functions/atrak-news-engine/index.ts": {
+        "bytes": 41044,
+        "sha256": "dc2961e0ae356bfe7d8a223bf45d1c649ac979ba1080e1a82958179be62f5867"
+      },
+      "supabase/functions/bale-webhook/index.ts": {
+        "bytes": 5635,
+        "sha256": "335a55050335dc7c8185248d08b396ed6eb46fffefc9f16c7d6bea67cd55da7c"
+      },
+      "supabase/migrations/20261228105718_remove_unneeded_public_table_privileges.sql": {
+        "bytes": 331,
+        "sha256": "e6c225dfe02c855b0379d68ca669e01e3ff8357c4de718352e52722f738908fd"
+      },
+      "supabase/migrations/20261228105805_secure_postgres_default_public_table_privileges.sql": {
+        "bytes": 356,
+        "sha256": "87ab122bbd1d6c85c51e7d596b0b206e52cc30b17317159ac518a0e30225f7db"
+      },
+      "supabase/migrations/20261226140000_external_student_portal.sql": {
+        "bytes": 7724,
+        "sha256": "4548c6440d2188fc9af498ddebb81914c19fdfe95f2fd6d5c018bb92c46e52b5"
       }
     },
     "html_after_bytes": 121176,
@@ -3088,5 +3116,31 @@
     "admin_commit": "280851e91bbb3b22c0742502f28c5e3e1eda07f9",
     "index_commit": "e9ef6e9ec901953b4ac7540f72e6a340da402230",
     "updated_at": "2026-12-28"
+  },
+  "security_hardening": {
+    "updated_at": "2026-12-28",
+    "database": "RLS enabled on all public tables; removed client TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on existing public tables; safe postgres default privileges applied.",
+    "edge_functions": {
+      "atrak-news-engine": {
+        "version": 23,
+        "request_auth": "Admin or cron auth before body parsing",
+        "max_request_body_bytes": 65536
+      },
+      "bale-webhook": {
+        "version": 26,
+        "authentication": "Required BALE_WEBHOOK_SECRET, minimum 32 bytes; constant-time comparison",
+        "max_request_body_bytes": 16384,
+        "fail_closed_if_secret_missing": true
+      }
+    },
+    "remaining_owner_actions": [
+      "Enable Supabase Leaked Password Protection when supported by plan.",
+      "Confirm BALE_WEBHOOK_SECRET is configured with at least 32 bytes; do not commit or share the value.",
+      "Review supabase_admin default privileges for future tables; this role's defaults could not be changed by the current database role."
+    ],
+    "limitations": [
+      "No live penetration test or load/DoS test was run.",
+      "No claim of immunity from all cyberattacks."
+    ]
   }
 }
