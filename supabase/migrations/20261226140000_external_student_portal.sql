@@ -65,9 +65,7 @@ create table if not exists private.external_student_discount_codes (
   created_at timestamptz not null default now(),
   constraint external_student_discount_one_value check (discount_percent is null or discount_amount_irr is null)
 );
-insert into private.external_student_discount_codes (code_hash, is_active)
-values (encode(extensions.digest('atrak.lms.schol.31173159', 'sha256'), 'hex'), false)
-on conflict (code_hash) do nothing;
+-- No default discount code is seeded from public source control.
 
 alter table public.external_student_profiles enable row level security;
 alter table public.external_student_memberships enable row level security;
