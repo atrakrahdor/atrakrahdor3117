@@ -359,3 +359,15 @@ body.anie-lock{overflow:hidden!important}
 .atrak-news-crawl-link{color:inherit;text-decoration:none}
 .atrak-news-crawl-link:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 .atrak-news-crawl-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+
+
+/* Compact proposal dismissal action for the editorial suggestion list. */
+.anie-item{position:relative;cursor:pointer}
+.anie-item:focus-visible{outline:2px solid #8a65ad;outline-offset:2px}
+.anie-dismiss-button{flex:0 0 auto;margin-right:auto;min-height:25px;padding:3px 8px;border:1px solid #e4e6ec;border-radius:7px;background:#f7f8fa;color:#778294;font-size:8px;font-weight:850;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.anie-dismiss-button:hover{border-color:#e4b7c3;background:#fff2f5;color:#a34862}
+.anie-dismiss-button:disabled{opacity:.55;cursor:wait}
+.anie-status-dismissed{border-color:#e1d9e9;background:#f5f0f8;color:#76598d}
+[data-theme="dark"] .anie-dismiss-button,body.dark-mode .anie-dismiss-button,html.dark-mode .anie-dismiss-button{background:#202b3c;border-color:#404c60;color:#aab8ca}
+[data-theme="dark"] .anie-dismiss-button:hover,body.dark-mode .anie-dismiss-button:hover,html.dark-mode .anie-dismiss-button:hover{background:#3a2836;border-color:#765066;color:#f0bbcb}
+[data-theme="dark"] .anie-status-dismissed,body.dark-mode .anie-status-dismissed,html.dark-mode .anie-status-dismissed{background:#352c40;border-color:#514364;color:#d6c1e4}
