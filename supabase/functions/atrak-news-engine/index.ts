@@ -106,7 +106,7 @@ function isAssessmentRelated(s){return /(سنجش|ارزشیاب|امتحان|آ
 function isDistanceRelated(s){return /(آموزش.?از.?راه.?دور|راه.?دور|مدرسه.?مجازی|مدارس.?مجازی|بزرگسالان|مدرسه.?بزرگسال|داوطلب.?آزاد|نیم.?سال.?واحدی|نیمسال.?واحدی|بازماندگان.?از.?تحصیل|مدارس.?الکترونیکی)/i.test(String(s||""))}
 function sourceTitle(html,fallback){return text(metaValue(html,"og:title")||decode(match(html,/<h1[^>]*>([\s\S]*?)<\/h1>/i))||decode(match(html,/<title[^>]*>([\s\S]*?)<\/title>/i))||fallback,250)}
 async function fetchSourceArticle(source,candidate){try{
- const html=await fetchTextWithTimeout(candidate.url,18000,source);
+ const html=await fetchTextWithTimeout(candidate.url,25000,source);
  const title=sourceTitle(html,candidate.title);
  const description=metaValue(html,"og:description")||metaValue(html,"description")||candidate.summary||"";
  const imageRaw=metaValue(html,"og:image")||metaValue(html,"twitter:image");let image="";try{if(imageRaw)image=safeImage(new URL(imageRaw,candidate.url).toString())}catch(_){}
@@ -126,7 +126,7 @@ async function fetchSourceArticle(source,candidate){try{
 async function fetchSourceFeed(source){
  const errors=[];const candidates=new Map();
  try{
-  const html=await fetchTextWithTimeout(source.url,22000,source);
+  const html=await fetchTextWithTimeout(source.url,30000,source);
   extractAnchorCandidates(html,source.url,source).forEach(x=>candidates.set(x.url,x));
   const feeds=extractRssCandidates(html,source.url,source);
   for(const feedUrl of feeds){try{const items=await parseRssFeed(feedUrl,source);items.forEach(x=>{if(!candidates.has(x.url))candidates.set(x.url,x)})}catch(e){errors.push(source.name+" (RSS): "+text(e&&e.message||e,140))}}
@@ -225,7 +225,7 @@ async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="coll
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
  const results=await Promise.all(rows.map(item=>createDraftCover(item)));
  const remaining=await countRows("&status=eq.draft&cover_image_url=is.null&source_image_url=is.null").catch(()=>null);
- return {attempted:true,processed:rows.length,succeeded:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,remaining,results:results.map(x=>({ok:x.ok,kind:x.kind,error:x.error||null}))}
+ return {attempted:true,processed:rows.length,succeeded:results.filter(x=>x.kind==="source").length,missing:results.filter(x=>x.kind==="none").length,failed:results.filter(x=>!x.ok).length,remaining,results:results.map(x=>({ok:x.ok,kind:x.kind,error:x.error||null}))}
 }
 if(a==="retry_cover"){
  const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(text(b.id,80))+"&limit=1");
