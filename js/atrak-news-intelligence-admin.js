@@ -529,10 +529,10 @@ function imageInputEvents(panel){
   var file=field.files&&field.files[0];
   if(!file){previewManualImage(scope,urlSel,previewSel,statusSel,"");return}
   var preview=scope.querySelector(previewSel);
-  if(preview&&preview.dataset.objectUrl){try{URL.revokeObjectURL(preview.dataset.objectUrl)}catch(e){}}
+  if(preview&&preview.dataset.objectUrl){try{URL.revokeObjectURL(preview.dataset.objectUrl)}catch(e){}delete preview.dataset.objectUrl}
   var objectUrl=URL.createObjectURL(file);
-  if(preview)preview.dataset.objectUrl=objectUrl;
   previewManualImage(scope,urlSel,previewSel,statusSel,objectUrl);
+  if(preview)preview.dataset.objectUrl=objectUrl;
   var status=scope.querySelector(statusSel);
   if(status)status.textContent="پیش‌نمایش موقت؛ برای ذخیره روی دکمهٔ بارگذاری تصویر بزنید.";
  });
