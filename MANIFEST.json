@@ -2511,8 +2511,8 @@
         "sha256": "79a70ce85799016e6252b23a9b10245fdd283a8127409b1122a88ab660ef90f4"
       },
       "index.html": {
-        "bytes": 126270,
-        "sha256": "eb18c695f7238964e8a5cce7042c1a6b4b21c50b2e5f20270219305828d308f8"
+        "bytes": 126290,
+        "sha256": "4bd9271969b952f995dad92650783a3d4f08206f034f6ce188b9f688b96f580e"
       },
       "tools/verify-release.js": {
         "bytes": 18201,
@@ -2635,8 +2635,8 @@
         "sha256": "d79dbde9b8013c028e2782984c4fad6bef73eda16108d14ff45638cba835131e"
       },
       "assets/css/atrak-news-intelligence.css": {
-        "bytes": 37584,
-        "sha256": "25163b40a1883c176a69e51700eab2ee5c7c26f30476bf06a289c0d4c2ed71b5"
+        "bytes": 38798,
+        "sha256": "ca8e47010e8d4bd0f421c564d51d18559749c754d7bc372ee87d861784e8d066"
       },
       "assets/css/atrak-seo-landing.css": {
         "bytes": 7634,
@@ -2691,8 +2691,8 @@
         "sha256": "0f2219537d7c09049fdd607f196a5bf17eb06463dbb1c9eeee613ef65a92f299"
       },
       "js/atrak-news-intelligence-admin.js": {
-        "bytes": 37743,
-        "sha256": "f0f90aa33af817fe733671d24ab3111e18783da6d11e69f11103e864ea6efbed"
+        "bytes": 50832,
+        "sha256": "7e805034190dc523bb69f5fa8544e1dbc899073eadb01010735584485241e7c7"
       },
       ".gitignore": {
         "bytes": 289,
@@ -2703,8 +2703,8 @@
         "sha256": "42158fc5b4ec8a66ea66fbed28af1cd0010dd817e3382bab1daa1dd556d45a7c"
       },
       "supabase/functions/atrak-news-engine/index.ts": {
-        "bytes": 41044,
-        "sha256": "dc2961e0ae356bfe7d8a223bf45d1c649ac979ba1080e1a82958179be62f5867"
+        "bytes": 49433,
+        "sha256": "e26c7d4a0ea596b8a667b7cdda2d522d1fb6dff2e5abad0cf1a1296b50fd6ae3"
       },
       "supabase/functions/bale-webhook/index.ts": {
         "bytes": 5635,
@@ -2721,6 +2721,14 @@
       "supabase/migrations/20261226140000_external_student_portal.sql": {
         "bytes": 7724,
         "sha256": "4548c6440d2188fc9af498ddebb81914c19fdfe95f2fd6d5c018bb92c46e52b5"
+      },
+      "ATRAK-NEWS-ENGINE-GUIDE_FA.md": {
+        "bytes": 4232,
+        "sha256": "4f3a60a6817721ed47b726cd6b5955cab4ae1a5f2c134cf9836a4715886c66fd"
+      },
+      "supabase/migrations/20261229120000_news_source_scope_and_dismissed_suggestions.sql": {
+        "bytes": 310,
+        "sha256": "f2c5dbeec7702083e1bb3ebaeee4dbee365e4e3c4a33b4100b94293180f5d5e9"
       }
     },
     "html_after_bytes": 121176,
@@ -3142,5 +3150,51 @@
       "No live penetration test or load/DoS test was run.",
       "No claim of immunity from all cyberattacks."
     ]
+  },
+  "news_engine_specialized_sources": {
+    "updated_at": "2026-12-29",
+    "engine_version": 24,
+    "sources": [
+      {
+        "name": "مرکز ارزشیابی و تضمین کیفیت نظام آموزش‌وپرورش",
+        "url": "https://aee.medu.gov.ir",
+        "filter": "سنجش، ارزشیابی، امتحانات، آزمون‌ها، سوابق تحصیلی، نتایج و اعتراضات"
+      },
+      {
+        "name": "شورای عالی آموزش‌وپرورش",
+        "url": "https://sce.ir",
+        "filter": "مصوبات، آیین‌نامه‌ها، ضوابط و مقررات آموزشی"
+      },
+      {
+        "name": "اخبار موضوعی آموزش از راه دور",
+        "url": "https://medu.gov.ir/fa",
+        "filter": "فقط محتوای مرتبط با آموزش از راه دور، مدارس مجازی، مدارس بزرگسالان، داوطلب آزاد و نیم‌سال واحدی"
+      }
+    ],
+    "general_ministry_pr_channel_removed": true,
+    "categories": [
+      "سنجش و ارزشیابی",
+      "امتحانات نهایی",
+      "سوابق تحصیلی و ترمیم معدل",
+      "آزمون‌های ورودی مدارس",
+      "نتایج آزمون و اعتراضات",
+      "مصوبات و ضوابط شورا",
+      "آیین‌نامه و شیوه‌نامه‌ها",
+      "مدارس آموزش از راه دور",
+      "مدارس مجازی",
+      "مدارس بزرگسالان",
+      "ثبت‌نام و پذیرش",
+      "حقوق و امور دانش‌آموزان",
+      "کیفیت و برنامه‌های آموزشی",
+      "سایر موضوعات مرتبط"
+    ],
+    "dismissed_suggestions": {
+      "status": "dismissed",
+      "action": "dismiss",
+      "restore_action": "restore",
+      "restore_to": "draft",
+      "published_news_protected": true
+    },
+    "historical_drafts": "Preserved; old broad Ministry suggestions are not deleted or automatically reprocessed."
   }
 }
