@@ -405,3 +405,13 @@ body.anie-lock{overflow:hidden!important}
  .anie-manual-actions{align-items:stretch}
  .anie-manual-actions button{width:100%}
 }
+
+
+/* Read-only newsroom content: proposals can be reviewed and approved, not edited. */
+.anie-readonly-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.anie-readonly-field{min-width:0;padding:12px 13px;border:1px solid var(--anie-line,#e4e9f1);border-radius:11px;background:var(--anie-white,#fff);color:var(--anie-ink,#192438)}
+.anie-readonly-field.is-long{margin-top:10px}
+.anie-readonly-field .anie-field-label{display:block;margin-bottom:7px;color:var(--anie-muted,#748098);font-size:10px;font-weight:850}
+.anie-readonly-content{color:var(--anie-ink,#192438);font-size:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.anie-readonly-field.is-long .anie-readonly-content{font-size:12px;line-height:2.1}
+@media(max-width:720px){.anie-readonly-facts{grid-template-columns:1fr}}
