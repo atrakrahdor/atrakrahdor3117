@@ -93,7 +93,111 @@ async function ai(article){const preferred=text(Deno.env.get("CLOUDFLARE_AI_MODE
 
 async function fetchTextWithTimeout(url,timeoutMs,source){const duration=Math.max(10000,Math.min(30000,Number(timeoutMs)||18000)),c=new AbortController(),timer=setTimeout(()=>c.abort(),duration);try{const r=await fetch(url,{signal:c.signal,redirect:"follow",headers:{"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AtrakNewsBot/2.1","Accept":"text/html,application/xhtml+xml,application/rss+xml,application/atom+xml;q=0.9,*/*;q=0.7","Accept-Language":"fa-IR,fa;q=0.9,en;q=0.7"}});if(!r.ok)throw new Error("HTTP "+r.status);if(source&&!sourceHostAllowed(r.url||url,source))throw new Error("منبع پس از انتقال به دامنهٔ غیرمجاز هدایت شد.");return await r.text()}finally{clearTimeout(timer)}}
 async function sha256Hex(value){const bytes=new TextEncoder().encode(String(value||""));const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("")}
-function metaValue(html,key){const tags=String(html||"").match(/<meta\b[^>]*>/gi)||[];for(const tag of tags){const nameMatch=tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i);if(!nameMatch||nameMatch[1].toLowerCase()!==String(key).toLowerCase())continue;const contentMatch=tag.match(/content\s*=\s*["']([^"']*)["']/i);if(contentMatch)return decode(contentMatch[1])}return ""}
+function htmlAttribute(tag,name){
+ const re=new RegExp("\\b"+name+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))","i");
+ const m=String(tag||"").match(re);
+ return m?decode(m[1]||m[2]||m[3]||"").replace(/&amp;/gi,"&").trim():"";
+}
+function metaValue(html,key){
+ const tags=String(html||"").match(/<meta\b[^>]*>/gi)||[];
+ for(const tag of tags){
+  const name=htmlAttribute(tag,"property")||htmlAttribute(tag,"name")||htmlAttribute(tag,"itemprop");
+  if(name.toLowerCase()===String(key).toLowerCase()){
+   const value=htmlAttribute(tag,"content")||htmlAttribute(tag,"value");
+   if(value)return value;
+  }
+ }
+ return "";
+}
+function imageCandidateUrl(raw,base){
+ let value=String(raw||"").trim().replace(/&amp;/gi,"&");
+ if(!value||/^(?:data:|blob:|javascript:|#)/i.test(value))return "";
+ try{
+  const url=new URL(value,base);
+  if(url.protocol==="http:")url.protocol="https:";
+  if(url.protocol!=="https:"||url.username||url.password)return "";
+  if(/(?:^|\/)(?:logo|favicon|sprite|avatar|icon)(?:[-_.\/]|$)/i.test(url.pathname))return "";
+  return url.toString();
+ }catch(_){return ""}
+}
+function jsonLdImageValues(value,out){
+ if(value==null)return out;
+ if(typeof value==="string"){out.push(value);return out}
+ if(Array.isArray(value)){value.forEach(x=>jsonLdImageValues(x,out));return out}
+ if(typeof value==="object"){
+  ["contentUrl","url","thumbnailUrl","image"].forEach(k=>{if(value[k]!=null)jsonLdImageValues(value[k],out)});
+ }
+ return out;
+}
+function extractJsonLdArticleImages(html){
+ const out=[];
+ const scripts=String(html||"").match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi)||[];
+ const accepted=/(?:^|\s)(?:NewsArticle|Article|ReportageNewsArticle|BlogPosting|AnalysisNewsArticle|ReportageArticle)(?:\s|$)/i;
+ function walk(node){
+  if(!node||typeof node!=="object")return;
+  if(Array.isArray(node)){node.forEach(walk);return}
+  const types=Array.isArray(node["@type"])?node["@type"]:[node["@type"]||""];
+  if(types.some(t=>accepted.test(String(t)))){
+   ["image","thumbnailUrl","primaryImageOfPage"].forEach(k=>{if(node[k]!=null)jsonLdImageValues(node[k],out)});
+  }
+  ["@graph","mainEntity","mainEntityOfPage","hasPart","subjectOf"].forEach(k=>{if(node[k]&&typeof node[k]==="object")walk(node[k])});
+ }
+ for(const script of scripts){
+  const raw=script.replace(/^<script\b[^>]*>/i,"").replace(/<\/script>$/i,"").trim();
+  try{walk(JSON.parse(raw))}catch(_){}
+ }
+ return out;
+}
+function bestSrcset(value){
+ const entries=String(value||"").split(",").map(part=>{
+  const bits=part.trim().split(/\s+/);if(!bits[0])return null;
+  const descriptor=bits[1]||"1x",n=parseFloat(descriptor)||1;
+  return {url:bits[0],rank:descriptor.endsWith("w")?n:descriptor.endsWith("x")?n*1000:n};
+ }).filter(Boolean).sort((a,b)=>b.rank-a.rank);
+ return entries[0]&&entries[0].url||"";
+}
+function articleImageCandidates(html,base,strict){
+ const tags=String(html||"").match(/<(?:img|source)\b[^>]*>/gi)||[];
+ const values=[];
+ for(const tag of tags){
+  const alt=htmlAttribute(tag,"alt"),cls=htmlAttribute(tag,"class"),id=htmlAttribute(tag,"id");
+  const hint=(alt+" "+cls+" "+id).toLowerCase();
+  if(/logo|avatar|author|profile|icon|sprite|social|emoji|flag/.test(hint))continue;
+  const width=Number(htmlAttribute(tag,"width")||htmlAttribute(tag,"data-width")||0);
+  const height=Number(htmlAttribute(tag,"height")||htmlAttribute(tag,"data-height")||0);
+  const raw=htmlAttribute(tag,"data-src")||htmlAttribute(tag,"data-lazy-src")||htmlAttribute(tag,"data-original")||bestSrcset(htmlAttribute(tag,"data-srcset"))||bestSrcset(htmlAttribute(tag,"srcset"))||htmlAttribute(tag,"src");
+  const url=imageCandidateUrl(raw,base);if(!url)continue;
+  let score=0;
+  if(/featured|field--name-field-image|article|news|cover|main-image|hero/.test(hint))score+=40;
+  if(/image|picture|media/.test(hint))score+=12;
+  if(width>=500)score+=25;else if(width>=250)score+=12;else if(width&&width<100)score-=25;
+  if(height>=180)score+=10;
+  if(strict&&score<0)continue;
+  values.push({url,score,index:values.length});
+ }
+ values.sort((a,b)=>b.score-a.score||a.index-b.index);
+ return values.map(x=>x.url);
+}
+function extractOfficialArticleImage(html,pageUrl,articleHtml){
+ const candidates=[];
+ ["og:image","og:image:url","og:image:secure_url","twitter:image","twitter:image:src","image"].forEach(key=>{
+  const value=metaValue(html,key);if(value)candidates.push(value);
+ });
+ const linkTags=String(html||"").match(/<link\b[^>]*>/gi)||[];
+ for(const tag of linkTags){
+  const rel=htmlAttribute(tag,"rel").toLowerCase().split(/\s+/);
+  if(rel.includes("image_src")){const href=htmlAttribute(tag,"href");if(href)candidates.push(href)}
+ }
+ extractJsonLdArticleImages(html).forEach(x=>candidates.push(x));
+ for(const candidate of candidates){const url=imageCandidateUrl(candidate,pageUrl);if(url)return url}
+ let scope=articleHtml||"";
+ if(!scope)scope=match(html,/<(?:div|section)\b[^>]+class=["'][^"']*(?:field--name-field-image|node__content|article-body|news-content|post-content|entry-content|article-content)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|section)>/i);
+ const fromArticle=articleImageCandidates(scope,pageUrl,false);
+ for(const url of fromArticle){const safe=imageCandidateUrl(url,pageUrl);if(safe)return safe}
+ const fullPage=articleImageCandidates(html,pageUrl,true);
+ for(const url of fullPage){const safe=imageCandidateUrl(url,pageUrl);if(safe)return safe}
+ return "";
+}
 function htmlArticleText(html){let s=String(html||"");s=s.replace(/<script\b[\s\S]*?<\/script>/gi," ").replace(/<style\b[\s\S]*?<\/style>/gi," ").replace(/<svg\b[\s\S]*?<\/svg>/gi," ").replace(/<(?:nav|header|footer|aside|form|noscript)\b[\s\S]*?<\/(?:nav|header|footer|aside|form|noscript)>/gi," ");s=s.replace(/<(?:br|\/p|\/div|\/li|\/h[1-6]|\/section|\/article)\s*>/gi,"\n").replace(/<[^>]+>/g," ");return decode(s).replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
 function sourceHostAllowed(url,source){try{const h=new URL(url).hostname.toLowerCase();return h===source.host||h==="www."+source.host}catch(_){return false}}
 function normalizeSourceUrl(value,base,source){try{const u=new URL(String(value||""),base);if(u.protocol==="http:"&&sourceHostAllowed("https://"+u.host+u.pathname,source))u.protocol="https:";if(u.protocol!=="https:"||!sourceHostAllowed(u.toString(),source))return "";if(/\.(?:pdf|jpg|jpeg|png|gif|webp|svg|zip|docx?|xlsx?)$/i.test(u.pathname))return "";u.hash="";return u.toString()}catch(_){return ""}}
@@ -109,8 +213,8 @@ async function fetchSourceArticle(source,candidate){try{
  const html=await fetchTextWithTimeout(candidate.url,25000,source);
  const title=sourceTitle(html,candidate.title);
  const description=metaValue(html,"og:description")||metaValue(html,"description")||candidate.summary||"";
- const imageRaw=metaValue(html,"og:image")||metaValue(html,"twitter:image");let image="";try{if(imageRaw)image=safeImage(new URL(imageRaw,candidate.url).toString())}catch(_){}
  const articleMatch=match(html,/<article\b[^>]*>([\s\S]*?)<\/article>/i)||match(html,/<(?:div|section)\b[^>]+class=["'][^"']*(?:field--name-body|node__content|article-body|news-content|post-content|entry-content|article-content)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|section)>/i);
+ const image=extractOfficialArticleImage(html,candidate.url,articleMatch);
  const content=htmlArticleText(articleMatch||html);
  const combined=[description,content].filter(Boolean).join("\n\n").slice(0,15000);
  const testText=[title,description,combined].join(" ");
@@ -121,7 +225,7 @@ async function fetchSourceArticle(source,candidate){try{
  if(published&&Date.now()-Date.parse(published)>30*24*60*60*1000)return null;
  if(title.length<8||combined.trim().length<80)return null;
  const sourceText=(title+"\n\n"+combined).slice(0,18000);
- return {source_key:source.key+":"+await sha256Hex(candidate.url),source_name:source.name,source_url:candidate.url,source_post_url:candidate.url,source_published_at:published,original_title:title,original_text:sourceText,source_image_url:image||null,cover_image_url:image||null,cover_image_kind:image?"source":"default",content_hash:await sha256Hex(sourceText),raw_payload:{source_group:source.group,source_host:source.host,source_listing_title:candidate.title||null}};
+ return {source_key:source.key+":"+await sha256Hex(candidate.url),source_name:source.name,source_url:candidate.url,source_post_url:candidate.url,source_published_at:published,original_title:title,original_text:sourceText,source_image_url:image||null,cover_image_url:image||null,cover_image_kind:image?"source":"none",content_hash:await sha256Hex(sourceText),raw_payload:{source_group:source.group,source_host:source.host,source_listing_title:candidate.title||null}};
  }catch(e){return {fetch_error:text(e&&e.message||e,180),url:candidate.url}}}
 async function fetchSourceFeed(source){
  const errors=[];const candidates=new Map();
@@ -144,6 +248,29 @@ async function fetchSources(){
  results.flatMap(x=>x.items).forEach(item=>{const key=item.source_url||item.source_key;if(!unique.has(key))unique.set(key,item)});
  const items=Array.from(unique.values()).sort((a,b)=>Date.parse(b.source_published_at||0)-Date.parse(a.source_published_at||0));
  return {items,errors,source_names:NEWS_SOURCES.map(x=>x.name),source_stats:NEWS_SOURCES.map((x,i)=>({source:x.name,candidates:results[i].candidates,accepted:results[i].items.length,errors:results[i].errors.length}))}
+}
+async function retryOfficialImage(item){
+ if(!item)throw new Error("خبر پیدا نشد.");
+ const existing=safeImage(item.source_image_url||"");
+ if(existing){
+  await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({cover_image_url:existing,cover_image_kind:"source",updated_at:new Date().toISOString()})});
+  return {ok:true,kind:"source",url:existing,already_available:true};
+ }
+ const pageUrl=text(item.source_post_url||item.source_url,2048);
+ const source=NEWS_SOURCES.find(s=>sourceHostAllowed(pageUrl,s));
+ if(!source)throw new Error("دامنهٔ پیوند اصلی در فهرست منابع رسمی مجاز نیست.");
+ const safeUrl=normalizeSourceUrl(pageUrl,source.url,source);
+ if(!safeUrl)throw new Error("پیوند خبر معتبر یا متعلق به منبع رسمی نیست.");
+ try{
+  const html=await fetchTextWithTimeout(safeUrl,25000,source);
+  const articleHtml=match(html,/<article\b[^>]*>([\s\S]*?)<\/article>/i);
+  const image=extractOfficialArticleImage(html,safeUrl,articleHtml);
+  if(!image)return {ok:true,kind:"none",available:false,message:"در HTML قابل‌دسترسی صفحهٔ رسمی، تصویر شاخص قابل‌شناسایی پیدا نشد."};
+  const payload=Object.assign({},item.raw_payload||{},{image_origin:"official_article_page",image_extracted_at:new Date().toISOString(),image_host:new URL(image).hostname});
+  const updated=await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({source_image_url:image,cover_image_url:image,cover_image_kind:"source",raw_payload:payload,updated_at:new Date().toISOString()})});
+  if(!updated||!updated[0])throw new Error("نشانی تصویر پیدا شد اما ذخیره‌سازی آن انجام نشد.");
+  return {ok:true,kind:"source",url:image,extracted:true};
+ }catch(e){return {ok:false,kind:"error",error:text(e&&e.message||e,400)}}
 }
 async function createDraftCover(item){
  const source=safeImage(item.source_image_url||"");
@@ -297,14 +424,14 @@ async function importManual(b,u){
 async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="import_manual")return await importManual(b,u);if(a==="set_image")return await setNewsImage(b,u);if(a==="list")return await listData();if(a==="repair_covers"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=2");
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
- const results=await Promise.all(rows.map(item=>createDraftCover(item)));
+ const results=await Promise.all(rows.map(item=>retryOfficialImage(item)));
  const remaining=await countRows("&status=eq.draft&cover_image_url=is.null&source_image_url=is.null").catch(()=>null);
  return {attempted:true,processed:rows.length,succeeded:results.filter(x=>x.kind==="source").length,missing:results.filter(x=>x.kind==="none").length,failed:results.filter(x=>!x.ok).length,remaining,results:results.map(x=>({ok:x.ok,kind:x.kind,error:x.error||null}))}
 }
 if(a==="retry_cover"){
  const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(text(b.id,80))+"&limit=1");
  if(!rows||!rows[0])throw new Error("خبر پیدا نشد.");
- return await createDraftCover(rows[0])
+ return await retryOfficialImage(rows[0])
 }
 if(a==="repair_cover"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=1");
