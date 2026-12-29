@@ -220,6 +220,22 @@ async function publish(id,u){
  return {news_id:newsId,item}
 }
 
+async function setNewsImage(b,u){
+ const id=text(b.id,80);
+ const rows=await db("atrak_news_inbox?select=id,status,admin_notes,raw_payload&id=eq."+encodeURIComponent(id)+"&limit=1");
+ const current=rows&&rows[0];
+ if(!current)throw new Error("خبر پیدا نشد.");
+ if(["published","rejected","dismissed"].includes(current.status))throw new Error("برای خبر منتشرشده یا خارج‌شده از صف امکان تغییر تصویر وجود ندارد.");
+ const raw=text(b.image_url,2048);
+ const image=raw?safeImage(raw):"";
+ if(raw&&!image)throw new Error("پیوند تصویر باید HTTPS و بدون اطلاعات ورود باشد.");
+ const notes=[text(current.admin_notes,700),image?"تصویر خبر توسط مدیر انتخاب یا بارگذاری شد.":"تصویر انتخاب‌شده توسط مدیر حذف شد."].filter(Boolean).join(" | ").slice(0,1000);
+ const payload={source_image_url:image||null,cover_image_url:image||null,cover_image_kind:image?"source":"none",admin_notes:notes,updated_at:new Date().toISOString(),raw_payload:Object.assign({},current.raw_payload||{},{image_origin:image?"admin_supplied":null,image_updated_by:u&&u.id||null})};
+ const updated=await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(payload)});
+ if(!updated||!updated[0])throw new Error("ذخیرهٔ تصویر خبر انجام نشد.");
+ return updated[0];
+}
+
 async function importManual(b,u){
  const sourceKey=text(b.source_key,24);
  const source=NEWS_SOURCES.find(x=>x.key===sourceKey);
@@ -240,6 +256,9 @@ async function importManual(b,u){
  const sourceKeyHash=sourceKey+":"+await sha256Hex(sourceUrl);
  const duplicate=await db("atrak_news_inbox?select=id&or=(source_key.eq."+encodeURIComponent(sourceKeyHash)+",source_url.eq."+encodeURIComponent(sourceUrl)+",content_hash.eq."+contentHash+")&limit=1");
  if(Array.isArray(duplicate)&&duplicate.length)throw new Error("این خبر یا متن آن قبلاً در صندوق اترک ثبت شده است.");
+ const imageInput=text(b.source_image_url,2048);
+ const sourceImage=imageInput?safeImage(imageInput):"";
+ if(imageInput&&!sourceImage)throw new Error("پیوند تصویر باید HTTPS و بدون اطلاعات ورود باشد.");
  const dateInput=text(b.source_published_at,80);
  let publishedAt=null;
  if(dateInput){
@@ -258,14 +277,14 @@ async function importManual(b,u){
    source_published_at:publishedAt,
    original_title:title,
    original_text:originalText,
-   source_image_url:null,
-   cover_image_url:null,
-   cover_image_kind:"none",
+   source_image_url:sourceImage||null,
+   cover_image_url:sourceImage||null,
+   cover_image_kind:sourceImage?"source":"none",
    content_hash:contentHash,
    status:"needs_ai",
    ai_attempts:0,
-   admin_notes:"ورود دستی توسط مدیر از پیوند رسمی؛ تصویر فقط در صورت استخراج یا تأیید رسمی ثبت می‌شود.",
-   raw_payload:{source_group:source.group,ingest_method:"manual_admin",entered_by:u&&u.id||null}
+   admin_notes:sourceImage?"تصویر خبر توسط مدیر پیوست شده است.":"ورود دستی توسط مدیر از پیوند رسمی؛ تصویر خبر هنوز انتخاب نشده است.",
+   raw_payload:{source_group:source.group,ingest_method:"manual_admin",image_origin:sourceImage?"admin_supplied":null,entered_by:u&&u.id||null}
   })
  });
  const row=Array.isArray(inserted)?inserted[0]:null;
@@ -275,7 +294,7 @@ async function importManual(b,u){
  return {imported:true,processed:Boolean(processed&&processed.ok),item:Array.isArray(latest)&&latest[0]?latest[0]:row};
 }
 
-async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="import_manual")return await importManual(b,u);if(a==="list")return await listData();if(a==="repair_covers"){
+async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="import_manual")return await importManual(b,u);if(a==="set_image")return await setNewsImage(b,u);if(a==="list")return await listData();if(a==="repair_covers"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=2");
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
  const results=await Promise.all(rows.map(item=>createDraftCover(item)));
