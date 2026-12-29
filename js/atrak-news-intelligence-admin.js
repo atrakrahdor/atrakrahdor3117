@@ -39,22 +39,20 @@ function setMessage(message,type){
  var box=root&&root.querySelector('[data-news-engine-message]');if(!box)return;
  box.textContent=message||'';box.className='anie-message'+(type?' is-'+type:'');box.hidden=!message;
 }
-function safeImage(item){return item.cover_image_url||item.source_image_url||FALLBACK}
-function safeSource(item){return item.source_url||item.source_post_url||'https://aee.medu.gov.ir'}
-function mediaKind(item){
- if(!item||typeof item!=='object')return 'none';
- var raw=String(item.cover_image_kind||item.image_kind||item.media_kind||item.cover_image_origin||'').trim().toLowerCase().replace(/[\\s-]+/g,'_');
- if(['source','official','original','source_image','official_source'].indexOf(raw)>=0)return 'source';
- if(['generated','ai','ai_generated','concept','conceptual','generated_by_ai'].indexOf(raw)>=0)return 'generated';
- if(['custom','uploaded','admin','manual','admin_uploaded'].indexOf(raw)>=0)return 'custom';
- if(raw==='none'||raw==='missing')return 'none';
- var cover=String(item.cover_image_url||'').trim();
- var source=String(item.source_image_url||'').trim();
- if(!cover&&!source)return 'none';
- if(!cover&&source)return 'source';
- if(cover&&source&&cover===source)return 'source';
- return 'generated';
+function safeImage(item){
+ if(!item||typeof item!=="object")return "";
+ var raw=String(item.source_image_url||((String(item.cover_image_kind||"").toLowerCase()==="source")?item.cover_image_url:"")||"").trim();
+ try{var u=new URL(raw,location.href);return u.protocol==="https:"&&!u.username&&!u.password?u.toString():""}catch(e){return ""}
 }
+function appendOfficialImage(visual,item){
+ var url=safeImage(item);
+ if(!url){visual.classList.add("is-no-image");visual.append(el("span","anie-no-image","بدون عکس رسمی"));return}
+ var image=el("img","anie-item-image");image.loading="lazy";image.alt="تصویر رسمی خبر";image.referrerPolicy="no-referrer";image.src=url;
+ image.onerror=function(){this.remove();visual.classList.add("is-no-image");visual.append(el("span","anie-no-image","تصویر رسمی در دسترس نیست"))};
+ visual.append(image);
+}
+function safeSource(item){return item.source_url||item.source_post_url||'https://aee.medu.gov.ir'}
+function mediaKind(item){return safeImage(item)?"source":"none"}
 function statusCount(key){return Number(state.counts[key]||0)}
 function filterLabel(key){return ({all:'همه خبرها',draft:'آماده بررسی',needs_ai:'در صف پردازش',error:'نیازمند رسیدگی',published:'منتشرشده',rejected:'ردشده',dismissed:'کنارگذاشته‌شده','missing-image':'بدون تصویر'})[key]||key}
 function filterValue(key){return key==='missing-image'?Number(state.media.missing_covers||0):key==='all'?statusCount('all'):statusCount(key)}
