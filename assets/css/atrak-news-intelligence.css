@@ -415,3 +415,25 @@ body.anie-lock{overflow:hidden!important}
 .anie-readonly-content{color:var(--anie-ink,#192438);font-size:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .anie-readonly-field.is-long .anie-readonly-content{font-size:12px;line-height:2.1}
 @media(max-width:720px){.anie-readonly-facts{grid-template-columns:1fr}}
+
+
+/* Newsroom image URL and file-upload controls (text fields remain read-only). */
+.anie-image-controls{display:flex;flex-direction:column;gap:10px;margin:12px 0;padding:13px;border:1px solid var(--anie-line,#e4e9f1);border-radius:13px;background:var(--anie-white,#fff)}
+.anie-image-controls-title{color:var(--anie-ink,#192438);font-size:12px;font-weight:900}
+.anie-image-field{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--anie-muted,#748098);font-size:10px;font-weight:800}
+.anie-image-field .anie-input{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--anie-line,#e4e9f1);border-radius:9px;background:#fbfcfe;color:var(--anie-ink,#192438);font-size:11px}
+.anie-image-upload-row,.anie-image-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.anie-image-upload-row small,.anie-image-status{color:var(--anie-muted,#748098);font-size:9px;line-height:1.8}
+.anie-image-upload-row button,.anie-image-actions button{min-height:36px}
+.anie-inline-image-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px dashed var(--anie-line,#e4e9f1);border-radius:9px;background:#f8fafc}
+.anie-inline-image-preview[hidden]{display:none}
+.anie-inline-image-preview img{width:76px;height:58px;object-fit:cover;border-radius:7px;background:#edf1f6}
+.anie-inline-image-preview small{color:var(--anie-muted,#748098);font-size:9px}
+.anie-manual-image-upload{display:flex;flex-direction:column;gap:10px;padding:11px;border:1px dashed #dbe2eb;border-radius:11px;background:#fafbfd}
+.anie-manual-image-upload .anie-image-upload-row{align-items:center}
+.anie-manual-image-upload .anie-image-upload-row button{min-height:36px}
+@media(max-width:720px){
+ .anie-image-upload-row,.anie-image-actions,.anie-manual-image-upload .anie-image-upload-row{align-items:stretch}
+ .anie-image-upload-row button,.anie-image-actions button,.anie-manual-image-upload .anie-image-upload-row button{width:100%}
+ .anie-inline-image-preview img{width:66px;height:54px}
+}
