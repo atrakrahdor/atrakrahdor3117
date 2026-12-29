@@ -447,6 +447,34 @@ renderEditor=function(item){
   actions.insertBefore(dismiss,actions.querySelector('[data-action="publish"]')||null);
  }
 };
+
+var _anieHandleClick=handleClick;
+handleClick=async function(e){
+ var manualButton=e.target.closest('[data-action="manual-import"]');
+ if(!manualButton)return _anieHandleClick(e);
+ e.preventDefault();e.stopPropagation();
+ var form=root&&root.querySelector('[data-anie-manual-import]');
+ if(!form){setMessage("فرم ورود دستی در دسترس نیست.","error");return}
+ var value=function(selector){var field=form.querySelector(selector);return field?String(field.value||"").trim():""};
+ var sourceKey=value("[data-manual-source]"),sourceUrl=value("[data-manual-url]"),title=value("[data-manual-title]"),body=value("[data-manual-text]"),rawDate=value("[data-manual-date]");
+ if(!sourceUrl||!title||!body){setMessage("منبع، پیوند، عنوان و متن خبر را کامل کنید.","error");return}
+ if(body.length<120){setMessage("متن خبر باید حداقل ۱۲۰ نویسه باشد.","error");return}
+ var publishedAt="";
+ if(rawDate){var parsed=new Date(rawDate);if(Number.isNaN(parsed.getTime())){setMessage("تاریخ انتشار معتبر نیست.","error");return}publishedAt=parsed.toISOString()}
+ setBusy(manualButton,true,"در حال ثبت و پردازش…");
+ setMessage("در حال کنترل دامنهٔ رسمی، جلوگیری از تکرار و آماده‌سازی پیش‌نویس…","info");
+ try{
+  var result=await call("import_manual",{source_key:sourceKey,source_url:sourceUrl,original_title:title,original_text:body,source_published_at:publishedAt});
+  var item=result&&result.item||null;
+  state.filter=result&&result.processed?"draft":"error";
+  state.page=1;
+  await reload(item&&item.id||null);
+  if(result&&result.processed)setMessage("خبر از پیوند رسمی وارد شد و پیش‌نویس هوشمند آن آمادهٔ بررسی است. هیچ خبری خودکار منتشر نشد.","success");
+  else setMessage("خبر در صندوق ثبت شد، اما پردازش هوش مصنوعی کامل نشد؛ مورد را در بخش «نیازمند رسیدگی» بررسی کنید.","warning");
+ }catch(err){setMessage(err.message||"ورود خبر رسمی ناموفق بود.","error")}
+ finally{setBusy(manualButton,false,"ثبت در صندوق و آماده‌سازی با هوش مصنوعی")}
+};
+
 var _anieBuildPanel=buildPanel;
 buildPanel=function(){
  var panel=_anieBuildPanel();
@@ -454,6 +482,16 @@ buildPanel=function(){
  if(card){card.replaceChildren();var icon=el('span','anie-source-card-icon','◎'),body=el('div','');body.append(el('strong','','منابع رسمی تخصصی'),el('small','','فقط خبرهای سنجش، مصوبات شورا و آموزش از راه دور'));var a=el('a','','مرکز ارزشیابی آموزش‌وپرورش ↗');a.href='https://aee.medu.gov.ir';a.target='_blank';a.rel='noopener noreferrer';var b=el('a','','شورای عالی آموزش‌وپرورش ↗');b.href='https://sce.ir';b.target='_blank';b.rel='noopener noreferrer';var c=el('a','','اخبار موضوعی آموزش از راه دور ↗');c.href='https://medu.gov.ir/fa';c.target='_blank';c.rel='noopener noreferrer';body.append(a,b,c);card.append(icon,body)}
  var categorySelect=panel.querySelector('[data-news-category]');
  if(categorySelect){categorySelect.replaceChildren();var all=el('option','','همهٔ دسته‌ها');all.value='all';categorySelect.append(all);CATEGORIES.forEach(function(label){var o=el('option','',label);o.value=label;categorySelect.append(o)})}
+ var manualBox=panel.querySelector('[data-anie-manual-import]');
+ if(!manualBox){
+  var pageHeading=panel.querySelector('.anie-page-heading');
+  if(pageHeading){
+   manualBox=el('details','anie-manual-import');
+   manualBox.setAttribute('data-anie-manual-import','');
+   manualBox.innerHTML='<summary>ورود دستی از خبر رسمی <span>مسیر جایگزین هنگام قطع دسترسی سرور به منابع</span></summary><div class="anie-manual-note">فقط خبرهای مرتبط از سه منبع مجاز را وارد کنید. پیوند باید متعلق به دامنهٔ رسمی باشد؛ متن را از همان خبر کپی کنید. این روش تصویر تولید نمی‌کند و انتشار عمومی همچنان به تأیید مدیر نیاز دارد.</div><div class="anie-manual-grid"><label>منبع رسمی<select class="anie-input" data-manual-source><option value="aee">مرکز ارزشیابی و تضمین کیفیت</option><option value="sce">شورای عالی آموزش‌وپرورش</option><option value="distance">خبرهای آموزش از راه دور و مدارس مجازی</option></select></label><label>تاریخ انتشار (اختیاری)<input class="anie-input" type="datetime-local" data-manual-date></label><label class="is-full">پیوند دقیق خبر رسمی<input class="anie-input" type="url" data-manual-url placeholder="https://..."></label><label class="is-full">عنوان اصلی خبر<input class="anie-input" type="text" maxlength="250" data-manual-title placeholder="عنوان درج‌شده در صفحهٔ رسمی"></label><label class="is-full">متن خبر از همان منبع<textarea class="anie-input" rows="6" maxlength="17000" data-manual-text placeholder="متن خبر را از صفحهٔ رسمی کپی کنید؛ حداقل ۱۲۰ نویسه."></textarea></label></div><div class="anie-manual-actions"><button type="button" class="anie-btn anie-btn-primary" data-action="manual-import">ثبت در صندوق و آماده‌سازی با هوش مصنوعی</button><small>پیش از انتشار، لینک و متن در پنل مدیریت قابل بازبینی هستند.</small></div>';
+   pageHeading.insertAdjacentElement('afterend',manualBox);
+  }
+ }
  var footer=panel.querySelector('.anie-footer span:last-child');if(footer)footer.textContent='مرکز ارزشیابی · شورای عالی آموزش‌وپرورش · آموزش از راه دور · تأیید انسانی';
  return panel;
 };
