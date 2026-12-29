@@ -155,11 +155,6 @@ function qualityChecks(item){
  var total=checks.reduce(function(s,c){return s+(c.ok?c.weight:0)},0);
  return {score:total,checks:checks};
 }
-function field(label,name,value,tag,wide){
- var wrap=el('label','anie-field'+(wide?' is-wide':''));wrap.append(el('span','anie-field-label',label));
- var control=tag==='textarea'?el('textarea','anie-input'):el('input','anie-input');
- control.name=name;if(tag!=='textarea')control.type='text';control.value=value||'';wrap.append(control);return wrap;
-}
 function makeButton(label,action,cls){var b=el('button','anie-btn '+cls,label);b.type='button';b.dataset.action=action;return b}
 function renderEditor(item){
  var editor=root.querySelector('[data-news-engine-editor]');editor.replaceChildren();
@@ -188,7 +183,7 @@ function renderEditor(item){
  sourceText.append(sourceLink);source.append(sourceText);editor.append(source);
  var quality=qualityChecks(item),qbox=el('section','anie-quality');
  var qhead=el('div','anie-quality-head'),qtitle=el('div','');
- qtitle.append(el('strong','','چک‌لیست آمادگی انتشار'));qhead.append(qtitle,qhead.append?el('strong','anie-quality-score',faNum(quality.score)+'٪'):null);
+ qtitle.append(el('strong','','چک‌لیست آمادگی انتشار'));qhead.append(qtitle,el('strong','anie-quality-score',faNum(quality.score)+'٪'));
  qbox.append(qhead);
  var meter=el('div','anie-quality-meter'),fill=el('span','');fill.style.width=quality.score+'%';meter.append(fill);qbox.append(meter);
  var checks=el('div','anie-quality-checks');
