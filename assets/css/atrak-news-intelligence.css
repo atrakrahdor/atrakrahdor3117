@@ -377,3 +377,31 @@ body.anie-lock{overflow:hidden!important}
 .anie-no-image{display:block;color:#8190a3;font-size:8px;font-weight:800;line-height:1.6;text-align:center}
 .anie-image-preview.is-no-image{background:linear-gradient(145deg,#fafbfd,#f1f4f8);border-style:dashed}
 .anie-image-preview.is-no-image .anie-image-info{min-height:44px;align-content:center}
+
+
+/* Manual import fallback for administrators when official source hosts reject server connections. */
+.anie-manual-import{margin:0 0 16px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;color:#192438}
+.anie-manual-import>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-size:12px;font-weight:900;color:#243651}
+.anie-manual-import>summary::-webkit-details-marker{display:none}
+.anie-manual-import>summary:after{content:"＋";display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#f1f4f8;color:#52637b;font-size:15px}
+.anie-manual-import[open]>summary:after{content:"−"}
+.anie-manual-import>summary span{margin-right:auto;color:#8a95a7;font-size:9px;font-weight:700}
+.anie-manual-note{margin:9px 0 12px;color:#77849a;font-size:10px;line-height:1.9}
+.anie-manual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.anie-manual-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#58667a;font-size:10px;font-weight:800}
+.anie-manual-grid .is-full{grid-column:1/-1}
+.anie-manual-grid .anie-input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #e1e6ee;border-radius:9px;background:#fbfcfe;color:#192438;font-size:11px;outline:none}
+.anie-manual-grid textarea.anie-input{min-height:125px;resize:vertical;line-height:1.9}
+.anie-manual-grid .anie-input:focus{border-color:#8c76b5;box-shadow:0 0 0 3px rgba(117,82,166,.09)}
+.anie-manual-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.anie-manual-actions small{color:#8792a4;font-size:9px;line-height:1.7}
+.anie-manual-actions button{min-height:38px}
+@media(max-width:720px){
+ .anie-manual-import{padding:10px;border-radius:12px}
+ .anie-manual-import>summary{align-items:flex-start;line-height:1.8}
+ .anie-manual-import>summary span{display:none}
+ .anie-manual-grid{grid-template-columns:1fr}
+ .anie-manual-grid .is-full{grid-column:auto}
+ .anie-manual-actions{align-items:stretch}
+ .anie-manual-actions button{width:100%}
+}
