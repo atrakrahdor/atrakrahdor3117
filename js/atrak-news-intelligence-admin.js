@@ -112,7 +112,7 @@ function renderList(){
   var meta=el('span','anie-item-meta');meta.append(el('span','',item.ai_category||'بدون دسته‌بندی'),el('span','',faDate(item.source_published_at||item.collected_at||item.created_at,false)));
   body.append(meta);
   var footer=el('span','anie-item-footer');footer.append(el('span','anie-status anie-status-'+item.status,statusLabel(item.status)));
-  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='generated'?'تصویر مفهومی':mediaKind(item)==='source'?'تصویر رسمی':mediaKind(item)==='custom'?'تصویر جایگزین':'بدون تصویر'));
+  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='source'?'تصویر رسمی':'بدون عکس رسمی'));
   card.append(visual,body,footer);box.append(card);
  });
 }
@@ -149,7 +149,7 @@ function qualityChecks(item){
   {label:'خلاصهٔ خبری مستقل آماده شده است',ok:String(item.ai_summary||'').trim().length>=60,weight:14},
   {label:'متن کامل خبر به‌اندازهٔ کافی تهیه شده است',ok:String(item.ai_content||'').trim().length>=250,weight:18},
   {label:'دسته‌بندی معتبر تعیین شده است',ok:CATEGORIES.indexOf(item.ai_category)>=0,weight:10},
-  {label:'تصویر خبر آماده است',ok:!!(item.cover_image_url||item.source_image_url),weight:10},
+  {label:'تصویر رسمی از صفحهٔ منبع دریافت شده است',ok:mediaKind(item)==='source'&&!!safeImage(item),weight:10},
   {label:'زمان انتشار منبع ثبت شده است',ok:!!item.source_published_at,weight:6}
  ];
  var total=checks.reduce(function(s,c){return s+(c.ok?c.weight:0)},0);
@@ -184,9 +184,10 @@ function renderEditor(item){
  var checks=el('div','anie-quality-checks');quality.checks.forEach(function(c){var itemNode=el('span','anie-quality-check '+(c.ok?'is-ok':'is-pending'));itemNode.append(el('span','',c.ok?'✓':'○'),el('span','',c.label));checks.append(itemNode)});qbox.append(checks);
  var warn=el('p','anie-quality-note','این شاخص فقط کامل‌بودن اجزای خبر را می‌سنجد؛ صحت ادعاها باید با متن منبع بررسی شود.');qbox.append(warn);editor.append(qbox);
  var preview=el('div','anie-image-preview');
- var image=el('img','');image.alt='پیش‌نمایش تصویر خبر';image.loading='lazy';image.referrerPolicy='no-referrer';image.src=safeImage(item);image.onerror=function(){this.onerror=null;this.src=FALLBACK};
- var imageInfo=el('div','anie-image-info');imageInfo.append(el('strong','',mediaKind(item)==='source'?'تصویر رسمی منبع':mediaKind(item)==='generated'?'تصویر مفهومی هوش مصنوعی':mediaKind(item)==='custom'?'تصویر جایگزین مدیر':'تصویر آماده نیست'),el('small','',mediaKind(item)==='generated'?'تصویر مفهومی است و عکس مستند رویداد محسوب نمی‌شود.':mediaKind(item)==='source'?'تصویر از صفحه یا کانال منبع دریافت شده است.':mediaKind(item)==='custom'?'تصویر جایگزین توسط مدیر تعیین شده است.':'برای این خبر هنوز تصویر ذخیره نشده است.'));
- preview.append(image,imageInfo);editor.append(preview);
+ var officialImage=safeImage(item);
+ if(officialImage){var image=el('img','');image.alt='تصویر رسمی خبر';image.loading='lazy';image.referrerPolicy='no-referrer';image.src=officialImage;image.onerror=function(){this.remove();preview.classList.add('is-no-image')};preview.append(image)}else preview.classList.add('is-no-image');
+ var imageInfo=el('div','anie-image-info');imageInfo.append(el('strong','',officialImage?'تصویر رسمی صفحهٔ خبر':'تصویر رسمی موجود نیست'),el('small','',officialImage?'این پیوند تصویر از فرادادهٔ صفحهٔ رسمی خبر دریافت شده است.':'برای جلوگیری از نمایش تصویر ساختگی، این خبر بدون عکس منتشر خواهد شد.'));
+ preview.append(imageInfo);editor.append(preview);
  var form=el('div','anie-form');form.dataset.editorForm='true';
  form.append(field('عنوان نهایی خبر','ai_title',item.ai_title||item.original_title));
  form.append(field('خلاصهٔ کوتاه برای کارت خبر','ai_summary',item.ai_summary,'textarea'));
@@ -385,7 +386,7 @@ qualityChecks=function(item){
   {label:'خلاصهٔ خبری مستقل آماده شده است',ok:String(item.ai_summary||'').trim().length>=60,weight:14},
   {label:'متن کامل خبر به‌اندازهٔ کافی تهیه شده است',ok:String(item.ai_content||'').trim().length>=250,weight:18},
   {label:'دسته‌بندی معتبر تعیین شده است',ok:CATEGORIES.indexOf(item.ai_category)>=0,weight:10},
-  {label:'تصویر خبر آماده است',ok:!!(item.cover_image_url||item.source_image_url),weight:10},
+  {label:'تصویر رسمی از صفحهٔ منبع دریافت شده است',ok:mediaKind(item)==='source'&&!!safeImage(item),weight:10},
   {label:'زمان انتشار منبع ثبت شده است',ok:!!item.source_published_at,weight:6}
  ];
  var total=checks.reduce(function(s,c){return s+(c.ok?c.weight:0)},0);return {score:total,checks:checks};
@@ -410,7 +411,7 @@ renderList=function(){
   var body=el('span','anie-item-body');body.append(el('strong','anie-item-title',item.ai_title||item.original_title||'خبر بدون عنوان'));body.append(el('span','anie-item-summary',item.ai_summary||item.original_text||'خلاصه‌ای ثبت نشده است.'));
   var meta=el('span','anie-item-meta');meta.append(el('span','',item.ai_category||'بدون دسته‌بندی'),el('span','',faDate(item.source_published_at||item.collected_at||item.created_at,false)));body.append(meta);
   var footer=el('span','anie-item-footer');footer.append(el('span','anie-status anie-status-'+item.status,statusLabel(item.status)));
-  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='generated'?'تصویر مفهومی':mediaKind(item)==='source'?'تصویر رسمی':mediaKind(item)==='custom'?'تصویر جایگزین':'بدون تصویر'));
+  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='source'?'تصویر رسمی':'بدون عکس رسمی'));
   if(!['published','rejected','dismissed'].includes(item.status)){
    var cancel=el('button','anie-dismiss-button','لغو پیشنهاد');cancel.type='button';cancel.dataset.action='dismiss';cancel.setAttribute('aria-label','لغو پیشنهاد '+(item.ai_title||item.original_title||'خبر'));
    cancel.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();if(!confirm('این پیشنهاد از صف اصلی کنار گذاشته شود؟ خبر حذف نمی‌شود و امکان بازگردانی آن وجود دارد.'))return;setBusy(cancel,true,'در حال لغو…');try{await call('dismiss',{id:item.id});if(state.selectedId===item.id)state.selectedId=null;await reload();setMessage('پیشنهاد کنار گذاشته شد؛ از فیلتر «کنارگذاشته‌شده» قابل بازگردانی است.','success')}catch(err){setMessage(err.message||'لغو پیشنهاد انجام نشد.','error')}finally{setBusy(cancel,false,'لغو پیشنهاد')}});
