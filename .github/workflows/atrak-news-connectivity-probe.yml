@@ -1,0 +1,29 @@
+name: Atrak official news source connectivity probe
+on:
+  push:
+    branches:
+      - diagnostics/news-source-network
+    paths:
+      - .github/workflows/atrak-news-connectivity-probe.yml
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Test HTTPS access to approved official news sources
+        shell: bash
+        run: |
+          set +e
+          for url in \
+            "https://aee.medu.gov.ir/fa" \
+            "https://sce.ir/fa/news" \
+            "https://medu.gov.ir/fa"; do
+            echo "=== $url ==="
+            curl --location --silent --show-error --max-time 25 --output /dev/null \
+              --user-agent "Mozilla/5.0 AtrakNewsConnectivityProbe/1.0" \
+              --write-out 'http=%{http_code} remote_ip=%{remote_ip} dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s final_url=%{url_effective}\n' \
+              "$url"
+            echo "curl_exit=$?"
+          done
