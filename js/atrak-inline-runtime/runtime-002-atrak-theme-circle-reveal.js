@@ -1,16 +1,26 @@
 /*
- * Atrak theme controller — direct and synchronous.
- * Keeps the main site and the external student dashboard on the same theme state.
+ * Atrak theme controller — circular reveal transition.
+ * Preserves the original round reveal from the clicked theme button and keeps
+ * the main site and external student dashboard on the same saved theme.
  */
 (function () {
   'use strict';
 
+  var DURATION = 1480;
+  var RUNNING_CLASS = 'atrak-theme-toggle-running';
+  var REVEAL_CLASS = 'atrak-theme-reveal-active';
+  var ICON_NAME = 'atrak-theme-toggle-icon';
+  var cleanupTimer = null;
+
   function currentTheme() {
     var bodyTheme = document.body && document.body.getAttribute('data-theme');
     var rootTheme = document.documentElement && document.documentElement.getAttribute('data-theme');
-    if (bodyTheme === 'dark' || rootTheme === 'dark') return 'dark';
-    if (bodyTheme === 'light' || rootTheme === 'light') return 'light';
+    if (bodyTheme === 'dark' || bodyTheme === 'light') return bodyTheme;
+    if (rootTheme === 'dark' || rootTheme === 'light') return rootTheme;
     try {
+      if (typeof state !== 'undefined' && state && (state.theme === 'dark' || state.theme === 'light')) {
+        return state.theme;
+      }
       return localStorage.getItem('atrak_theme') === 'dark' ? 'dark' : 'light';
     } catch (error) {
       return 'light';
@@ -21,25 +31,26 @@
     theme = theme === 'dark' ? 'dark' : 'light';
     try { localStorage.setItem('atrak_theme', theme); } catch (error) {}
 
-    /* The original application function also updates both header icons. */
     try {
+      if (typeof state !== 'undefined' && state) state.theme = theme;
       if (typeof window.applyTheme === 'function') window.applyTheme(theme);
     } catch (error) {
       console.warn('Atrak applyTheme fallback was used.', error);
     }
 
-    /* Always set both roots, even if an older UI helper throws. */
     var root = document.documentElement;
     if (root) {
       root.setAttribute('data-theme', theme);
       root.style.colorScheme = theme;
     }
-    if (document.body) document.body.setAttribute('data-theme', theme);
+    if (document.body) {
+      document.body.setAttribute('data-theme', theme);
+      document.body.style.colorScheme = theme;
+    }
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#160b20' : '#f9e8f1');
 
-    /* Keep the dashboard's own toggle icon in sync with the global theme. */
     document.querySelectorAll('.atrak-ext-topbar-theme').forEach(function (button) {
       var svg = button.querySelector('svg');
       if (svg) {
@@ -59,32 +70,119 @@
     } catch (error) {}
   }
 
-  window.toggleTheme = function toggleAtrakTheme(event) {
-    var nextTheme = currentTheme() === 'dark' ? 'light' : 'dark';
-    applyAndSave(nextTheme);
+  function findButton(event) {
+    var target = event && event.currentTarget;
+    if (target && target.matches && target.matches(
+      '#themeToggleBtn,.theme-toggle-btn,#compactThemeToggleBtn,.compact-theme-toggle,.atrak-ext-topbar-theme,[data-theme-toggle],[data-ext-action="theme-toggle"]'
+    )) return target;
 
-    var target = event && event.target;
-    var button = target && target.closest
-      ? target.closest('#themeToggleBtn, .theme-toggle-btn, #compactThemeToggleBtn, .compact-theme-toggle, .atrak-ext-topbar-theme, [data-theme-toggle], [data-ext-action="theme-toggle"]')
-      : null;
-    if (!button && event && event.currentTarget &&
-        event.currentTarget.matches &&
-        event.currentTarget.matches('#themeToggleBtn, .theme-toggle-btn, #compactThemeToggleBtn, .compact-theme-toggle, .atrak-ext-topbar-theme')) {
-      button = event.currentTarget;
+    target = event && event.target;
+    if (target && target.closest) {
+      return target.closest(
+        '#themeToggleBtn,.theme-toggle-btn,#compactThemeToggleBtn,.compact-theme-toggle,.atrak-ext-topbar-theme,[data-theme-toggle],[data-ext-action="theme-toggle"]'
+      );
     }
-    if (button) {
-      button.classList.remove('atrak-theme-toggle-running');
-      void button.offsetWidth;
-      button.classList.add('atrak-theme-toggle-running');
-      window.setTimeout(function () { button.classList.remove('atrak-theme-toggle-running'); }, 180);
+    return null;
+  }
+
+  function setRevealOrigin(button) {
+    var root = document.documentElement;
+    var x = window.innerWidth / 2;
+    var y = window.innerHeight / 2;
+
+    if (button && button.getBoundingClientRect) {
+      var rect = button.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
     }
+
+    var width = Math.max(1, window.innerWidth);
+    var height = Math.max(1, window.innerHeight);
+    var farX = Math.max(x, width - x);
+    var farY = Math.max(y, height - y);
+    var radius = Math.ceil(Math.sqrt(farX * farX + farY * farY) + 32);
+
+    root.style.setProperty('--atrak-theme-reveal-x', x + 'px');
+    root.style.setProperty('--atrak-theme-reveal-y', y + 'px');
+    root.style.setProperty('--atrak-theme-reveal-radius', radius + 'px');
+    root.style.setProperty('--atrak-theme-reveal-settle', (radius - 10) + 'px');
+    root.style.setProperty('--atrak-theme-reveal-over', (radius + 12) + 'px');
+  }
+
+  function cleanup(button, svg, originalName) {
+    var root = document.documentElement;
+    if (root) {
+      root.classList.remove(REVEAL_CLASS);
+      root.style.removeProperty('--atrak-theme-reveal-x');
+      root.style.removeProperty('--atrak-theme-reveal-y');
+      root.style.removeProperty('--atrak-theme-reveal-radius');
+      root.style.removeProperty('--atrak-theme-reveal-settle');
+      root.style.removeProperty('--atrak-theme-reveal-over');
+    }
+    if (button) button.classList.remove(RUNNING_CLASS);
+    if (svg) {
+      svg.style.viewTransitionName = originalName || '';
+      svg.classList.remove('atrak-theme-icon-live-morph');
+    }
+    if (cleanupTimer) {
+      window.clearTimeout(cleanupTimer);
+      cleanupTimer = null;
+    }
+  }
+
+  window.toggleTheme = function toggleAtrakTheme(event) {
+    var button = findButton(event);
+    if (button && button.classList.contains(RUNNING_CLASS)) return false;
+
+    var nextTheme = currentTheme() === 'dark' ? 'light' : 'dark';
+    var root = document.documentElement;
+    var svg = button && button.querySelector ? button.querySelector('svg') : null;
+    var originalName = svg ? svg.style.viewTransitionName : '';
+
+    if (button) button.classList.add(RUNNING_CLASS);
+
+    var canReveal = !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      root && typeof document.startViewTransition === 'function';
+
+    if (canReveal) {
+      setRevealOrigin(button);
+      root.classList.add(REVEAL_CLASS);
+      if (svg) svg.style.viewTransitionName = ICON_NAME;
+
+      try {
+        var transition = document.startViewTransition(function () {
+          applyAndSave(nextTheme);
+        });
+
+        transition.finished.then(function () {
+          cleanup(button, svg, originalName);
+        }).catch(function () {
+          cleanup(button, svg, originalName);
+        });
+
+        return false;
+      } catch (error) {
+        console.warn('Atrak circular theme reveal fallback was used.', error);
+        cleanup(button, svg, originalName);
+      }
+    }
+
+    applyAndSave(nextTheme);
+    if (svg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      svg.classList.remove('atrak-theme-icon-live-morph');
+      void svg.getBoundingClientRect();
+      svg.classList.add('atrak-theme-icon-live-morph');
+    }
+    cleanupTimer = window.setTimeout(function () {
+      cleanup(button, svg, originalName);
+    }, DURATION);
     return false;
   };
 
-  /* Match the browser UI to the saved theme without waiting for a click. */
+  /* Apply the saved theme without animating the initial page paint. */
   try {
     var initial = currentTheme();
-    document.documentElement.style.colorScheme = initial;
+    if (document.documentElement) document.documentElement.style.colorScheme = initial;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', initial === 'dark' ? '#160b20' : '#f9e8f1');
   } catch (error) {}
