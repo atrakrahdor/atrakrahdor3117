@@ -371,3 +371,9 @@ body.anie-lock{overflow:hidden!important}
 [data-theme="dark"] .anie-dismiss-button,body.dark-mode .anie-dismiss-button,html.dark-mode .anie-dismiss-button{background:#202b3c;border-color:#404c60;color:#aab8ca}
 [data-theme="dark"] .anie-dismiss-button:hover,body.dark-mode .anie-dismiss-button:hover,html.dark-mode .anie-dismiss-button:hover{background:#3a2836;border-color:#765066;color:#f0bbcb}
 [data-theme="dark"] .anie-status-dismissed,body.dark-mode .anie-status-dismissed,html.dark-mode .anie-status-dismissed{background:#352c40;border-color:#514364;color:#d6c1e4}
+
+/* Official-source-only newsroom imagery */
+.anie-item-visual.is-no-image{display:grid;place-items:center;padding:5px;background:linear-gradient(145deg,#f3f5f8,#e8edf3);border:1px dashed #cbd4df}
+.anie-no-image{display:block;color:#8190a3;font-size:8px;font-weight:800;line-height:1.6;text-align:center}
+.anie-image-preview.is-no-image{background:linear-gradient(145deg,#fafbfd,#f1f4f8);border-style:dashed}
+.anie-image-preview.is-no-image .anie-image-info{min-height:44px;align-content:center}
