@@ -328,7 +328,7 @@ async function handleClick(e){
  }
  if(action==='retry_cover'){
   setBusy(btn,true,'در حال بررسی پیوند تصویر رسمی…');
-  try{var result=await call('retry_cover',{id:item.id});await reload(item.id);setMessage(result.ok?'تصویر خبر با موفقیت آماده شد.':('تصویر رسمی پیدا نشد: '+(result.error||'در صفحهٔ منبع تصویر رسمی ثبت نشده است')) ,result.ok?'success':'warning')}
+  try{var result=await call('retry_cover',{id:item.id});await reload(item.id);setMessage(result.kind==='source'?'پیوند تصویر رسمی بازیابی شد.':result.kind==='none'?'در صفحهٔ رسمی تصویر موجود نیست؛ خبر بدون عکس می‌ماند.':'بازیابی تصویر رسمی ناموفق بود.',result.kind==='source'?'success':result.kind==='none'?'warning':'error')}
   catch(err){setMessage(err.message||'تولید تصویر ناموفق بود.','error')}
   finally{setBusy(btn,false,'بازیابی تصویر رسمی')}
   return;
