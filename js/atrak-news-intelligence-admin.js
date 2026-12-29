@@ -214,7 +214,7 @@ function renderEditor(item){
  if(item.ai_error){var error=el('div','anie-note is-error');error.textContent='خطای آخر پردازش: '+item.ai_error;editor.append(error)}
  if(item.admin_notes){var note=el('div','anie-note');note.textContent='یادداشت سامانه: '+item.admin_notes;editor.append(note)}
  var actions=el('div','anie-editor-actions');
- actions.append(makeButton('بازیابی تصویر رسمی','retry_cover','anie-btn-ghost'));
+ actions.append(makeButton('دریافت تصویر از صفحهٔ رسمی','retry_cover','anie-btn-ghost'));
  actions.append(makeButton('رد خبر','reject','anie-btn-danger'));
  var publishButton=makeButton(item.status==='published'?'قبلاً منتشر شده':'تأیید و انتشار','publish','anie-btn-primary');
  publishButton.disabled=item.status==='published'||item.status==='dismissed'||item.status==='rejected';
@@ -326,8 +326,12 @@ async function handleClick(e){
  }
  if(action==='retry_cover'){
   setBusy(btn,true,'در حال بررسی پیوند تصویر رسمی…');
-  try{var result=await call('retry_cover',{id:item.id});await reload(item.id);setMessage(result.kind==='source'?'پیوند تصویر رسمی بازیابی شد.':result.kind==='none'?'در صفحهٔ رسمی تصویر موجود نیست؛ خبر بدون عکس می‌ماند.':'بازیابی تصویر رسمی ناموفق بود.',result.kind==='source'?'success':result.kind==='none'?'warning':'error')}
-  catch(err){setMessage(err.message||'تولید تصویر ناموفق بود.','error')}
+  try{
+   var result=await call('retry_cover',{id:item.id});await reload(item.id);
+   if(result.kind==='source')setMessage('تصویر از صفحهٔ رسمی خبر دریافت و ذخیره شد.','success');
+   else if(result.kind==='none')setMessage(result.message||'در HTML قابل‌دسترسی صفحهٔ رسمی، تصویر شاخص پیدا نشد.','warning');
+   else setMessage('خواندن صفحهٔ رسمی برای بازیابی تصویر ناموفق بود: '+(result.error||'خطای نامشخص'),'error');
+  }catch(err){setMessage(err.message||'بازیابی تصویر از صفحهٔ رسمی ناموفق بود.','error')}
   finally{setBusy(btn,false,'بازیابی تصویر رسمی')}
   return;
  }
