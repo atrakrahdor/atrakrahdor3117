@@ -363,4 +363,102 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.openAtrakNewsIntelligence=openPanel;
+
+/* Atrak specialist-newsroom patch: source-aware categories and reversible suggestion dismissal. */
+CATEGORIES=["سنجش و ارزشیابی","امتحانات نهایی","سوابق تحصیلی و ترمیم معدل","آزمون‌های ورودی مدارس","نتایج آزمون و اعتراضات","مصوبات و ضوابط شورا","آیین‌نامه و شیوه‌نامه‌ها","مدارس آموزش از راه دور","مدارس مجازی","مدارس بزرگسالان","ثبت‌نام و پذیرش","حقوق و امور دانش‌آموزان","کیفیت و برنامه‌های آموزشی","سایر موضوعات مرتبط"];
+var LEGACY_CATEGORIES=['اخبار وزارت','امور مدارس','دانش‌آموزان','امتحانات و ارزشیابی','معلمان','فرهنگی و پرورشی','مسابقات و رویدادها','فناوری آموزشی','سایر'];
+statusLabel=function(s){return ({draft:'آماده بررسی',needs_ai:'در صف پردازش',published:'منتشرشده',rejected:'ردشده',error:'نیازمند رسیدگی',dismissed:'کنارگذاشته‌شده'})[s]||s||'نامشخص'};
+safeSource=function(item){return item.source_url||item.source_post_url||'https://aee.medu.gov.ir'};
+filterLabel=function(key){return ({all:'همه خبرها',draft:'آماده بررسی',needs_ai:'در صف پردازش',error:'نیازمند رسیدگی',published:'منتشرشده',rejected:'ردشده',dismissed:'کنارگذاشته‌شده','missing-image':'بدون تصویر'})[key]||key};
+renderFilters=function(){
+ var box=root.querySelector('[data-news-filters]');if(!box)return;box.replaceChildren();
+ [['all','همهٔ خبرها','◫'],['draft','آمادهٔ بررسی','✧'],['needs_ai','در صف پردازش','◌'],['error','نیازمند رسیدگی','!'],['published','منتشرشده','↗'],['rejected','ردشده','×'],['dismissed','کنارگذاشته‌شده','⊘'],['missing-image','بدون تصویر','▧']].forEach(function(row){
+  var b=el('button','anie-filter'+(state.filter===row[0]?' is-active':''));b.type='button';b.dataset.filter=row[0];
+  b.append(el('span','anie-filter-icon',row[2]),el('span','anie-filter-name',row[1]),el('span','anie-filter-count',faNum(filterValue(row[0]))));box.append(b);
+ });
+};
+qualityChecks=function(item){
+ var host='';try{host=new URL(item.source_url||item.source_post_url||'',location.href).hostname.toLowerCase()}catch(e){}
+ var official=['aee.medu.gov.ir','www.aee.medu.gov.ir','sce.ir','www.sce.ir','medu.gov.ir','www.medu.gov.ir'].includes(host);
+ var checks=[
+  {label:'پیوند یکی از منابع تخصصی موجود است',ok:official,weight:16},
+  {label:'متن اولیهٔ منبع قابل بررسی است',ok:String(item.original_text||'').trim().length>=160,weight:14},
+  {label:'عنوان خبر کامل و مشخص است',ok:String(item.ai_title||'').trim().length>=15,weight:12},
+  {label:'خلاصهٔ خبری مستقل آماده شده است',ok:String(item.ai_summary||'').trim().length>=60,weight:14},
+  {label:'متن کامل خبر به‌اندازهٔ کافی تهیه شده است',ok:String(item.ai_content||'').trim().length>=250,weight:18},
+  {label:'دسته‌بندی معتبر تعیین شده است',ok:CATEGORIES.indexOf(item.ai_category)>=0,weight:10},
+  {label:'تصویر خبر آماده است',ok:!!(item.cover_image_url||item.source_image_url),weight:10},
+  {label:'زمان انتشار منبع ثبت شده است',ok:!!item.source_published_at,weight:6}
+ ];
+ var total=checks.reduce(function(s,c){return s+(c.ok?c.weight:0)},0);return {score:total,checks:checks};
+};
+var _anieRenderList=renderList;
+renderList=function(){
+ var box=root.querySelector('[data-news-engine-list]');if(!box)return;box.replaceChildren();
+ var all=filteredItems(),pages=Math.max(1,Math.ceil(all.length/PAGE_SIZE));
+ state.page=Math.max(1,Math.min(state.page,pages));
+ var start=(state.page-1)*PAGE_SIZE,items=all.slice(start,start+PAGE_SIZE);
+ var count=root.querySelector('[data-news-engine-count]');if(count)count.textContent=faNum(all.length)+' مورد';
+ var page=root.querySelector('[data-news-page-indicator]');if(page)page.textContent='صفحهٔ '+faNum(state.page)+' از '+faNum(pages);
+ var prev=root.querySelector('[data-page="prev"]'),next=root.querySelector('[data-page="next"]');
+ if(prev)prev.disabled=state.page<=1;if(next)next.disabled=state.page>=pages;
+ if(!items.length){var empty=el('div','anie-empty');empty.append(el('span','anie-empty-symbol','⌕'),el('strong','','نتیجه‌ای پیدا نشد'),el('small','',state.filter==='dismissed'?'پیشنهادی کنار گذاشته نشده است.':state.search?'عبارت جست‌وجو یا فیلترها را تغییر دهید.':'در این بخش خبری وجود ندارد.'));box.append(empty);return}
+ items.forEach(function(item){
+  var card=el('article','anie-item'+(state.selectedId===item.id?' is-selected':''));card.dataset.id=item.id;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','بررسی خبر: '+(item.ai_title||item.original_title||'خبر'));
+  card.addEventListener('click',function(e){if(e.target.closest('[data-action]'))return;state.selectedId=item.id;renderList();renderEditor(item)});
+  card.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();state.selectedId=item.id;renderList();renderEditor(item)}});
+  var visual=el('span','anie-item-visual'),image=el('img','anie-item-image');image.loading='lazy';image.alt='تصویر خبر';image.referrerPolicy='no-referrer';image.src=safeImage(item);image.onerror=function(){this.onerror=null;this.src=FALLBACK};visual.append(image);
+  var importance=Number(item.ai_importance||2);visual.append(el('span','anie-priority anie-priority-'+importance,importance>=4?'مهم':importance===3?'ویژه':'خبر'));
+  var body=el('span','anie-item-body');body.append(el('strong','anie-item-title',item.ai_title||item.original_title||'خبر بدون عنوان'));body.append(el('span','anie-item-summary',item.ai_summary||item.original_text||'خلاصه‌ای ثبت نشده است.'));
+  var meta=el('span','anie-item-meta');meta.append(el('span','',item.ai_category||'بدون دسته‌بندی'),el('span','',faDate(item.source_published_at||item.collected_at||item.created_at,false)));body.append(meta);
+  var footer=el('span','anie-item-footer');footer.append(el('span','anie-status anie-status-'+item.status,statusLabel(item.status)));
+  footer.append(el('span','anie-image-state '+(item.cover_image_url||item.source_image_url?'has-image':'no-image'),mediaKind(item)==='generated'?'تصویر مفهومی':mediaKind(item)==='source'?'تصویر رسمی':mediaKind(item)==='custom'?'تصویر جایگزین':'بدون تصویر'));
+  if(!['published','rejected','dismissed'].includes(item.status)){
+   var cancel=el('button','anie-dismiss-button','لغو پیشنهاد');cancel.type='button';cancel.dataset.action='dismiss';cancel.setAttribute('aria-label','لغو پیشنهاد '+(item.ai_title||item.original_title||'خبر'));
+   cancel.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();if(!confirm('این پیشنهاد از صف اصلی کنار گذاشته شود؟ خبر حذف نمی‌شود و امکان بازگردانی آن وجود دارد.'))return;setBusy(cancel,true,'در حال لغو…');try{await call('dismiss',{id:item.id});if(state.selectedId===item.id)state.selectedId=null;await reload();setMessage('پیشنهاد کنار گذاشته شد؛ از فیلتر «کنارگذاشته‌شده» قابل بازگردانی است.','success')}catch(err){setMessage(err.message||'لغو پیشنهاد انجام نشد.','error')}finally{setBusy(cancel,false,'لغو پیشنهاد')}});
+   footer.append(cancel);
+  }
+  card.append(visual,body,footer);box.append(card);
+ });
+};
+var _anieRenderEditor=renderEditor;
+renderEditor=function(item){
+ _anieRenderEditor(item);
+ if(!item||!root)return;
+ var editor=root.querySelector('[data-news-engine-editor]'),form=editor.querySelector('[data-editor-form]'),actions=editor.querySelector('.anie-editor-actions');
+ if(!actions)return;
+ if(form){
+  var select=form.querySelector('[name="ai_category"]');
+  if(select&&item.ai_category&&Array.from(select.options).every(function(o){return o.value!==item.ai_category})){var legacy=document.createElement('option');legacy.value=item.ai_category;legacy.textContent=item.ai_category+' · دستهٔ قدیمی';select.append(legacy);select.value=item.ai_category}
+ }
+ var meta=editor.querySelector('.anie-meta-strip');if(meta&&meta.firstElementChild)meta.firstElementChild.textContent='منبع: '+(item.source_name||'منبع رسمی آموزشی');
+ var original=editor.querySelector('.anie-original summary');if(original)original.textContent='مشاهدهٔ متن اولیهٔ منبع';
+ var sourceCopy=editor.querySelector('.anie-source-copy span');if(sourceCopy&&!item.source_name)sourceCopy.textContent='منبع رسمی تخصصی آموزشی';
+ if(item.status==='dismissed'){
+  actions.querySelectorAll('button').forEach(function(b){b.disabled=true});
+  if(form)form.querySelectorAll('input,textarea,select').forEach(function(x){x.disabled=true});
+  var pub=actions.querySelector('[data-action="publish"]');if(pub)pub.disabled=true;
+  var restore=makeButton('بازگردانی پیشنهاد','restore','anie-btn-soft');restore.disabled=false;
+  restore.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();setBusy(restore,true,'در حال بازگردانی…');try{await call('restore',{id:item.id});await reload(item.id);setMessage('پیشنهاد به صف بررسی بازگشت.','success')}catch(err){setMessage(err.message||'بازگردانی پیشنهاد انجام نشد.','error')}finally{setBusy(restore,false,'بازگردانی پیشنهاد')}});
+  actions.append(restore);
+  var note=el('div','anie-note','این پیشنهاد کنار گذاشته شده و منتشر نمی‌شود. برای بازگرداندن آن از دکمهٔ «بازگردانی پیشنهاد» استفاده کنید.');editor.insertBefore(note,actions);
+ }else if(!['published','rejected'].includes(item.status)){
+  var dismiss=makeButton('لغو پیشنهاد','dismiss','anie-btn-ghost');
+  dismiss.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();if(!confirm('این پیشنهاد کنار گذاشته شود؟ بعداً قابل بازگردانی است.'))return;setBusy(dismiss,true,'در حال لغو…');try{await call('dismiss',{id:item.id});state.selectedId=null;await reload();setMessage('پیشنهاد کنار گذاشته شد.','success')}catch(err){setMessage(err.message||'لغو پیشنهاد انجام نشد.','error')}finally{setBusy(dismiss,false,'لغو پیشنهاد')}});
+  actions.insertBefore(dismiss,actions.querySelector('[data-action="publish"]')||null);
+ }
+};
+var _anieBuildPanel=buildPanel;
+buildPanel=function(){
+ var panel=_anieBuildPanel();
+ var card=panel.querySelector('.anie-source-card');
+ if(card){card.replaceChildren();var icon=el('span','anie-source-card-icon','◎'),body=el('div','');body.append(el('strong','','منابع رسمی تخصصی'),el('small','','مرکز ارزشیابی، شورای عالی و آموزش از راه دور'));var a=el('a','','مرکز ارزشیابی آموزش‌وپرورش ↗');a.href='https://aee.medu.gov.ir';a.target='_blank';a.rel='noopener noreferrer';var b=el('a','','شورای عالی آموزش‌وپرورش ↗');b.href='https://sce.ir';b.target='_blank';b.rel='noopener noreferrer';body.append(a,b);card.append(icon,body)}
+ var categorySelect=panel.querySelector('[data-news-category]');
+ if(categorySelect){categorySelect.replaceChildren();var all=el('option','','همهٔ دسته‌ها');all.value='all';categorySelect.append(all);CATEGORIES.forEach(function(label){var o=el('option','',label);o.value=label;categorySelect.append(o)})}
+ var footer=panel.querySelector('.anie-footer span:last-child');if(footer)footer.textContent='مرکز ارزشیابی · شورای عالی آموزش‌وپرورش · آموزش از راه دور · تأیید انسانی';
+ return panel;
+};
+var _anieRenderSettings=renderSettings;
+renderSettings=function(){_anieRenderSettings();var source=root&&root.querySelector('[data-news-engine-source-state]');if(source)source.textContent='منابع: مرکز سنجش، شورای عالی و آموزش از راه دور'};
+
 })();
