@@ -3,7 +3,7 @@
 var API='https://ynbtegberxjesxvjevoi.supabase.co/functions/v1/atrak-news-engine';
 var FALLBACK='assets/images/atrak-social-preview.jpg';
 var PAGE_SIZE=12;
-var CATEGORIES=['اخبار وزارت','امور مدارس','دانش‌آموزان','امتحانات و ارزشیابی','معلمان','فرهنگی و پرورشی','مسابقات و رویدادها','فناوری آموزشی','سایر'];
+var CATEGORIES=['سنجش و ارزشیابی','امتحانات نهایی','سوابق تحصیلی و ترمیم معدل','آزمون‌های ورودی مدارس','نتایج آزمون و اعتراضات','مصوبات و ضوابط شورا','آیین‌نامه و شیوه‌نامه‌ها','مدارس آموزش از راه دور','مدارس مجازی','مدارس بزرگسالان','ثبت‌نام و پذیرش','حقوق و امور دانش‌آموزان','کیفیت و برنامه‌های آموزشی','سایر موضوعات مرتبط'];
 var state={items:[],runs:[],counts:{},media:{},settings:{},filter:'draft',selectedId:null,loading:false,search:'',category:'all',sort:'newest',page:1};
 var root=null,button=null;
 function adminOn(){try{return typeof window.atrakIsAdminNow==='function'&&window.atrakIsAdminNow()===true}catch(e){return false}}
@@ -28,7 +28,7 @@ function faDate(value,withTime){
  var d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);
  try{return new Intl.DateTimeFormat('fa-IR',withTime===false?{dateStyle:'medium'}:{dateStyle:'medium',timeStyle:'short'}).format(d)}catch(e){return d.toLocaleString()}
 }
-function statusLabel(s){return ({draft:'آماده بررسی',needs_ai:'در صف هوش مصنوعی',published:'منتشرشده',rejected:'ردشده',error:'نیازمند رسیدگی'})[s]||s||'نامشخص'}
+function statusLabel(s){return ({draft:'آماده بررسی',needs_ai:'در صف پردازش',published:'منتشرشده',rejected:'ردشده',error:'نیازمند رسیدگی',dismissed:'کنارگذاشته‌شده'})[s]||s||'نامشخص'}
 function setConnection(mode){
  var pill=root&&root.querySelector('[data-news-engine-connection]');if(!pill)return;
  var label=mode==='online'?'موتور خبر متصل':mode==='offline'?'عدم دسترسی به موتور خبر':'در حال بررسی اتصال';
@@ -40,7 +40,7 @@ function setMessage(message,type){
  box.textContent=message||'';box.className='anie-message'+(type?' is-'+type:'');box.hidden=!message;
 }
 function safeImage(item){return item.cover_image_url||item.source_image_url||FALLBACK}
-function safeSource(item){return item.source_url||item.source_post_url||'https://t.me/irimedu'}
+function safeSource(item){return item.source_url||item.source_post_url||'https://aee.medu.gov.ir'}
 function mediaKind(item){
  if(!item||typeof item!=='object')return 'none';
  var raw=String(item.cover_image_kind||item.image_kind||item.media_kind||item.cover_image_origin||'').trim().toLowerCase().replace(/[\\s-]+/g,'_');
@@ -56,7 +56,7 @@ function mediaKind(item){
  return 'generated';
 }
 function statusCount(key){return Number(state.counts[key]||0)}
-function filterLabel(key){return ({all:'همه خبرها',draft:'آماده بررسی',needs_ai:'در صف پردازش',error:'نیازمند رسیدگی',published:'منتشرشده',rejected:'ردشده','missing-image':'بدون تصویر'})[key]||key}
+function filterLabel(key){return ({all:'همه خبرها',draft:'آماده بررسی',needs_ai:'در صف پردازش',error:'نیازمند رسیدگی',published:'منتشرشده',rejected:'ردشده',dismissed:'کنارگذاشته‌شده','missing-image':'بدون تصویر'})[key]||key}
 function filterValue(key){return key==='missing-image'?Number(state.media.missing_covers||0):key==='all'?statusCount('all'):statusCount(key)}
 function renderStats(){
  var box=root.querySelector('[data-news-engine-stats]');box.replaceChildren();
@@ -70,7 +70,7 @@ function renderStats(){
 }
 function renderFilters(){
  var box=root.querySelector('[data-news-filters]');if(!box)return;box.replaceChildren();
- [['all','همهٔ خبرها','◫'],['draft','آمادهٔ بررسی','✧'],['needs_ai','در صف پردازش','◌'],['error','نیازمند رسیدگی','!'],['published','منتشرشده','↗'],['rejected','ردشده','×'],['missing-image','بدون تصویر','▧']].forEach(function(row){
+ [['all','همهٔ خبرها','◫'],['draft','آمادهٔ بررسی','✧'],['needs_ai','در صف پردازش','◌'],['error','نیازمند رسیدگی','!'],['published','منتشرشده','↗'],['rejected','ردشده','×'],['dismissed','کنارگذاشته‌شده','⊘'],['missing-image','بدون تصویر','▧']].forEach(function(row){
   var b=el('button','anie-filter'+(state.filter===row[0]?' is-active':''));b.type='button';b.dataset.filter=row[0];
   b.append(el('span','anie-filter-icon',row[2]),el('span','anie-filter-name',row[1]),el('span','anie-filter-count',faNum(filterValue(row[0]))));box.append(b);
  });
@@ -139,11 +139,11 @@ function renderSettings(){
  if(note){var mins=Number(state.settings.interval_minutes)||180;var every=mins%60===0?faNum(mins/60)+' ساعت':faNum(mins)+' دقیقه';note.textContent=state.settings.enabled===false?'دریافت خودکار خاموش است':'دریافت خودکار فعال · هر '+every+' یک‌بار';}
  var media=root.querySelector('[data-news-engine-media-note]');
  if(media){var missing=Number(state.media.missing_covers||0);media.textContent=missing?faNum(missing)+' پیش‌نویس هنوز تصویر ندارند.':'تصویر همهٔ پیش‌نویس‌ها تکمیل است.'}
- var source=root.querySelector('[data-news-engine-source-state]');if(source)source.textContent='منبع اصلی: روابط عمومی رسمی وزارت آموزش‌وپرورش';
+ var source=root.querySelector('[data-news-engine-source-state]');if(source)source.textContent='منابع: مرکز سنجش، شورای عالی و آموزش از راه دور';
 }
 function qualityChecks(item){
  var u=item.source_url||item.source_post_url||'',host='';try{host=new URL(u,location.href).hostname.toLowerCase()}catch(e){}
- var official=host==='medu.gov.ir'||host.endsWith('.medu.gov.ir')||host==='t.me'||host.endsWith('.t.me');
+ var official=host==='aee.medu.gov.ir'||host==='www.aee.medu.gov.ir'||host==='sce.ir'||host==='www.sce.ir'||host==='medu.gov.ir'||host==='www.medu.gov.ir';
  var checks=[
   {label:'پیوند منبع برای راستی‌آزمایی موجود است',ok:official,weight:16},
   {label:'متن اولیهٔ منبع قابل بررسی است',ok:String(item.original_text||'').trim().length>=160,weight:14},
@@ -171,14 +171,14 @@ function renderEditor(item){
  titles.append(el('span','anie-eyebrow','CONTENT REVIEW · ATRAK'),el('h3','',item.ai_title||item.original_title||'خبر جدید'));
  var status=el('span','anie-status anie-status-'+item.status,statusLabel(item.status));head.append(titles,status);editor.append(head);
  var meta=el('div','anie-meta-strip');
- meta.append(el('span','', 'منبع: '+(item.source_name||'وزارت آموزش‌وپرورش')));
+ meta.append(el('span','', 'منبع: '+(item.source_name||'منبع رسمی آموزشی')));
  meta.append(el('span','', 'انتشار منبع: '+faDate(item.source_published_at)));
  meta.append(el('span','', 'دریافت: '+faDate(item.collected_at||item.created_at)));
  meta.append(el('span','', 'تلاش AI: '+faNum(item.ai_attempts||0)));
  if(item.ai_model)meta.append(el('span','', 'مدل: '+item.ai_model));
  editor.append(meta);
  var source=el('div','anie-source-box');
- var sourceText=el('div','anie-source-copy');sourceText.append(el('strong','','منبع اصلی خبر'),el('span','',item.source_name||'مرکز اطلاع‌رسانی و روابط عمومی وزارت آموزش‌وپرورش'));
+ var sourceText=el('div','anie-source-copy');sourceText.append(el('strong','','منبع اصلی خبر'),el('span','',item.source_name||'منبع رسمی آموزشی'));
  var sourceLink=el('a','anie-source-link','بازکردن منبع اصلی ↗');sourceLink.href=safeSource(item);sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceText.append(sourceLink);source.append(sourceText);editor.append(source);
  var quality=qualityChecks(item),qbox=el('section','anie-quality');
  var qhead=el('div','anie-quality-head');var qtitle=el('div','');qtitle.append(el('strong','','چک‌لیست آمادگی انتشار'));qhead.append(qtitle);qhead.append(el('strong','anie-quality-score',faNum(quality.score)+'٪'));qbox.append(qhead);
@@ -194,7 +194,7 @@ function renderEditor(item){
  form.append(field('خلاصهٔ کوتاه برای کارت خبر','ai_summary',item.ai_summary,'textarea'));
  var cat=el('label','anie-field');cat.append(el('span','anie-field-label','دسته‌بندی'));
  var select=el('select','anie-input');select.name='ai_category';
- CATEGORIES.forEach(function(x){var o=el('option','',x);o.value=x;if(x===(item.ai_category||'اخبار وزارت'))o.selected=true;select.append(o)});cat.append(select);form.append(cat);
+ CATEGORIES.forEach(function(x){var o=el('option','',x);o.value=x;if(x===(item.ai_category||'سایر موضوعات مرتبط'))o.selected=true;select.append(o)});cat.append(select);form.append(cat);
  var importance=el('label','anie-field');importance.append(el('span','anie-field-label','درجهٔ اهمیت'));
  var imp=el('select','anie-input');imp.name='ai_importance';
  ['۱ · عادی','۲ · معمولی','۳ · مهم','۴ · خیلی مهم','۵ · فوری'].forEach(function(v,i){var o=el('option','',v);o.value=String(i+1);if(Number(item.ai_importance||2)===i+1)o.selected=true;imp.append(o)});importance.append(imp);form.append(importance);
@@ -202,7 +202,7 @@ function renderEditor(item){
  form.append(field('برچسب‌ها (با ویرگول جدا کنید)','ai_tags',(item.ai_tags||[]).join('، ')));
  form.append(field('نشانی تصویر (برای تغییر تصویر)','cover_image_url',item.cover_image_url||item.source_image_url||''));
  editor.append(form);
- var original=el('details','anie-original');var summary=el('summary','','مشاهدهٔ متن اولیهٔ دریافت‌شده از وزارت');
+ var original=el('details','anie-original');var summary=el('summary','','مشاهدهٔ متن اولیهٔ منبع');
  original.append(summary,el('p','',item.original_text||'متن اولیه ثبت نشده است.'));editor.append(original);
  if(item.ai_error){var error=el('div','anie-note is-error');error.textContent='خطای آخر پردازش: '+item.ai_error;editor.append(error)}
  if(item.admin_notes){var note=el('div','anie-note');note.textContent='یادداشت سامانه: '+item.admin_notes;editor.append(note)}
@@ -245,7 +245,7 @@ async function reload(selectId){
 function buildPanel(){
  if(root)return root;
  root=el('div','anie-overlay');root.id='atrakNewsEngineOverlay';root.hidden=true;
- root.innerHTML='<div class="anie-dialog" role="dialog" aria-modal="true" aria-labelledby="anieTitle"><header class="anie-topbar"><div class="anie-brand"><span class="anie-brand-mark">A</span><div><span class="anie-eyebrow">ATRAK / INTELLIGENT EDITORIAL</span><h2 id="anieTitle">مرکز مدیریت اخبار هوشمند</h2><p>گردآوری از منابع رسمی · آماده‌سازی با هوش مصنوعی · تأیید انسانی</p></div></div><div class="anie-topbar-right"><span class="anie-system-pill is-checking" data-news-engine-connection><i></i> در حال بررسی اتصال</span><button type="button" class="anie-close" data-action="close" aria-label="بستن">×</button></div></header><div class="anie-workspace"><aside class="anie-sidebar"><div class="anie-sidebar-title"><span>میز تحریریه</span><small>مدیریت محتوا</small></div><nav class="anie-filters" data-news-filters></nav><div class="anie-sidebar-divider"></div><section class="anie-source-card"><span class="anie-source-card-icon">◎</span><div><strong data-news-engine-source-state>منبع رسمی وزارت</strong><small>مرکز اطلاع‌رسانی و روابط عمومی</small><a href="https://t.me/irimedu" target="_blank" rel="noopener noreferrer">مشاهده کانال رسمی ↗</a></div></section><div class="anie-automation-card"><div class="anie-automation-head"><span class="anie-live-dot"></span><strong>گردآوری خودکار</strong></div><p data-news-engine-schedule>در حال بررسی وضعیت زمان‌بندی…</p><small data-news-engine-media-note>وضعیت تصاویر در حال بارگذاری…</small><details class="anie-settings"><summary>تنظیمات زمان‌بندی</summary><div class="anie-settings-body"><label class="anie-settings-toggle"><input type="checkbox" data-news-engine-enabled><span>فعال‌بودن دریافت خودکار</span></label><label>فاصلهٔ گردآوری<select class="anie-input" data-news-engine-interval><option value="60">هر ۱ ساعت</option><option value="180">هر ۳ ساعت</option><option value="360">هر ۶ ساعت</option><option value="720">هر ۱۲ ساعت</option><option value="1440">هر ۲۴ ساعت</option></select></label><label>تعداد خبر در هر اجرا<input class="anie-input" type="number" min="1" max="8" step="1" value="5" data-news-engine-max></label><button type="button" class="anie-btn anie-btn-primary" data-action="save-settings">ذخیره تنظیمات</button></div></details></div><div class="anie-sidebar-foot"><span>نسخهٔ تحریریه</span><strong>2.0</strong><small>هیچ خبری بدون تأیید مدیر منتشر نمی‌شود.</small></div></aside><main class="anie-main"><div class="anie-page-heading"><div><span class="anie-eyebrow">NEWS INTELLIGENCE CENTER</span><h3>اتاق خبر اترک</h3><p>خبرها را بررسی کنید، متن و تصویر را تأیید کنید و سپس منتشر کنید.</p></div><div class="anie-header-actions"><button type="button" class="anie-btn anie-btn-ghost" data-action="refresh">↻ همگام‌سازی</button><button type="button" class="anie-btn anie-btn-primary" data-action="collect">＋ دریافت خبرهای جدید</button></div></div><section class="anie-stats" data-news-engine-stats></section><div class="anie-toolbar"><label class="anie-search"><span>⌕</span><input type="search" data-news-search placeholder="جست‌وجو در عنوان، خلاصه و متن خبر…" autocomplete="off"></label><select class="anie-input anie-toolbar-select" data-news-category><option value="all">همهٔ دسته‌ها</option><option>اخبار وزارت</option><option>امور مدارس</option><option>دانش‌آموزان</option><option>امتحانات و ارزشیابی</option><option>معلمان</option><option>فرهنگی و پرورشی</option><option>مسابقات و رویدادها</option><option>فناوری آموزشی</option><option>سایر</option></select><select class="anie-input anie-toolbar-select anie-sort" data-news-sort><option value="newest">جدیدترین ابتدا</option><option value="oldest">قدیمی‌ترین ابتدا</option><option value="importance">اهمیت بیشتر</option></select><button type="button" class="anie-btn anie-btn-soft" data-action="repair_cover">▧ تکمیل حداکثر ۲ تصویر ناقص</button></div><div class="anie-message" data-news-engine-message hidden></div><div class="anie-content-grid"><section class="anie-list-pane"><div class="anie-section-heading"><div><h4>صف بررسی و انتشار</h4><p>پیش‌نویس‌ها و وضعیت پردازش هوش مصنوعی</p></div><span class="anie-count" data-news-engine-count>۰ خبر</span></div><div class="anie-list" data-news-engine-list></div><div class="anie-pagination"><button type="button" class="anie-page-btn" data-page="prev" disabled>قبلی</button><span data-news-page-indicator>صفحهٔ ۱ از ۱</span><button type="button" class="anie-page-btn" data-page="next" disabled>بعدی</button></div></section><section class="anie-editor-pane is-empty" data-news-engine-editor><div class="anie-empty-editor"><span class="anie-empty-symbol">✦</span><strong>یک خبر را برای بررسی انتخاب کنید</strong><small>منبع، متن اولیه، خلاصهٔ هوشمند و تصویر خبر در کنار هم نمایش داده می‌شوند.</small></div></section></div><section class="anie-history"><div class="anie-section-heading"><div><h4>گزارش گردش کار</h4><p>آخرین اجراهای دستی و زمان‌بندی‌شده</p></div><span class="anie-history-caption">گزارش زندهٔ موتور خبر</span></div><div class="anie-runs" data-news-engine-runs></div></section></main></div><footer class="anie-footer"><span>ATRAK · Intelligent Newsroom</span><span>منبع رسمی وزارت آموزش‌وپرورش · کنترل انسانی انتشار · ثبت سوابق عملیات</span></footer></div>';
+ root.innerHTML='<div class="anie-dialog" role="dialog" aria-modal="true" aria-labelledby="anieTitle"><header class="anie-topbar"><div class="anie-brand"><span class="anie-brand-mark">A</span><div><span class="anie-eyebrow">ATRAK / INTELLIGENT EDITORIAL</span><h2 id="anieTitle">مرکز مدیریت اخبار هوشمند</h2><p>گردآوری از منابع رسمی · آماده‌سازی با هوش مصنوعی · تأیید انسانی</p></div></div><div class="anie-topbar-right"><span class="anie-system-pill is-checking" data-news-engine-connection><i></i> در حال بررسی اتصال</span><button type="button" class="anie-close" data-action="close" aria-label="بستن">×</button></div></header><div class="anie-workspace"><aside class="anie-sidebar"><div class="anie-sidebar-title"><span>میز تحریریه</span><small>مدیریت محتوا</small></div><nav class="anie-filters" data-news-filters></nav><div class="anie-sidebar-divider"></div><section class="anie-source-card"><span class="anie-source-card-icon">◎</span><div><strong data-news-engine-source-state>منبع رسمی وزارت</strong><small>مرکز اطلاع‌رسانی و روابط عمومی</small><a href="https://aee.medu.gov.ir" target="_blank" rel="noopener noreferrer">مشاهده کانال رسمی ↗</a></div></section><div class="anie-automation-card"><div class="anie-automation-head"><span class="anie-live-dot"></span><strong>گردآوری خودکار</strong></div><p data-news-engine-schedule>در حال بررسی وضعیت زمان‌بندی…</p><small data-news-engine-media-note>وضعیت تصاویر در حال بارگذاری…</small><details class="anie-settings"><summary>تنظیمات زمان‌بندی</summary><div class="anie-settings-body"><label class="anie-settings-toggle"><input type="checkbox" data-news-engine-enabled><span>فعال‌بودن دریافت خودکار</span></label><label>فاصلهٔ گردآوری<select class="anie-input" data-news-engine-interval><option value="60">هر ۱ ساعت</option><option value="180">هر ۳ ساعت</option><option value="360">هر ۶ ساعت</option><option value="720">هر ۱۲ ساعت</option><option value="1440">هر ۲۴ ساعت</option></select></label><label>تعداد خبر در هر اجرا<input class="anie-input" type="number" min="1" max="8" step="1" value="5" data-news-engine-max></label><button type="button" class="anie-btn anie-btn-primary" data-action="save-settings">ذخیره تنظیمات</button></div></details></div><div class="anie-sidebar-foot"><span>نسخهٔ تحریریه</span><strong>2.0</strong><small>هیچ خبری بدون تأیید مدیر منتشر نمی‌شود.</small></div></aside><main class="anie-main"><div class="anie-page-heading"><div><span class="anie-eyebrow">NEWS INTELLIGENCE CENTER</span><h3>اتاق خبر اترک</h3><p>خبرها را بررسی کنید، متن و تصویر را تأیید کنید و سپس منتشر کنید.</p></div><div class="anie-header-actions"><button type="button" class="anie-btn anie-btn-ghost" data-action="refresh">↻ همگام‌سازی</button><button type="button" class="anie-btn anie-btn-primary" data-action="collect">＋ دریافت خبرهای جدید</button></div></div><section class="anie-stats" data-news-engine-stats></section><div class="anie-toolbar"><label class="anie-search"><span>⌕</span><input type="search" data-news-search placeholder="جست‌وجو در عنوان، خلاصه و متن خبر…" autocomplete="off"></label><select class="anie-input anie-toolbar-select" data-news-category><option value="all">همهٔ دسته‌ها</option><option>اخبار وزارت</option><option>امور مدارس</option><option>دانش‌آموزان</option><option>امتحانات و ارزشیابی</option><option>معلمان</option><option>فرهنگی و پرورشی</option><option>مسابقات و رویدادها</option><option>فناوری آموزشی</option><option>سایر</option></select><select class="anie-input anie-toolbar-select anie-sort" data-news-sort><option value="newest">جدیدترین ابتدا</option><option value="oldest">قدیمی‌ترین ابتدا</option><option value="importance">اهمیت بیشتر</option></select><button type="button" class="anie-btn anie-btn-soft" data-action="repair_cover">▧ تکمیل حداکثر ۲ تصویر ناقص</button></div><div class="anie-message" data-news-engine-message hidden></div><div class="anie-content-grid"><section class="anie-list-pane"><div class="anie-section-heading"><div><h4>صف بررسی و انتشار</h4><p>پیش‌نویس‌ها و وضعیت پردازش هوش مصنوعی</p></div><span class="anie-count" data-news-engine-count>۰ خبر</span></div><div class="anie-list" data-news-engine-list></div><div class="anie-pagination"><button type="button" class="anie-page-btn" data-page="prev" disabled>قبلی</button><span data-news-page-indicator>صفحهٔ ۱ از ۱</span><button type="button" class="anie-page-btn" data-page="next" disabled>بعدی</button></div></section><section class="anie-editor-pane is-empty" data-news-engine-editor><div class="anie-empty-editor"><span class="anie-empty-symbol">✦</span><strong>یک خبر را برای بررسی انتخاب کنید</strong><small>منبع، متن اولیه، خلاصهٔ هوشمند و تصویر خبر در کنار هم نمایش داده می‌شوند.</small></div></section></div><section class="anie-history"><div class="anie-section-heading"><div><h4>گزارش گردش کار</h4><p>آخرین اجراهای دستی و زمان‌بندی‌شده</p></div><span class="anie-history-caption">گزارش زندهٔ موتور خبر</span></div><div class="anie-runs" data-news-engine-runs></div></section></main></div><footer class="anie-footer"><span>ATRAK · Intelligent Newsroom</span><span>سنجش آموزش‌وپرورش · شورای عالی · آموزش از راه دور · تأیید انسانی</span></footer></div>';
  document.body.append(root);
  root.addEventListener('click',handleClick);
  root.addEventListener('input',function(e){if(e.target.matches('[data-news-search]')){state.search=e.target.value;state.page=1;renderList()}});
@@ -282,7 +282,7 @@ async function handleClick(e){
   return;
  }
  if(action==='collect'){
-  setBusy(btn,true,'در حال دریافت…');setMessage('در حال بررسی کانال رسمی وزارت و آماده‌سازی پیش‌نویس‌های تازه…','info');
+  setBusy(btn,true,'در حال دریافت…');setMessage('در حال بررسی منابع تخصصی سنجش، شورای عالی و آموزش از راه دور…','info');
   try{
    var result=await call('collect');await reload();
    var msg='گردآوری پایان یافت: '+faNum(result.posts_found||0)+' خبر بررسی، '+faNum(result.drafts_created||0)+' پیش‌نویس آماده و '+faNum(result.duplicates_skipped||0)+' مورد تکراری.';
