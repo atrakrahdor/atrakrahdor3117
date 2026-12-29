@@ -26,13 +26,7 @@ async function admin(req){if(!SUPABASE_URL||!PUB||!SECRET)throw new Error("تن�
 function decode(s){return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/p\s*>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/\n{3,}/g,"\n\n").replace(/[ \t]{2,}/g," ").trim()}
 function attr(s,n){const m=String(s||"").match(new RegExp(n+"=[\"']([^\"']+)[\"']","i"));return m?decode(m[1]):""}
 function match(s,re){const m=String(s||"").match(re);return m?(m[1]||m[2]||""):""}
-function safeImage(s){try{const u=new URL(String(s||""));const host=u.hostname.toLowerCase();const ownOrigin=SUPABASE_URL?new URL(SUPABASE_URL).origin:"";const ownMedia=Boolean(ownOrigin&&u.origin===ownOrigin&&u.pathname.startsWith("/storage/v1/object/public/site-media/"));const allowed=NEWS_SOURCES.some(x=>host===x.host||host==="www."+x.host||(x.key!=="sce"&&(host==="medu.gov.ir"||host.endsWith(".medu.gov.ir"))));return u.protocol==="https:"&&(allowed||ownMedia)?u.toString():""}catch(_){return ""}}
-function xmlEscape(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
-function buildCoverDataUri(title,category){
- const t=xmlEscape(text(title,62)),c=xmlEscape(text(category,36));
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0f7"/><stop offset=".55" stop-color="#f8d7e9"/><stop offset="1" stop-color="#e7d8f1"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="#ec4899" stop-opacity=".24"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="420" rx="26" fill="url(#g)"/><circle cx="1030" cy="30" r="330" fill="url(#r)"/><circle cx="1080" cy="360" r="190" fill="#6d3d7c" opacity=".06"/><path d="M0 350 Q220 230 440 350 T900 340 T1200 290" fill="none" stroke="#dc4a96" stroke-opacity=".22" stroke-width="3"/><g transform="translate(78 82)"><rect width="82" height="82" rx="22" fill="#fff" fill-opacity=".72" stroke="#b88bb9" stroke-opacity=".55"/><path d="M20 24 Q41 15 61 24 V60 Q40 52 20 60 Z" fill="none" stroke="#7d4a84" stroke-width="3"/><path d="M41 24 V60" stroke="#ec4899" stroke-width="3"/><text x="0" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#7b4a80">ATRAK • NEWS</text></g><text x="1090" y="118" text-anchor="end" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#7c4c82">'+c+'</text><text x="1090" y="210" text-anchor="end" font-family="Arial,sans-serif" font-size="42" font-weight="800" fill="#481b50">'+t+'</text><text x="1090" y="276" text-anchor="end" font-family="Arial,sans-serif" font-size="21" fill="#805d83">مدرسه آموزش از راه دور اترک</text><rect x="880" y="316" width="210" height="4" rx="2" fill="#e83e93"/></svg>';
- return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg)
-}
+function safeImage(s){try{const u=new URL(String(s||""));if(u.protocol==="http:")u.protocol="https:";return u.protocol==="https:"&&!u.username&&!u.password?u.toString():""}catch(_){return ""}}
 async function jsonBody(req){
  const contentType=(req.headers.get("content-type")||"").toLowerCase();
  if(contentType&&!contentType.includes("application/json"))return null;
@@ -151,46 +145,11 @@ async function fetchSources(){
  const items=Array.from(unique.values()).sort((a,b)=>Date.parse(b.source_published_at||0)-Date.parse(a.source_published_at||0));
  return {items,errors,source_names:NEWS_SOURCES.map(x=>x.name),source_stats:NEWS_SOURCES.map((x,i)=>({source:x.name,candidates:results[i].candidates,accepted:results[i].items.length,errors:results[i].errors.length}))}
 }
-async function uploadNewsImage(bytes,itemId,contentType,extension){
- const path="ai-news/"+String(itemId).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80)+"."+extension;
- const response=await fetch(SUPABASE_URL+"/storage/v1/object/site-media/"+path,{method:"POST",headers:headers({"Content-Type":contentType,"x-upsert":"true","Cache-Control":"public, max-age=31536000"}),body:bytes});
- if(!response.ok)throw new Error("ذخیره تصویر در فضای اترک ناموفق بود ("+response.status+"): "+(await response.text()).slice(0,240));
- return SUPABASE_URL+"/storage/v1/object/public/site-media/"+path
-}
-async function generateAiCover(article,generated,itemId){
- const account=Deno.env.get("CLOUDFLARE_ACCOUNT_ID")||"",token=Deno.env.get("CLOUDFLARE_API_TOKEN")||"";
- if(!account||!token)throw new Error("تنظیمات ساخت تصویر هوش مصنوعی در دسترس نیست.");
- const title=text(generated&&generated.ai_title||article.ai_title||article.original_title,180);
- const category=text(generated&&generated.ai_category||article.ai_category||"سایر موضوعات مرتبط",60);
- const prompt="Create a premium, calm editorial illustration for an Iranian school news article. Topic: "+title+". Section: "+category+". Use a refined minimalist educational visual metaphor, clean geometric composition, elegant soft navy, white, muted rose-pink and lavender palette, subtle lighting, balanced horizontal-friendly framing. This must be an illustrative concept graphic only, not a documentary photograph and not a depiction of a real event. Do not depict identifiable people, real students, real schools, real officials, flags, political symbols, logos, watermarks, letters, words, numbers, signs or readable text. No sensationalism, no misleading scene reconstruction. High-quality polished editorial art.";
- const endpoint="https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(account)+"/ai/run/@cf/black-forest-labs/flux-1-schnell";
- const timed=await cloudflarePostWithTimeout(endpoint,token,{prompt,steps:4},55000);
- const response=timed.response,raw=timed.body;
- if(!response.ok)throw new Error("Cloudflare Image AI "+response.status+": "+raw.slice(0,260));
- let payload;try{payload=JSON.parse(raw)}catch(_){throw new Error("پاسخ ساخت تصویر قابل‌خواندن نیست.")}
- const base64=String(payload&&payload.result&&payload.result.image||payload&&payload.image||"").trim();
- if(!base64||base64.length<1000)throw new Error("مدل تصویر، فایل تصویری معتبر برنگرداند.");
- const binary=atob(base64),bytes=new Uint8Array(binary.length);
- for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
- if(bytes.length>5*1024*1024)throw new Error("حجم تصویر تولیدشده از حد مجاز فضای ذخیره‌سازی بیشتر است.");
- return await uploadNewsImage(bytes,itemId,"image/jpeg","jpg")
-}
 async function createDraftCover(item){
  const source=safeImage(item.source_image_url||"");
- if(source){
-  await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({cover_image_url:source,cover_image_kind:"source",updated_at:new Date().toISOString()})});
-  return {ok:true,kind:"source"}
- }
- try{
-  const image=await generateAiCover(item,{ai_title:item.ai_title,ai_category:item.ai_category},item.id);
-  await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({cover_image_url:image,cover_image_kind:"generated",updated_at:new Date().toISOString()})});
-  return {ok:true,kind:"generated"}
- }catch(e){
-  const message=text(e&&e.message||e,320);
-  console.warn("[AtrakNewsEngine] Cover generation failed:",message);
-  await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({cover_image_url:null,cover_image_kind:"default",admin_notes:item.admin_notes||("ساخت تصویر مفهومی خودکار انجام نشد: "+message),updated_at:new Date().toISOString()})});
-  return {ok:false,error:message}
- }
+ const patch={cover_image_url:source||null,cover_image_kind:source?"source":"none",updated_at:new Date().toISOString()};
+ await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(patch)});
+ return source?{ok:true,kind:"source"}:{ok:false,kind:"none",error:"تصویر رسمی در صفحهٔ منبع موجود نیست؛ تصویر ساختگی تولید نمی‌شود."}
 }
 async function processOne(item){
  const attempts=Math.min(10,Number(item.ai_attempts||0)+1);
@@ -198,14 +157,8 @@ async function processOne(item){
  try{
   const generated=await ai(item);
   const sourceImage=safeImage(item.source_image_url||"");
-  const existingCover=safeImage(item.cover_image_url||"");
-  let image=sourceImage||existingCover,kind=sourceImage?"source":(existingCover?(item.cover_image_kind||"generated"):"default"),coverError=null;
-  if(!image){
-   try{image=await generateAiCover(item,generated,item.id);if(image)kind="generated"}
-   catch(e){coverError=text(e&&e.message||e,320);console.warn("[AtrakNewsEngine] AI image fallback:",coverError)}
-  }
-  const patch=Object.assign(generated,{status:"draft",cover_image_url:image||null,cover_image_kind:kind,updated_at:new Date().toISOString()});
-  if(coverError&&!item.admin_notes)patch.admin_notes="ساخت تصویر مفهومی خودکار انجام نشد: "+coverError;
+  const patch=Object.assign(generated,{status:"draft",cover_image_url:sourceImage||null,cover_image_kind:sourceImage?"source":"none",updated_at:new Date().toISOString()});
+  if(!sourceImage&&!item.admin_notes)patch.admin_notes="تصویر رسمی در صفحهٔ منبع موجود نیست؛ تصویر غیررسمی برای خبر ساخته یا نمایش داده نمی‌شود.";
   await db("atrak_news_inbox?id=eq."+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(patch)});
   return {ok:true,id:item.id,cover_kind:kind,cover_error:coverError}
  }catch(e){
@@ -246,7 +199,27 @@ async function listData(){
 }
 async function updateItem(id,b,u){const allowed=["ai_title","ai_summary","ai_content","ai_category","ai_tags","ai_importance","cover_image_url","cover_image_kind","admin_notes"],p={};for(const k of allowed)if(Object.prototype.hasOwnProperty.call(b,k)){if(k==="ai_tags")p[k]=Array.isArray(b[k])?b[k].map(x=>text(x,32)).filter(Boolean).slice(0,8):[];else if(k==="ai_importance")p[k]=Math.max(1,Math.min(5,Math.round(Number(b[k])||2)));else p[k]=text(b[k],k==="ai_content"?6000:k==="cover_image_url"?2048:3000)}if(p.ai_title!==undefined&&p.ai_title.length<8)throw new Error("عنوان خبر بیش از حد کوتاه است.");if(p.ai_summary!==undefined&&p.ai_summary.length<20)throw new Error("خلاصه خبر کامل نیست.");if(p.ai_content!==undefined&&p.ai_content.length<100)throw new Error("متن خبر بیش از حد کوتاه است.");if(p.ai_category!==undefined&&!CATS.concat(LEGACY_CATS).includes(p.ai_category))throw new Error("دسته‌بندی معتبر نیست.");Object.assign(p,{updated_at:new Date().toISOString(),reviewed_by:u.id,reviewed_at:new Date().toISOString()});const r=await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(p)});if(!r?.[0])throw new Error("پیش‌نویس پیدا نشد.");return r[0]}
 function jalaliDate(date){const parts=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(date||Date.now())),v={};parts.forEach(x=>v[x.type]=x.value);return [v.year,v.month,v.day].join("/")}
-async function publish(id,u){const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(id)+"&limit=1"),r=rows?.[0];if(!r)throw new Error("خبر پیدا نشد.");if(r.status==="published")throw new Error("این خبر قبلاً منتشر شده است.");if(r.status==="dismissed")throw new Error("این پیشنهاد کنار گذاشته شده است؛ ابتدا آن را بازگردانی کنید.");const title=text(r.ai_title,180),summary=text(r.ai_summary,600),content=text(r.ai_content,6000);if(title.length<8||summary.length<20||content.length<100)throw new Error("عنوان، خلاصه یا متن خبر آماده نیست.");const sourceImage=safeImage(r.cover_image_url||r.source_image_url),image=sourceImage||buildCoverDataUri(title,r.ai_category||"سایر موضوعات مرتبط"),newsId="minedu-"+String(r.id).replace(/-/g,"").slice(0,18),current=await db("site_news?select=items&id=eq.main&limit=1"),existing=current?.[0]?.items||[];if(existing.some(x=>String(x.id)===newsId||String(x.source_url||"")===String(r.source_url))){await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"published",published_news_id:newsId,published_at:new Date().toISOString(),reviewed_at:new Date().toISOString(),reviewed_by:u.id})});return {already_present:true,news_id:newsId}}const now=new Date().toISOString(),item={id:newsId,title,date:jalaliDate(r.source_published_at||now),image,content,summary,category:r.ai_category||"اخبار وزارت",tags:r.ai_tags||[],source_name:r.source_name||SOURCE,source_url:r.source_url,source_post_url:r.source_post_url,published_at:now,importance:r.ai_importance||2},next=[item].concat(existing.filter(x=>String(x.id)!==newsId)).slice(0,100);await db("site_news?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",items:next,updated_at:now})});await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"published",published_news_id:newsId,published_at:now,reviewed_at:now,reviewed_by:u.id,cover_image_url:image,cover_image_kind:(r.cover_image_kind==="generated"&&sourceImage)?"generated":(sourceImage?"source":"default"),updated_at:now})});return {news_id:newsId,item}}
+async function publish(id,u){
+ const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(id)+"&limit=1"),r=rows?.[0];
+ if(!r)throw new Error("خبر پیدا نشد.");
+ if(r.status==="published")throw new Error("این خبر قبلاً منتشر شده است.");
+ if(r.status==="dismissed")throw new Error("این پیشنهاد کنار گذاشته شده است؛ ابتدا آن را بازگردانی کنید.");
+ const title=text(r.ai_title,180),summary=text(r.ai_summary,600),content=text(r.ai_content,6000);
+ if(title.length<8||summary.length<20||content.length<100)throw new Error("عنوان، خلاصه یا متن خبر آماده نیست.");
+ const sourceImage=safeImage(r.source_image_url||"");
+ const newsId="atrak-"+String(r.id).replace(/-/g,"").slice(0,20);
+ const current=await db("site_news?select=items&id=eq.main&limit=1"),existing=current?.[0]?.items||[];
+ if(existing.some(x=>String(x.id)===newsId||String(x.source_url||"")===String(r.source_url))){
+  await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"published",published_news_id:newsId,published_at:new Date().toISOString(),reviewed_at:new Date().toISOString(),reviewed_by:u.id,cover_image_url:sourceImage,cover_image_kind:sourceImage?"source":"none"})});
+  return {already_present:true,news_id:newsId}
+ }
+ const now=new Date().toISOString();
+ const item={id:newsId,title,date:jalaliDate(r.source_published_at||now),image:sourceImage||null,image_kind:sourceImage?"source":"none",source_image_url:sourceImage||null,content,summary,category:r.ai_category||"سایر موضوعات مرتبط",tags:r.ai_tags||[],source_name:r.source_name||SOURCE,source_url:r.source_url,source_post_url:r.source_post_url,published_at:now,importance:r.ai_importance||2};
+ const next=[item].concat(existing.filter(x=>String(x.id)!==newsId)).slice(0,100);
+ await db("site_news?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:"main",items:next,updated_at:now})});
+ await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"published",published_news_id:newsId,published_at:now,reviewed_at:now,reviewed_by:u.id,cover_image_url:sourceImage,cover_image_kind:sourceImage?"source":"none",updated_at:now})});
+ return {news_id:newsId,item}
+}
 async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="list")return await listData();if(a==="update")return await updateItem(text(b.id,80),b,u);if(a==="repair_covers"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=2");
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
