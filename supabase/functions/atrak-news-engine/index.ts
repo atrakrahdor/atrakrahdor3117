@@ -197,7 +197,6 @@ async function listData(){
   returned_items:items.length
  }
 }
-async function updateItem(id,b,u){const allowed=["ai_title","ai_summary","ai_content","ai_category","ai_tags","ai_importance","cover_image_url","cover_image_kind","admin_notes"],p={};for(const k of allowed)if(Object.prototype.hasOwnProperty.call(b,k)){if(k==="ai_tags")p[k]=Array.isArray(b[k])?b[k].map(x=>text(x,32)).filter(Boolean).slice(0,8):[];else if(k==="ai_importance")p[k]=Math.max(1,Math.min(5,Math.round(Number(b[k])||2)));else p[k]=text(b[k],k==="ai_content"?6000:k==="cover_image_url"?2048:3000)}if(p.ai_title!==undefined&&p.ai_title.length<8)throw new Error("عنوان خبر بیش از حد کوتاه است.");if(p.ai_summary!==undefined&&p.ai_summary.length<20)throw new Error("خلاصه خبر کامل نیست.");if(p.ai_content!==undefined&&p.ai_content.length<100)throw new Error("متن خبر بیش از حد کوتاه است.");if(p.ai_category!==undefined&&!CATS.concat(LEGACY_CATS).includes(p.ai_category))throw new Error("دسته‌بندی معتبر نیست.");Object.assign(p,{updated_at:new Date().toISOString(),reviewed_by:u.id,reviewed_at:new Date().toISOString()});const r=await db("atrak_news_inbox?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(p)});if(!r?.[0])throw new Error("پیش‌نویس پیدا نشد.");return r[0]}
 function jalaliDate(date){const parts=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(date||Date.now())),v={};parts.forEach(x=>v[x.type]=x.value);return [v.year,v.month,v.day].join("/")}
 async function publish(id,u){
  const rows=await db("atrak_news_inbox?select=*&id=eq."+encodeURIComponent(id)+"&limit=1"),r=rows?.[0];
@@ -276,7 +275,7 @@ async function importManual(b,u){
  return {imported:true,processed:Boolean(processed&&processed.ok),item:Array.isArray(latest)&&latest[0]?latest[0]:row};
 }
 
-async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="import_manual")return await importManual(b,u);if(a==="list")return await listData();if(a==="update")return await updateItem(text(b.id,80),b,u);if(a==="repair_covers"){
+async function action(b,u,isCron){const a=text(b.action,32);if(isCron&&a!=="collect")throw new Error("زمان‌بندی فقط اجازه گردآوری دارد.");if(a==="collect")return await collect(isCron?(b.force_manual===true?"manual":"scheduled"):"manual");if(a==="import_manual")return await importManual(b,u);if(a==="list")return await listData();if(a==="repair_covers"){
  const rows=await db("atrak_news_inbox?select=*&status=eq.draft&cover_image_url=is.null&order=source_published_at.desc&limit=2");
  if(!rows||!rows.length)return {attempted:false,remaining:0,message:"همه پیش‌نویس‌ها تصویر دارند."};
  const results=await Promise.all(rows.map(item=>createDraftCover(item)));
