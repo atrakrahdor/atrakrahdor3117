@@ -195,8 +195,10 @@ function renderEditor(item){
   var image=el('img','');image.alt='تصویر رسمی خبر';image.loading='lazy';image.referrerPolicy='no-referrer';image.src=officialImage;
   image.onerror=function(){this.remove();preview.classList.add('is-no-image')};preview.append(image);
  }else preview.classList.add('is-no-image');
+ editor.append(buildEditorImageControls(item));
  var imageInfo=el('div','anie-image-info');
- imageInfo.append(el('strong','',officialImage?'تصویر رسمی صفحهٔ خبر':'تصویر رسمی موجود نیست'),el('small','',officialImage?'این پیوند تصویر از فرادادهٔ صفحهٔ رسمی خبر دریافت شده است.':'برای جلوگیری از نمایش تصویر ساختگی، این خبر بدون عکس منتشر خواهد شد.'));
+ var adminSuppliedImage=Boolean(item.raw_payload&&item.raw_payload.image_origin==="admin_supplied");
+ imageInfo.append(el('strong','',officialImage?(adminSuppliedImage?'تصویر افزوده‌شده توسط مدیر':'تصویر رسمی صفحهٔ خبر'):'تصویر رسمی موجود نیست'),el('small','',officialImage?(adminSuppliedImage?'این تصویر با پیوند یا بارگذاری مدیر به خبر متصل شده است.':'این پیوند تصویر از فرادادهٔ صفحهٔ رسمی خبر دریافت شده است.'):'برای جلوگیری از نمایش تصویر ساختگی، این خبر بدون عکس می‌ماند.'));
  preview.append(imageInfo);editor.append(preview);
  var facts=el('div','anie-readonly-facts');
  facts.append(readonlyField('دسته‌بندی',item.ai_category||'سایر موضوعات مرتبط'));
@@ -444,23 +446,173 @@ renderEditor=function(item){
  }
 };
 
+
+var NEWS_STORAGE_URL="https://ynbtegberxjesxvjevoi.supabase.co";
+var NEWS_STORAGE_BUCKET="site-media";
+var NEWS_STORAGE_LIMIT=5*1024*1024;
+function safeManualImageUrl(raw){
+ try{var u=new URL(String(raw||"").trim());return u.protocol==="https:"&&!u.username&&!u.password?u.toString():""}catch(e){return ""}
+}
+function previewManualImage(scope,urlSelector,previewSelector,statusSelector,urlOverride){
+ var field=scope&&scope.querySelector(urlSelector);
+ var url=String(urlOverride!==undefined?urlOverride:(field&&field.value)||"").trim();
+ var preview=scope&&scope.querySelector(previewSelector),status=scope&&scope.querySelector(statusSelector);
+ if(!preview)return;
+ var img=preview.querySelector("img");
+ if(preview.dataset.objectUrl){try{URL.revokeObjectURL(preview.dataset.objectUrl)}catch(e){}delete preview.dataset.objectUrl}
+ if(!url){preview.hidden=true;if(img)img.removeAttribute("src");if(status)status.textContent="";return}
+ preview.hidden=false;
+ if(img){img.onload=function(){if(status)status.textContent="پیش‌نمایش تصویر آماده است."};img.onerror=function(){if(status)status.textContent="تصویر از این پیوند بارگذاری نشد؛ لینک مستقیم تصویر را بررسی کنید."};img.referrerPolicy="no-referrer";img.src=url}
+}
+function manualRandomId(){
+ try{if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID()}catch(e){}
+ return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,14);
+}
+async function validateNewsImageFile(file){
+ if(!file)throw new Error("ابتدا فایل تصویر را انتخاب کنید.");
+ var allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+ if(!allowed[file.type])throw new Error("فقط تصویرهای JPG، PNG یا WEBP پذیرفته می‌شوند.");
+ if(file.size<1||file.size>NEWS_STORAGE_LIMIT)throw new Error("حجم تصویر باید حداکثر ۵ مگابایت باشد.");
+ var b=new Uint8Array(await file.slice(0,12).arrayBuffer()),valid=false;
+ if(file.type==="image/jpeg")valid=b.length>=3&&b[0]===255&&b[1]===216&&b[2]===255;
+ if(file.type==="image/png")valid=b.length>=8&&b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10;
+ if(file.type==="image/webp")valid=b.length>=12&&String.fromCharCode.apply(null,Array.from(b.slice(0,4)))==="RIFF"&&String.fromCharCode.apply(null,Array.from(b.slice(8,12)))==="WEBP";
+ if(!valid)throw new Error("محتوای فایل با نوع تصویر انتخاب‌شده مطابقت ندارد.");
+ return allowed[file.type];
+}
+function encodedStoragePath(path){return path.split("/").map(encodeURIComponent).join("/")}
+function imageUploadUrl(path){return NEWS_STORAGE_URL+"/storage/v1/object/"+NEWS_STORAGE_BUCKET+"/"+encodedStoragePath(path)}
+function imagePublicUrl(path){return NEWS_STORAGE_URL+"/storage/v1/object/public/"+NEWS_STORAGE_BUCKET+"/"+encodedStoragePath(path)}
+async function uploadNewsImage(scope,button,config){
+ var fileField=scope&&scope.querySelector(config.file),urlField=scope&&scope.querySelector(config.url),status=scope&&scope.querySelector(config.status);
+ var file=fileField&&fileField.files&&fileField.files[0];
+ if(!file)throw new Error("ابتدا فایل تصویر را انتخاب کنید.");
+ var ext=await validateNewsImageFile(file);
+ if(!adminOn())throw new Error("برای بارگذاری تصویر باید وارد حساب مدیریت باشید.");
+ if(typeof window.getSupabaseWriteHeaders!=="function")throw new Error("نشست امن مدیریت برای بارگذاری در دسترس نیست.");
+ var headers=window.getSupabaseWriteHeaders()||{};
+ if(!headers.apikey||!headers.Authorization)throw new Error("نشست مدیر برای بارگذاری تصویر معتبر نیست؛ دوباره وارد مدیریت شوید.");
+ delete headers.Prefer;
+ headers["Content-Type"]=file.type;
+ headers["x-upsert"]="false";
+ var path="news/manual/"+new Date().toISOString().slice(0,10)+"/"+manualRandomId()+"."+ext;
+ setBusy(button,true,"در حال بارگذاری…");
+ if(status)status.textContent="در حال بارگذاری امن تصویر در فضای رسانهٔ اترک…";
+ try{
+  var response=await fetch(imageUploadUrl(path),{method:"POST",headers:headers,body:file,cache:"no-store"});
+  if(!response.ok){var detail=await response.text().catch(function(){return ""});throw new Error("بارگذاری تصویر ناموفق بود ("+response.status+"). "+detail.slice(0,240))}
+  var publicUrl=imagePublicUrl(path);
+  if(urlField)urlField.value=publicUrl;
+  if(fileField)fileField.value="";
+  previewManualImage(scope,config.url,config.preview,config.status,publicUrl);
+  if(status)status.textContent="تصویر در فضای اترک ذخیره شد؛ لینک آن به خبر متصل است.";
+  return publicUrl;
+ }finally{setBusy(button,false,config.buttonLabel||"بارگذاری تصویر")}
+}
+function imageInputEvents(panel){
+ if(panel.dataset.anieImageEvents==="1")return;
+ panel.dataset.anieImageEvents="1";
+ panel.addEventListener("input",function(e){
+  if(e.target.matches("[data-manual-image-url]"))previewManualImage(panel,"[data-manual-image-url]","[data-manual-image-preview]","[data-manual-image-status]");
+  if(e.target.matches("[data-editor-image-url]")){var box=e.target.closest("[data-editor-image-controls]");previewManualImage(box,"[data-editor-image-url]","[data-editor-image-preview]","[data-editor-image-status]")}
+ });
+ panel.addEventListener("change",function(e){
+  var field=e.target;
+  if(!field.matches("[data-manual-image-file],[data-editor-image-file]"))return;
+  var manual=field.matches("[data-manual-image-file]");
+  var urlSel=manual?"[data-manual-image-url]":"[data-editor-image-url]";
+  var previewSel=manual?"[data-manual-image-preview]":"[data-editor-image-preview]";
+  var statusSel=manual?"[data-manual-image-status]":"[data-editor-image-status]";
+  var scope=manual?panel:(field.closest("[data-editor-image-controls]")||panel);
+  var urlField=scope.querySelector(urlSel);
+  if(urlField)urlField.value="";
+  var file=field.files&&field.files[0];
+  if(!file){previewManualImage(scope,urlSel,previewSel,statusSel,"");return}
+  var preview=scope.querySelector(previewSel);
+  if(preview&&preview.dataset.objectUrl){try{URL.revokeObjectURL(preview.dataset.objectUrl)}catch(e){}}
+  var objectUrl=URL.createObjectURL(file);
+  if(preview)preview.dataset.objectUrl=objectUrl;
+  previewManualImage(scope,urlSel,previewSel,statusSel,objectUrl);
+  var status=scope.querySelector(statusSel);
+  if(status)status.textContent="پیش‌نمایش موقت؛ برای ذخیره روی دکمهٔ بارگذاری تصویر بزنید.";
+ });
+}
+function buildEditorImageControls(item){
+ var box=el("section","anie-image-controls");box.dataset.editorImageControls="1";
+ box.append(el("strong","anie-image-controls-title","تصویر خبر"));
+ var linkLabel=el("label","anie-image-field");linkLabel.append(el("span","anie-field-label","پیوند مستقیم تصویر"));
+ var input=el("input","anie-input");input.type="url";input.placeholder="https://example.com/image.jpg";input.value=safeImage(item)||"";input.dataset.editorImageUrl="1";linkLabel.append(input);box.append(linkLabel);
+ var uploadRow=el("div","anie-image-upload-row");
+ var fileLabel=el("label","anie-image-field");fileLabel.append(el("span","anie-field-label","یا انتخاب فایل تصویر"));
+ var file=el("input","anie-input");file.type="file";file.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";file.dataset.editorImageFile="1";fileLabel.append(file);
+ var upload=el("button","anie-btn anie-btn-ghost","بارگذاری تصویر در اترک");upload.type="button";upload.dataset.action="editor-upload-image";
+ uploadRow.append(fileLabel,upload);box.append(uploadRow);
+ var preview=el("div","anie-inline-image-preview");preview.dataset.editorImagePreview="1";preview.hidden=!safeImage(item);
+ var image=el("img","");image.alt="پیش‌نمایش تصویر خبر";image.loading="lazy";image.referrerPolicy="no-referrer";
+ if(safeImage(item))image.src=safeImage(item);
+ var status=el("small","anie-image-status","");status.dataset.editorImageStatus="1";status.textContent=safeImage(item)?"تصویر فعلی خبر":"هنوز تصویری انتخاب نشده است.";
+ preview.append(image,status);box.append(preview);
+ var actions=el("div","anie-image-actions");
+ var save=el("button","anie-btn anie-btn-secondary","ثبت تصویر برای این خبر");save.type="button";save.dataset.action="save-news-image";
+ var clear=el("button","anie-btn anie-btn-ghost","حذف تصویر");clear.type="button";clear.dataset.action="clear-news-image";
+ actions.append(save,clear);box.append(actions);
+ var locked=["published","rejected","dismissed"].includes(item.status);
+ if(locked)box.querySelectorAll("input,button").forEach(function(x){x.disabled=true});
+ return box;
+}
+
 var _anieHandleClick=handleClick;
 handleClick=async function(e){
+ var uploadManual=e.target.closest('[data-action="manual-upload-image"]');
+ var uploadEditor=e.target.closest('[data-action="editor-upload-image"]');
+ if(uploadManual||uploadEditor){
+  e.preventDefault();e.stopPropagation();
+  var isManual=!!uploadManual,scope=isManual?(root&&root.querySelector('[data-anie-manual-import]')):(root&&root.querySelector('[data-editor-image-controls]'));
+  try{
+   var fileSel=isManual?"[data-manual-image-file]":"[data-editor-image-file]";
+   var urlSel=isManual?"[data-manual-image-url]":"[data-editor-image-url]";
+   var previewSel=isManual?"[data-manual-image-preview]":"[data-editor-image-preview]";
+   var statusSel=isManual?"[data-manual-image-status]":"[data-editor-image-status]";
+   await uploadNewsImage(scope,isManual?uploadManual:uploadEditor,{file:fileSel,url:urlSel,preview:previewSel,status:statusSel,buttonLabel:"بارگذاری تصویر"});
+  }catch(err){setMessage(err.message||"بارگذاری تصویر انجام نشد.","error")}
+  return;
+ }
+ var saveImage=e.target.closest('[data-action="save-news-image"]');
+ var clearImage=e.target.closest('[data-action="clear-news-image"]');
+ if(saveImage||clearImage){
+  e.preventDefault();e.stopPropagation();
+  var selected=state.items.find(function(x){return x.id===state.selectedId});
+  if(!selected){setMessage("ابتدا یک پیشنهاد را انتخاب کنید.","error");return}
+  var editorBox=root.querySelector('[data-editor-image-controls]');
+  var imageUrl=clearImage?"":String(editorBox&&editorBox.querySelector('[data-editor-image-url]')&&editorBox.querySelector('[data-editor-image-url]').value||"").trim();
+  if(imageUrl&&!safeManualImageUrl(imageUrl)){setMessage("پیوند تصویر باید یک نشانی مستقیم HTTPS باشد.","error");return}
+  setBusy(saveImage||clearImage,true,clearImage?"در حال حذف تصویر…":"در حال ثبت تصویر…");
+  try{
+   await call("set_image",{id:selected.id,image_url:imageUrl});
+   await reload(selected.id);
+   setMessage(imageUrl?"تصویر خبر ذخیره شد؛ متن خبر بدون تغییر باقی ماند.":"تصویر خبر حذف شد؛ متن خبر بدون تغییر باقی ماند.","success");
+  }catch(err){setMessage(err.message||"ثبت تصویر انجام نشد.","error")}
+  finally{setBusy(saveImage||clearImage,false,clearImage?"حذف تصویر":"ثبت تصویر برای این خبر")}
+  return;
+ }
  var manualButton=e.target.closest('[data-action="manual-import"]');
  if(!manualButton)return _anieHandleClick(e);
  e.preventDefault();e.stopPropagation();
  var form=root&&root.querySelector('[data-anie-manual-import]');
  if(!form){setMessage("فرم ورود دستی در دسترس نیست.","error");return}
  var value=function(selector){var field=form.querySelector(selector);return field?String(field.value||"").trim():""};
- var sourceKey=value("[data-manual-source]"),sourceUrl=value("[data-manual-url]"),title=value("[data-manual-title]"),body=value("[data-manual-text]"),rawDate=value("[data-manual-date]");
+ var sourceKey=value("[data-manual-source]"),sourceUrl=value("[data-manual-url]"),title=value("[data-manual-title]"),body=value("[data-manual-text]"),rawDate=value("[data-manual-date]"),imageUrl=value("[data-manual-image-url]");
  if(!sourceUrl||!title||!body){setMessage("منبع، پیوند، عنوان و متن خبر را کامل کنید.","error");return}
  if(body.length<120){setMessage("متن خبر باید حداقل ۱۲۰ نویسه باشد.","error");return}
  var publishedAt="";
  if(rawDate){var parsed=new Date(rawDate);if(Number.isNaN(parsed.getTime())){setMessage("تاریخ انتشار معتبر نیست.","error");return}publishedAt=parsed.toISOString()}
+ if(imageUrl&&!safeManualImageUrl(imageUrl)){setMessage("پیوند تصویر باید یک نشانی مستقیم HTTPS باشد.","error");return}
+ var selectedImageFile=form.querySelector("[data-manual-image-file]");
  setBusy(manualButton,true,"در حال ثبت و پردازش…");
  setMessage("در حال کنترل دامنهٔ رسمی، جلوگیری از تکرار و آماده‌سازی پیش‌نویس…","info");
  try{
-  var result=await call("import_manual",{source_key:sourceKey,source_url:sourceUrl,original_title:title,original_text:body,source_published_at:publishedAt});
+  if(!imageUrl&&selectedImageFile&&selectedImageFile.files&&selectedImageFile.files[0])imageUrl=await uploadNewsImage(form,manualButton,{file:"[data-manual-image-file]",url:"[data-manual-image-url]",preview:"[data-manual-image-preview]",status:"[data-manual-image-status]",buttonLabel:"ثبت در صندوق و آماده‌سازی با هوش مصنوعی"});
+  var result=await call("import_manual",{source_key:sourceKey,source_url:sourceUrl,original_title:title,original_text:body,source_published_at:publishedAt,source_image_url:imageUrl});
   var item=result&&result.item||null;
   state.filter=result&&result.processed?"draft":"error";
   state.page=1;
@@ -484,11 +636,12 @@ buildPanel=function(){
   if(pageHeading){
    manualBox=el('details','anie-manual-import');
    manualBox.setAttribute('data-anie-manual-import','');
-   manualBox.innerHTML='<summary>ورود دستی از خبر رسمی <span>مسیر جایگزین هنگام قطع دسترسی سرور به منابع</span></summary><div class="anie-manual-note">فقط خبرهای مرتبط از سه منبع مجاز را وارد کنید. پیوند باید متعلق به دامنهٔ رسمی باشد؛ متن را از همان خبر کپی کنید. این روش تصویر تولید نمی‌کند و انتشار عمومی همچنان به تأیید مدیر نیاز دارد.</div><div class="anie-manual-grid"><label>منبع رسمی<select class="anie-input" data-manual-source><option value="aee">مرکز ارزشیابی و تضمین کیفیت</option><option value="sce">شورای عالی آموزش‌وپرورش</option><option value="distance">خبرهای آموزش از راه دور و مدارس مجازی</option></select></label><label>تاریخ انتشار (اختیاری)<input class="anie-input" type="datetime-local" data-manual-date></label><label class="is-full">پیوند دقیق خبر رسمی<input class="anie-input" type="url" data-manual-url placeholder="https://..."></label><label class="is-full">عنوان اصلی خبر<input class="anie-input" type="text" maxlength="250" data-manual-title placeholder="عنوان درج‌شده در صفحهٔ رسمی"></label><label class="is-full">متن خبر از همان منبع<textarea class="anie-input" rows="6" maxlength="17000" data-manual-text placeholder="متن خبر را از صفحهٔ رسمی کپی کنید؛ حداقل ۱۲۰ نویسه."></textarea></label></div><div class="anie-manual-actions"><button type="button" class="anie-btn anie-btn-primary" data-action="manual-import">ثبت در صندوق و آماده‌سازی با هوش مصنوعی</button><small>پیش از انتشار، لینک و متن در پنل مدیریت قابل بازبینی هستند.</small></div>';
+   manualBox.innerHTML='<summary>ورود دستی از خبر رسمی <span>مسیر جایگزین هنگام قطع دسترسی سرور به منابع</span></summary><div class="anie-manual-note">فقط خبرهای مرتبط از سه منبع مجاز را وارد کنید. پیوند باید متعلق به دامنهٔ رسمی باشد؛ متن را از همان خبر کپی کنید. تصویر را می‌توانید با لینک مستقیم HTTPS یا با بارگذاری فایل اضافه کنید. انتشار عمومی همچنان به تأیید مدیر نیاز دارد.</div><div class="anie-manual-grid"><label>منبع رسمی<select class="anie-input" data-manual-source><option value="aee">مرکز ارزشیابی و تضمین کیفیت</option><option value="sce">شورای عالی آموزش‌وپرورش</option><option value="distance">خبرهای آموزش از راه دور و مدارس مجازی</option></select></label><label>تاریخ انتشار (اختیاری)<input class="anie-input" type="datetime-local" data-manual-date></label><label class="is-full">پیوند دقیق خبر رسمی<input class="anie-input" type="url" data-manual-url placeholder="https://..."></label><label class="is-full">عنوان اصلی خبر<input class="anie-input" type="text" maxlength="250" data-manual-title placeholder="عنوان درج‌شده در صفحهٔ رسمی"></label><label class="is-full">متن خبر از همان منبع<textarea class="anie-input" rows="6" maxlength="17000" data-manual-text placeholder="متن خبر را از صفحهٔ رسمی کپی کنید؛ حداقل ۱۲۰ نویسه."></textarea></label><label class="is-full">پیوند مستقیم تصویر (اختیاری)<input class="anie-input" type="url" data-manual-image-url placeholder="https://.../news-image.jpg"></label><div class="anie-manual-image-upload is-full"><label class="anie-image-field">یا فایل تصویر را انتخاب کنید<input class="anie-input" type="file" data-manual-image-file accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><div class="anie-image-upload-row"><button type="button" class="anie-btn anie-btn-ghost" data-action="manual-upload-image">بارگذاری تصویر در فضای اترک</button><small data-manual-image-status>JPG، PNG یا WEBP · حداکثر ۵ مگابایت</small></div><div class="anie-inline-image-preview" data-manual-image-preview hidden><img alt="پیش‌نمایش تصویر خبر" loading="lazy" referrerpolicy="no-referrer"><small>پیش‌نمایش تصویر</small></div></div></div><div class="anie-manual-actions"><button type="button" class="anie-btn anie-btn-primary" data-action="manual-import">ثبت در صندوق و آماده‌سازی با هوش مصنوعی</button><small>پیش از انتشار، لینک و متن در پنل مدیریت قابل بازبینی هستند.</small></div>';
    pageHeading.insertAdjacentElement('afterend',manualBox);
   }
  }
  var footer=panel.querySelector('.anie-footer span:last-child');if(footer)footer.textContent='مرکز ارزشیابی · شورای عالی آموزش‌وپرورش · آموزش از راه دور · تأیید انسانی';
+ imageInputEvents(panel);
  return panel;
 };
 var _anieRenderSettings=renderSettings;
