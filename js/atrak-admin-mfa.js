@@ -266,19 +266,17 @@
 
   window.atrakAdminMfaResume = async function (accessToken, refreshToken) {
     if (!accessToken) return null;
-    // Before MFA enrollment exists, old browser sessions remain usable until the next password sign-in.
-    // Once enrolled, an expired or AAL1 token must be challenged again.
+    // Existing browser sessions are also upgraded. A current AAL2 token is reused;
+    // otherwise the verified factor is challenged, or enrollment is started.
     var factors = await authRequest('factors', accessToken, 'GET');
     var verified = verifiedTotp(factors);
-    if (!verified.length) return null;
-    if (jwtAal(accessToken) === 'aal2') return { access_token: accessToken, refresh_token: refreshToken || '' };
-    if (!refreshToken) {
-      throw new Error('برای تکمیل ورود دومرحله‌ای، یک بار از مدیریت خارج شو و دوباره با ایمیل و رمز عبور وارد شو.');
+    if (verified.length && jwtAal(accessToken) === 'aal2') {
+      return { access_token: accessToken, refresh_token: refreshToken || '' };
     }
-    var refreshed = await ensureMfa(accessToken);
+    var upgraded = await ensureMfa(accessToken);
     return {
-      access_token: refreshed.access_token,
-      refresh_token: refreshed.refresh_token || refreshToken
+      access_token: upgraded.access_token,
+      refresh_token: upgraded.refresh_token || refreshToken || ''
     };
   };
 })();
