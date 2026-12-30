@@ -13,7 +13,6 @@ type PaymentVerification = {
   paid: boolean;
   providerReference?: string;
   amountIrr?: number;
-  receipt?: Record<string, unknown>;
 };
 
 type PaymentProviderAdapter = {
@@ -47,13 +46,35 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isVerifiedProviderPayment(
+  verification: PaymentVerification,
+  expectedAmountIrr: number,
+): boolean {
+  return verification.paid === true &&
+    typeof verification.providerReference === "string" &&
+    verification.providerReference.trim().length >= 1 &&
+    verification.providerReference.length <= 180 &&
+    Number.isSafeInteger(verification.amountIrr) &&
+    Number(verification.amountIrr) === expectedAmountIrr;
+}
+
 function getSecretKey(): string {
-  const direct = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (direct) return direct;
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (legacy) return legacy;
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS") || "";
+  if (!raw) return "";
   try {
-    const raw = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "[]");
-    if (Array.isArray(raw)) return raw.find((x) => typeof x === "string") || "";
-    if (raw && typeof raw === "object") return Object.values(raw).find((x) => typeof x === "string") as string || "";
+    const value = JSON.parse(raw);
+    if (typeof value === "string") return value;
+    if (value && typeof value === "object" &&
+        typeof (value as Record<string, unknown>).default === "string") {
+      return String((value as Record<string, unknown>).default);
+    }
   } catch {
     return "";
   }
@@ -114,6 +135,10 @@ Deno.serve(async (req: Request) => {
     }, 503);
   }
 
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > 16_384) {
+    return json({ ok: false, code: "body_too_large" }, 413);
+  }
   const rawBody = await readText(req, 16_384);
   if (rawBody === null) return json({ ok: false, code: "body_too_large" }, 413);
 
@@ -134,7 +159,11 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, code: "invalid_provider_callback" }, 401);
   }
 
-  if (!callback.eventId || !callback.orderId || !callback.authority) {
+  if (typeof callback.eventId !== "string" ||
+      callback.eventId.trim().length < 1 || callback.eventId.length > 180 ||
+      !isUuid(callback.orderId) ||
+      typeof callback.authority !== "string" ||
+      callback.authority.trim().length < 1 || callback.authority.length > 180) {
     return json({ ok: false, code: "incomplete_provider_callback" }, 400);
   }
 
@@ -175,8 +204,7 @@ Deno.serve(async (req: Request) => {
       expectedAmountIrr: Number(order.amount_irr),
     });
 
-    if (!verification.paid || !verification.providerReference ||
-        Number(verification.amountIrr) !== Number(order.amount_irr)) {
+    if (!isVerifiedProviderPayment(verification, Number(order.amount_irr))) {
       await admin.rpc("atrak_update_external_payment_webhook_event", {
         p_provider: providerName,
         p_event_id: callback.eventId,
@@ -193,8 +221,12 @@ Deno.serve(async (req: Request) => {
         p_order_id: order.order_id,
         p_provider: providerName,
         p_provider_reference: verification.providerReference,
-        p_verified_amount_irr: Math.trunc(Number(verification.amountIrr)),
-        p_verification_payload: verification.receipt || {},
+        p_verified_amount_irr: Number(verification.amountIrr),
+        p_verification_payload: {
+          verification_method: "server_provider_api",
+          provider: providerName,
+          currency_code: order.currency_code,
+        },
       },
     );
     if (finalizeError) throw finalizeError;
