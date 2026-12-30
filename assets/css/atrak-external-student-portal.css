@@ -3831,3 +3831,48 @@ html body #mainAppContent:has(.asl2-shell) > .asl2-shell,
   }
 }
 
+
+
+/* External-student admission dossier v2 — calm, official, mobile-first form sections. */
+#atrakExternalStudentPortal .atrak-ext-full-profile{max-width:760px}
+#atrakExternalStudentPortal .atrak-ext-form-section{
+  display:flex;flex-direction:column;gap:14px;margin:16px 0;padding:18px;
+  border:1px solid #e7ebf2;border-radius:15px;background:#fcfdff;
+}
+#atrakExternalStudentPortal .atrak-ext-form-section-heading{
+  display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid #edf0f5;
+}
+#atrakExternalStudentPortal .atrak-ext-form-section-heading>span{
+  color:#a17491;font-size:8px;letter-spacing:1.25px;direction:ltr;text-align:right;font-weight:800;
+}
+#atrakExternalStudentPortal .atrak-ext-form-section-heading>b{color:#27344d;font-size:13px}
+#atrakExternalStudentPortal .atrak-ext-form-section-heading>small{color:#8792a4;font-size:10px;line-height:1.8}
+#atrakExternalStudentPortal .atrak-ext-security-note{
+  display:flex;flex-direction:column;gap:4px;padding:11px 13px;border:1px solid #e7edf5;
+  border-radius:10px;background:#f7f9fc;color:#718097;font-size:10px;line-height:1.9;
+}
+#atrakExternalStudentPortal .atrak-ext-security-note>b{color:#40516d;font-size:10px}
+#atrakExternalStudentPortal .atrak-ext-guardian-consent{
+  padding:12px 13px;border:1px solid #eadfe8;border-radius:10px;background:#fffafd;
+}
+#atrakExternalStudentPortal .atrak-ext-guardian-consent input{flex:0 0 auto;margin-top:5px;accent-color:#a53e79}
+#atrakExternalStudentPortal .atrak-ext-form-section .atrak-ext-field-grid{gap:13px}
+#atrakExternalStudentPortal .atrak-ext-profile-card .atrak-ext-form-section{margin-top:18px}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-form-section{
+  background:#19263a;border-color:rgba(191,143,176,.24)
+}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-form-section-heading>b{color:#f4edf3}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-form-section-heading{border-bottom-color:rgba(220,224,236,.12)}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-form-section-heading>small,
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-security-note{color:#c1c7d2}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-security-note{
+  background:#202f47;border-color:rgba(220,224,236,.12)
+}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-security-note>b{color:#f2eaf1}
+#atrakExternalStudentPortal[data-ext-theme="dark"] .atrak-ext-guardian-consent{
+  background:#2b2134;border-color:rgba(211,145,184,.22);color:#ded2df
+}
+@media(max-width:700px){
+  #atrakExternalStudentPortal .atrak-ext-form-section{padding:13px;margin:12px 0;border-radius:12px}
+  #atrakExternalStudentPortal .atrak-ext-form-section .atrak-ext-field-grid{grid-template-columns:1fr}
+}
