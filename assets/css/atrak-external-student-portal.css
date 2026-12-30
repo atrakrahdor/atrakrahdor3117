@@ -4163,3 +4163,23 @@ html body #mainAppContent:has(.asl2-shell) > .asl2-shell,
   #atrakExtMain .atrak-ext-tier-card:hover{transform:none}
 }
 
+
+
+
+/* Atrak public storefront — explicit payment readiness state */
+.atrak-store-page .atrak-store-checkout-row{display:flex;flex-direction:column;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(143,163,190,.18)}
+.atrak-store-page .atrak-store-checkout-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 13px;border:1px solid rgba(198,169,111,.38);border-radius:12px;background:linear-gradient(115deg,#182f50,#12223b);color:#e9d3a5;font-family:inherit;font-size:11px;font-weight:850}
+.atrak-store-page .atrak-store-checkout-button b{padding:4px 8px;border:1px solid rgba(231,204,151,.22);border-radius:999px;background:rgba(255,255,255,.055);color:#d6c29b;font-size:9px}
+.atrak-store-page .atrak-store-checkout-button:disabled{opacity:.82;cursor:not-allowed}
+.atrak-store-page .atrak-store-checkout-row small{color:var(--atrak-muted,#8793a5);font-size:9px;line-height:1.8}
+.atrak-store-page .atrak-store-checkout-row:focus-within{outline:2px solid rgba(130,171,222,.6);outline-offset:4px;border-radius:10px}
+#atrakExtMain .atrak-ext-tier-card{min-height:455px}
+#atrakExtMain .atrak-ext-tier-features li{font-size:9px}
+@media(max-width:760px){
+ .atrak-store-page .atrak-store-checkout-button{min-height:46px}
+ .atrak-store-page .atrak-store-checkout-row small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .atrak-store-page .atrak-store-checkout-button{transition:none}
+}
+
