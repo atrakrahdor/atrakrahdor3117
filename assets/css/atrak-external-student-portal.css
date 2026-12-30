@@ -185,7 +185,10 @@ body.atrak-ext-portal-open { overflow: hidden !important; }
 .atrak-ext-payment-placeholder div { display: flex; flex-direction: column; gap: 6px; }
 .atrak-ext-payment-placeholder b { color: #5f6b81; font-size: 11px; }
 .atrak-ext-payment-placeholder small { max-width: 370px; color: #929cad; font-size: 9px; line-height: 1.8; }
-.atrak-ext-payment-placeholder button { flex: 0 0 auto; border: 0; border-radius: 9px; padding: 10px 12px; background: #e8eaf0; color: #9299a7; font: inherit; font-size: 9px; cursor: not-allowed; }
+.atrak-ext-payment-placeholder button { flex: 0 0 auto; border: 0; border-radius: 9px; padding: 10px 12px; background: #172b49; color: #fff; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+.atrak-ext-payment-placeholder button:hover { background: #23446f; transform: translateY(-1px); }
+.atrak-ext-payment-placeholder button:focus-visible { outline: 2px solid #98b5de; outline-offset: 3px; }
+.atrak-ext-payment-placeholder button:disabled { opacity: .65; cursor: wait; transform: none; }
 .atrak-ext-discount { margin-top: 21px; }
 .atrak-ext-discount label { display: block; margin-bottom: 8px; color: #4a566d; font-size: 10px; font-weight: 800; }
 .atrak-ext-discount > div { display: flex; gap: 8px; }
