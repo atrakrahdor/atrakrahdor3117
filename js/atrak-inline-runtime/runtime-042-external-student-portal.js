@@ -36,7 +36,9 @@
     currentNewsItem: null,
     accountType: 'external',
     schoolUser: null,
-    requestedView: 'overview'
+    requestedView: 'overview',
+    paymentBusy: false,
+    paymentIdempotencyKey: ''
   };
 
   function escapeHtml(value) {
@@ -1285,7 +1287,7 @@
         return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">ATRAK STUDENT ACCESS</span><h1>دسترسی دانش‌آموز اترک</h1><p>ورود شما با حساب تأییدشدهٔ مدرسه انجام شده است.</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · OFFICIAL STUDENT</span><span class="atrak-ext-plan-icon">✓</span></div><h2>حساب رسمی دانش‌آموزی</h2><p>منابع، کتابخانهٔ درسی، آزمون‌ها و ابزارهای آموزشی از طریق داشبورد یکپارچه در دسترس شما قرار دارند.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>' + escapeHtml(profile.grade || 'تکمیل‌نشده') + '</b></span><span><small>رشته / شاخه</small><b>' + fieldText + '</b></span><span><small>وضعیت</small><b>تأییدشده</b></span></div></article>';
       }
       var statusClass=active?'is-active':'is-pending';
-      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>پروفایل آموزشی به حساب شما متصل است؛ وضعیت اشتراک پس از تأیید امن از سمت سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>درگاه پرداخت هنوز متصل نشده است</b><small>پرداخت و فعال‌سازی اشتراک تا زمان اتصال و تأیید امن سمت سرور غیرفعال است.</small></div><button type="button" disabled aria-disabled="true">پرداخت غیرفعال</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
+      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>پروفایل آموزشی به حساب شما متصل است؛ وضعیت اشتراک پس از تأیید امن از سمت سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>زیرساخت پرداخت امن آمادهٔ اتصال است</b><small>سفارش، تأیید سمت سرور و ثبت رخداد پرداخت آماده شده‌اند. تا زمان انتخاب درگاه و تعیین مبلغ، هیچ پرداختی انجام نمی‌شود.</small></div><button type="button" data-ext-action="start-payment">بررسی و شروع پرداخت</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
     }
     if (view === 'profile') {
       var extraProfileFields = state.accountType === 'external' ? renderExternalProfileFields(profile) : '';
@@ -1848,6 +1850,73 @@
     }
   }
 
+
+  function createPaymentIdempotencyKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    var bytes = new Uint8Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = Array.prototype.map.call(bytes, function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+    return hex.slice(0,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16) + '-' +
+      hex.slice(16,20) + '-' + hex.slice(20);
+  }
+
+  async function startExternalPayment() {
+    if (state.accountType !== 'external' || state.paymentBusy) return;
+    state.paymentBusy = true;
+    var button = document.querySelector('#atrakExtMain [data-ext-action="start-payment"]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'در حال بررسی آمادگی درگاه…';
+    }
+    try {
+      if (!state.paymentIdempotencyKey) {
+        state.paymentIdempotencyKey = createPaymentIdempotencyKey();
+      }
+      var result = await getClient().functions.invoke('external-payment', {
+        body: {
+          action: 'checkout_create',
+          plan_code: 'lifetime',
+          idempotency_key: state.paymentIdempotencyKey
+        }
+      });
+      if (result.error) {
+        var functionMessage = await getFunctionError(result.error);
+        showMessage(functionMessage || 'درگاه پرداخت هنوز تنظیم نشده است.', 'info');
+        return;
+      }
+      var data = result.data || {};
+      if (data.ok !== true) {
+        showMessage(data.message || 'درگاه هنوز برای پرداخت آماده نیست.', 'info');
+        return;
+      }
+      var checkoutUrl = new URL(String(data.checkout_url || ''));
+      if (checkoutUrl.protocol !== 'https:') {
+        throw new Error('نشانی امن درگاه دریافت نشد. پرداخت آغاز نشد.');
+      }
+      state.paymentIdempotencyKey = '';
+      window.location.assign(checkoutUrl.toString());
+    } catch (error) {
+      showMessage(error.message || 'آغاز پرداخت انجام نشد.', 'error');
+    } finally {
+      state.paymentBusy = false;
+      var currentButton = document.querySelector('#atrakExtMain [data-ext-action="start-payment"]');
+      if (currentButton) {
+        currentButton.disabled = false;
+        currentButton.textContent = 'بررسی و شروع پرداخت';
+      }
+    }
+  }
+
   async function handleClick(event) {
     var sitePageButton = event.target.closest('[data-ext-site-route]');
     if (sitePageButton) {
@@ -1929,6 +1998,7 @@
       if (action === 'close-nav') { setMobileNavOpen(false); return; }
       if (action === 'open-school-support') { openSitePage('support-center'); return; }
       if (action === 'refresh-access') { await loadProfile(); return; }
+      if (action === 'start-payment') { await startExternalPayment(); return; }
       if (action === 'open-public-store') {
         closePortal();
         if (typeof window.navigateTo === 'function') window.navigateTo('store');
