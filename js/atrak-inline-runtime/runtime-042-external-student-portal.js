@@ -516,6 +516,8 @@
       }
       return true;
     } catch (error) {
+      state.serverAccessGranted = false;
+      state.accessStatus = 'unknown';
       var text = error.message || '';
       if (/تأیید ایمیل|ایمیل حساب/.test(text)) {
         renderAuth('login', text, 'error');
@@ -1690,7 +1692,8 @@
         });
         state.profile = saved.profile || { full_name: fullName, grade: grade, field_of_study: field, school_name: schoolName || null };
         state.membership = saved.membership || null;
-        state.accessStatus = saved.access_status || 'awaiting_payment';
+        state.serverAccessGranted = saved.access_granted === true && saved.access_status === 'active';
+        state.accessStatus = state.serverAccessGranted ? 'active' : (saved.access_status || 'awaiting_payment');
       }
       state.draftName = fullName;
       if (state.accountType === 'school' || externalAccessGranted()) {
@@ -1747,6 +1750,8 @@
           try { await getClient().auth.signOut(); } catch (error) {}
           state.profile = null;
           state.membership = null;
+          state.serverAccessGranted = false;
+          state.accessStatus = 'unknown';
           state.email = '';
           state.draftName = '';
           renderAuth('login', 'از حساب دانش‌آموزی خارج شدید.', 'success');
