@@ -644,7 +644,7 @@
         '<div class="atrak-ext-form-section-heading"><span>۰۳ · GUARDIAN CONTACT</span><b>اطلاعات والد یا سرپرست قانونی</b><small>برای هماهنگی امور آموزشی و پشتیبانی حساب</small></div>' +
         '<div class="atrak-ext-field-grid">' +
           '<label class="atrak-ext-field"><span>نام والد/سرپرست یا مسئول تماس</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" required value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل فرد پاسخ‌گو"></label>' +
-          '<label class="atrak-ext-field"><span>شمارهٔ همراه والد/سرپرست یا مسئول تماس</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" pattern="09[0-9]{9}" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
+          '<label class="atrak-ext-field"><span>شمارهٔ همراه والد/سرپرست یا مسئول تماس</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
         '</div>' +
         '<div class="atrak-ext-security-note"><b>دربارهٔ تأیید شماره</b><span>شماره فقط در پروندهٔ خصوصی حساب ذخیره می‌شود. تأیید پیامکی سرپرست هنوز به درگاه پیامک متصل نشده است؛ بنابراین شمارهٔ ثبت‌شده فعلاً تأییدشده محسوب نمی‌شود.</span></div>' +
         '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم اطلاعات واردشده صحیح است؛ اگر دانش‌آموز زیر ۱۸ سال است، والد یا سرپرست قانونی از ایجاد حساب و استفاده از خدمات اترک آگاه است و موافقت دارد.</span></label>' +
