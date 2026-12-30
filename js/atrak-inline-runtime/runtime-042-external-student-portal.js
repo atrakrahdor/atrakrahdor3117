@@ -671,7 +671,7 @@
         '<div class="atrak-ext-onboard-progress"><span class="done"></span><span class="active"></span><span></span></div>' +
         '<span class="atrak-ext-eyebrow">' + (external ? 'پروندهٔ پذیرش دانش‌آموز آزاد' : 'پروفایل دانش‌آموز اترک') + '</span>' +
         '<h1>' + (external ? 'تشکیل پروندهٔ آموزشی' : 'پروفایل آموزشی خودت را تکمیل کن') + '</h1>' +
-        '<p class="atrak-ext-muted">' + (external ? 'برای ایجاد پروندهٔ اختصاصی، مشخصات تحصیلی، شهر محل تحصیل، راه ارتباطی سرپرست و ترجیحات یادگیری را ثبت کن. ورود آموزشی همچنان فقط پس از تأیید اشتراک امکان‌پذیر است.' : 'پایه و رشته را ثبت کن تا درس‌ها و منابع مناسب حساب مدرسه نمایش داده شوند.') + '</p>' +
+        '<p class="atrak-ext-muted">' + (external ? 'برای ایجاد پرونده، نام، پایه و رشته را ثبت کن؛ موقعیت تحصیلی، اطلاعات تماس سرپرست و ترجیحات یادگیری اختیاری‌اند و برای شخصی‌سازی داشبورد شما به کار می‌روند. ورود آموزشی همچنان فقط پس از تأیید اشتراک امکان‌پذیر است.' : 'پایه و رشته را ثبت کن تا درس‌ها و منابع مناسب حساب مدرسه نمایش داده شوند.') + '</p>' +
         (message ? '<div class="atrak-ext-message is-info">' + escapeHtml(message) + '</div>' : '') +
         '<form class="atrak-ext-profile-form" data-ext-profile-form>' +
           '<div class="atrak-ext-form-section">' +
@@ -1758,9 +1758,9 @@
     var externalPayload = null;
     if (state.accountType === 'external') {
       var province = String(data.get('province') || '').trim();
-      var city = String(data.get('city') || '').trim().replace(/\\s+/g, ' ');
+      var city = String(data.get('city') || '').trim().replace(/\s+/g, ' ');
       var schoolType = String(data.get('school_type') || '');
-      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\\s+/g, ' ');
+      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\s+/g, ' ');
       var guardianMobile = normalizeIranianMobile(data.get('guardian_mobile'));
       var educationGoal = String(data.get('education_goal') || '');
       var learningPreference = String(data.get('learning_preference') || '');
