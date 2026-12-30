@@ -2337,6 +2337,19 @@
     if (storeSection.nextElementSibling !== section) storeSection.insertAdjacentElement('afterend', section);
   }
 
+  function installStorePlanControls() {
+    var store = document.querySelector('.atrak-store-page');
+    if (!store) return;
+    store.querySelectorAll('.atrak-store-tier').forEach(function (card) {
+      if (card.querySelector('.atrak-store-checkout-row')) return;
+      var row = document.createElement('div');
+      row.className = 'atrak-store-checkout-row';
+      row.innerHTML = '<button type="button" class="atrak-store-checkout-button" disabled aria-disabled="true"><span>پرداخت امن اشتراک</span><b>به‌زودی</b></button>' +
+        '<small>پس از اتصال درگاه رسمی و تأیید مبلغ نهایی، خرید از همین قسمت فعال می‌شود.</small>';
+      card.appendChild(row);
+    });
+  }
+
   function isLegacyStudentRoute(route) {
     route = String(route || '');
     return ['lms-portal','lms-theory','lms-theory-m1','lms-theory-m2','lms-kardanesh',
@@ -2382,6 +2395,7 @@
 
   function boot() {
     installHomePreviewEntry();
+    installStorePlanControls();
     installStudentNavigationBridge();
     var params = new URLSearchParams(window.location.search);
     state.requestedView = params.get('student-view') || 'overview';
@@ -2407,7 +2421,7 @@
     if (requestedFeature) window.setTimeout(function () { launchDashboardFeature(requestedFeature); }, 450);
     var host = document.getElementById('mainAppContent');
     if (!host || !window.MutationObserver) return;
-    var observer = new MutationObserver(function () { installHomePreviewEntry(); });
+    var observer = new MutationObserver(function () { installHomePreviewEntry(); installStorePlanControls(); });
     observer.observe(host, { childList: true, subtree: true });
   }
 
