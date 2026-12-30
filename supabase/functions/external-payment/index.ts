@@ -140,8 +140,11 @@ function callbackUrl(): string {
   return base ? base + "/functions/v1/external-payment-webhook" : "";
 }
 
-function frontendReturnUrl(): string {
-  return "https://atrak-rahedor.ir/";
+function frontendReturnUrl(orderId: string): string {
+  const url = new URL("https://atrakrahdor.github.io/atrakrahdor3117/");
+  url.searchParams.set("payment_return", "1");
+  url.searchParams.set("payment_order", orderId);
+  return url.toString();
 }
 
 async function recordAttempt(
@@ -303,7 +306,7 @@ Deno.serve(async (req: Request) => {
           amountIrr: Number(created.amount_irr),
           currencyCode: "IRR",
           callbackUrl: callback,
-          returnUrl: frontendReturnUrl(),
+          returnUrl: frontendReturnUrl(created.order_id),
         });
         const checkoutUrl = new URL(checkout.checkoutUrl);
         if (checkoutUrl.protocol !== "https:" ||
