@@ -16,6 +16,7 @@
     membership: null,
     accessStatus: 'unknown',
     serverAccessGranted: false,
+    profileComplete: false,
     email: '',
     busy: false,
     currentView: 'overview',
@@ -395,14 +396,14 @@
           '<div class="atrak-ext-auth-top"><span class="atrak-ext-eyebrow">ATRAK · STUDENT SPACE</span><span class="atrak-ext-secure"><span>⌑</span> اتصال امن</span></div>' +
           '<div class="atrak-ext-auth-heading"><span class="atrak-ext-step">۰' + (register ? '۱' : '۲') + ' / ACCOUNT</span>' +
             '<h1>' + (register ? 'ایجاد حساب دانش‌آموز آزاد' : 'ورود به حساب دانش‌آموز آزاد') + '</h1>' +
-            '<p>' + (register ? 'حساب جداگانه بسازید؛ سپس پایه و رشتهٔ تحصیلی خود را تکمیل کنید.' : 'با ایمیل و رمز عبور حساب مستقل خود وارد شوید.') + '</p></div>' +
+            '<p>' + (register ? 'ابتدا حساب و ایمیل خود را تأیید کنید؛ سپس پروندهٔ آموزشی و اطلاعات سرپرست را ثبت کنید.' : 'با ایمیل و رمز عبور حساب مستقل خود وارد شوید.') + '</p></div>' +
           '<div class="atrak-ext-message" data-ext-message hidden></div>' +
           '<form class="atrak-ext-form" data-ext-auth-form novalidate>' +
             (register ? '<label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" type="text" autocomplete="name" maxlength="80" minlength="3" placeholder="نام کامل دانش‌آموز" required></label>' : '') +
             '<label class="atrak-ext-field"><span>نشانی ایمیل</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required></label>' +
             '<label class="atrak-ext-field"><span>رمز عبور</span><input name="password" type="password" autocomplete="' + (register ? 'new-password' : 'current-password') + '" minlength="8" maxlength="128" placeholder="حداقل ۸ نویسه" required></label>' +
             (register ? '<label class="atrak-ext-field"><span>تکرار رمز عبور</span><input name="password_confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="رمز عبور را دوباره وارد کنید" required></label>' : '') +
-            (register ? '<label class="atrak-ext-consent"><input name="privacy_ack" type="checkbox" required><span>می‌دانم اطلاعات حساب و پایهٔ تحصیلی فقط برای ارائهٔ خدمات آموزشی استفاده می‌شود. برای خرید و امور مالی، با والد یا سرپرست قانونی هماهنگ می‌کنم.</span></label>' : '') +
+            (register ? '<label class="atrak-ext-consent"><input name="privacy_ack" type="checkbox" required><span>می‌دانم اطلاعات حساب فقط برای ارائهٔ خدمات آموزشی استفاده می‌شود و برای ثبت پرونده و خرید اشتراک، آگاهی و موافقت والد یا سرپرست قانونی لازم است.</span></label>' : '') +
             '<button class="atrak-ext-primary" type="submit"><span>' + (register ? 'ایجاد حساب مستقل' : 'ورود به داشبورد') + '</span><b>←</b></button>' +
           '</form>' +
           '<div class="atrak-ext-auth-switch">' +
@@ -501,11 +502,12 @@
       var data = await invokePortal({ action: 'profile_get' });
       state.accountType = 'external';
       state.profile = data.profile || null;
+      state.profileComplete = data.profile_complete === true;
       state.membership = data.membership || null;
       state.serverAccessGranted = data.access_granted === true && data.access_status === 'active';
       state.accessStatus = state.serverAccessGranted ? 'active' : (data.access_status || 'awaiting_payment');
       state.email = data.email || state.email;
-      if (!state.profile) {
+      if (!state.profile || !state.profileComplete) {
         renderOnboarding();
       } else if (!externalAccessGranted()) {
         renderExternalMembershipGate();
@@ -558,6 +560,14 @@
       profile_mismatch: {
         title: 'اطلاعات آموزشی نیاز به بررسی دارد',
         body: 'پایه یا رشتهٔ پروفایل با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.'
+      },
+      payment_unverified: {
+        title: 'تأیید پرداخت در سامانه پیدا نشد',
+        body: 'وضعیت اشتراک به‌تنهایی کافی نیست؛ سفارش پرداخت باید از سمت سرور با شناسهٔ پیگیری معتبر تأیید شده باشد.'
+      },
+      profile_incomplete: {
+        title: 'پروندهٔ آموزشی کامل نیست',
+        body: 'برای فعال‌شدن دسترسی، اطلاعات الزامی پرونده و تأیید سرپرست باید تکمیل شود.'
       }
     };
     var message = messages[status] || messages.awaiting_payment;
@@ -593,31 +603,91 @@
     }).join('');
   }
 
+  var EXTERNAL_PROVINCES = [
+    'آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران',
+    'چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان',
+    'سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه',
+    'کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'
+  ];
+  var EXTERNAL_SCHOOL_TYPES = ['دولتی','غیردولتی','نمونه دولتی','تیزهوشان','شاهد','آموزش از راه دور','سایر'];
+  var EXTERNAL_EDUCATION_GOALS = ['تقویت درسی','امتحانات مدرسه','آمادگی کنکور','آزمون‌های ورودی','مهارت‌آموزی','سایر'];
+  var EXTERNAL_LEARNING_PREFERENCES = ['ترکیبی','متن و جزوه','ویدئوی آموزشی','تمرین و آزمون'];
+
+  function externalOptions(items, selected, placeholder) {
+    return '<option value="">' + escapeHtml(placeholder || 'انتخاب کنید') + '</option>' +
+      items.map(function (item) {
+        return '<option value="' + escapeHtml(item) + '"' + (String(item) === String(selected || '') ? ' selected' : '') + '>' + escapeHtml(item) + '</option>';
+      }).join('');
+  }
+
+  function normalizeIranianMobile(value) {
+    return String(value || '')
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[\\s-]/g, '');
+  }
+
+  function renderExternalProfileFields(profile) {
+    profile = profile || {};
+    var consentChecked = profile.guardian_consent_at ? ' checked' : '';
+    return '' +
+      '<div class="atrak-ext-form-section">' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۲ · STUDENT DETAILS</span><b>مشخصات محل تحصیل</b><small>برای نمایش منابع و خدمات آموزشی متناسب با موقعیت تحصیلی</small></div>' +
+        '<div class="atrak-ext-field-grid">' +
+          '<label class="atrak-ext-field"><span>استان محل تحصیل</span><select name="province" required>' + externalOptions(EXTERNAL_PROVINCES, profile.province, 'استان را انتخاب کنید') + '</select></label>' +
+          '<label class="atrak-ext-field"><span>شهر محل تحصیل</span><input name="city" type="text" maxlength="60" minlength="2" autocomplete="address-level2" required value="' + escapeHtml(profile.city || '') + '" placeholder="نام شهر"></label>' +
+          '<label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" type="text" maxlength="100" value="' + escapeHtml(profile.school_name || '') + '" placeholder="نام مدرسه"></label>' +
+          '<label class="atrak-ext-field"><span>نوع مدرسه (اختیاری)</span><select name="school_type">' + externalOptions(EXTERNAL_SCHOOL_TYPES, profile.school_type, 'انتخاب نوع مدرسه') + '</select></label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="atrak-ext-form-section">' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۳ · GUARDIAN CONTACT</span><b>اطلاعات والد یا سرپرست قانونی</b><small>برای هماهنگی امور آموزشی و پشتیبانی حساب</small></div>' +
+        '<div class="atrak-ext-field-grid">' +
+          '<label class="atrak-ext-field"><span>نام و نام خانوادگی سرپرست</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" required value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل والد یا سرپرست"></label>' +
+          '<label class="atrak-ext-field"><span>شماره همراه سرپرست</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" pattern="09[0-9]{9}" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
+        '</div>' +
+        '<div class="atrak-ext-security-note"><b>دربارهٔ تأیید شماره</b><span>شماره فقط در پروندهٔ خصوصی حساب ذخیره می‌شود. تأیید پیامکی سرپرست هنوز به درگاه پیامک متصل نشده است؛ بنابراین شمارهٔ ثبت‌شده فعلاً تأییدشده محسوب نمی‌شود.</span></div>' +
+        '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم والد یا سرپرست قانونی از ایجاد این حساب، ثبت اطلاعات آموزشی و استفاده از خدمات اترک آگاه است و با آن موافقت دارد.</span></label>' +
+      '</div>' +
+      '<div class="atrak-ext-form-section">' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۴ · LEARNING PREFERENCES</span><b>شخصی‌سازی مسیر یادگیری</b><small>برای پیشنهاد محتوا و ابزارهای آموزشی مناسب‌تر</small></div>' +
+        '<div class="atrak-ext-field-grid">' +
+          '<label class="atrak-ext-field"><span>هدف اصلی از استفاده از اترک</span><select name="education_goal" required>' + externalOptions(EXTERNAL_EDUCATION_GOALS, profile.education_goal, 'هدف آموزشی را انتخاب کنید') + '</select></label>' +
+          '<label class="atrak-ext-field"><span>شیوهٔ یادگیری مورد علاقه</span><select name="learning_preference" required>' + externalOptions(EXTERNAL_LEARNING_PREFERENCES, profile.learning_preference, 'شیوهٔ یادگیری را انتخاب کنید') + '</select></label>' +
+        '</div>' +
+      '</div>';
+  }
+
   function renderOnboarding(message) {
     state.currentView = 'profile';
     var main = document.getElementById('atrakExtMain');
     var profile = state.profile || {};
     var grade = Number(profile.grade || 9);
     var field = profile.field_of_study || (grade <= 9 ? 'عمومی' : 'علوم تجربی');
+    var external = state.accountType === 'external';
     main.innerHTML =
-      '<div class="atrak-ext-onboard-wrap" dir="rtl">' +
-        '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>STUDENT PROFILE</small></span></div>' +
+      '<div class="atrak-ext-onboard-wrap atrak-ext-full-profile" dir="rtl">' +
+        '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>STUDENT ADMISSION PROFILE</small></span></div>' +
         '<div class="atrak-ext-onboard-progress"><span class="done"></span><span class="active"></span><span></span></div>' +
-        '<span class="atrak-ext-eyebrow">' + (state.accountType === 'school' ? 'پروفایل دانش‌آموز اترک' : 'تکمیل حساب دانش‌آموز آزاد') + '</span>' +
-        '<h1>پروفایل آموزشی خودت را تکمیل کن</h1>' +
-        '<p class="atrak-ext-muted">پایه و رشته را یک‌بار ثبت کن تا درس‌ها و منابع مناسب حساب خودت در داشبورد نمایش داده شوند.</p>' +
+        '<span class="atrak-ext-eyebrow">' + (external ? 'پروندهٔ پذیرش دانش‌آموز آزاد' : 'پروفایل دانش‌آموز اترک') + '</span>' +
+        '<h1>' + (external ? 'تشکیل پروندهٔ آموزشی' : 'پروفایل آموزشی خودت را تکمیل کن') + '</h1>' +
+        '<p class="atrak-ext-muted">' + (external ? 'برای ایجاد پروندهٔ اختصاصی، مشخصات تحصیلی، شهر محل تحصیل، راه ارتباطی سرپرست و ترجیحات یادگیری را ثبت کن. ورود آموزشی همچنان فقط پس از تأیید اشتراک امکان‌پذیر است.' : 'پایه و رشته را ثبت کن تا درس‌ها و منابع مناسب حساب مدرسه نمایش داده شوند.') + '</p>' +
         (message ? '<div class="atrak-ext-message is-info">' + escapeHtml(message) + '</div>' : '') +
         '<form class="atrak-ext-profile-form" data-ext-profile-form>' +
-          '<label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" type="text" autocomplete="name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || state.draftName || '') + '" placeholder="نام کامل دانش‌آموز"></label>' +
-          '<div class="atrak-ext-field-grid">' +
-            '<label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>' +
-              [7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (grade === n ? ' selected' : '') + '>پایهٔ ' + ['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7] + '</option>'; }).join('') +
-            '</select></label>' +
-            '<label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"' + (grade <= 9 ? ' disabled' : '') + ' required>' + trackOptions(grade, field) + '</select></label>' +
+          '<div class="atrak-ext-form-section">' +
+            '<div class="atrak-ext-form-section-heading"><span>۰۱ · ACADEMIC PROFILE</span><b>مشخصات دانش‌آموز</b><small>اطلاعات اصلی برای تنظیم محتوای درسی</small></div>' +
+            '<label class="atrak-ext-field"><span>نام و نام خانوادگی دانش‌آموز</span><input name="full_name" type="text" autocomplete="name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || state.draftName || '') + '" placeholder="نام کامل دانش‌آموز"></label>' +
+            '<div class="atrak-ext-field-grid">' +
+              '<label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>' +
+                [7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (grade === n ? ' selected' : '') + '>پایهٔ ' + ['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7] + '</option>'; }).join('') +
+              '</select></label>' +
+              '<label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"' + (grade <= 9 ? ' disabled' : '') + ' required>' + trackOptions(grade, field) + '</select></label>' +
+            '</div>' +
           '</div>' +
+          (external ? renderExternalProfileFields(profile) : '') +
           '<div class="atrak-ext-message" data-ext-message hidden></div>' +
-          '<div class="atrak-ext-profile-note"><b>پروفایل متصل به حساب</b><span>' + (state.accountType === 'school' ? 'اطلاعات آموزشی به حساب رسمی دانش‌آموزی اترک متصل می‌شود.' : 'اطلاعات آموزشی امن در حساب دانش‌آموزی شما ذخیره می‌شود.') + '</span></div>' +
-          '<button class="atrak-ext-primary" type="submit"><span>مشاهدهٔ داشبورد</span><b>←</b></button>' +
+          '<div class="atrak-ext-profile-note"><b>حفاظت از پرونده</b><span>' + (external ? 'اطلاعات این فرم از طریق سرویس احراز هویت‌شده ثبت می‌شود و جدول پرونده برای دسترسی مستقیم مرورگر عمومی نیست. کد ملی، تاریخ تولد و نشانی منزل درخواست نمی‌شود.' : 'اطلاعات آموزشی به حساب رسمی دانش‌آموزی اترک متصل می‌شود.') + '</span></div>' +
+          '<button class="atrak-ext-primary" type="submit"><span>' + (external ? 'ثبت پرونده و ادامه' : 'مشاهدهٔ داشبورد') + '</span><b>←</b></button>' +
         '</form>' +
         '<button class="atrak-ext-text-btn" type="button" data-ext-action="close">بازگشت به سایت</button>' +
       '</div>';
@@ -1217,7 +1287,21 @@
       var statusClass=active?'is-active':'is-pending';
       return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>پروفایل دانش‌آموز آزاد</h2><p>پروفایل آموزشی به حساب شما متصل است؛ وضعیت اشتراک پس از تأیید امن از سمت سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>'+escapeHtml(profile.grade||'—')+'</b></span><span><small>رشته / شاخه</small><b>'+fieldText+'</b></span><span><small>وضعیت</small><b>پیش‌نمایش محلی</b></span></div><div class="atrak-ext-payment-placeholder"><div><b>درگاه پرداخت هنوز متصل نشده است</b><small>پرداخت و فعال‌سازی اشتراک تا زمان اتصال و تأیید امن سمت سرور غیرفعال است.</small></div><button type="button" disabled aria-disabled="true">پرداخت غیرفعال</button></div><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-discount"><label for="atrakExtDiscountCode">کد تخفیف اعلام‌شده</label><div><input id="atrakExtDiscountCode" type="text" readonly value="atrak.lms.schol.31173159"><button type="button" data-ext-action="copy-discount">کپی کد</button></div><small>تخفیف تا زمان اعلام شرایط و فعال‌سازی درگاه، اعمال نمی‌شود.</small></div></article><div class="atrak-ext-message '+statusClass+'" data-ext-message hidden></div>';
     }
-    if (view === 'profile') return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>مشخصات نمایشی و مسیر تحصیلی‌ات را مدیریت کن.</p></div><div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">' + (state.accountType === 'school' ? 'اطلاعات پایه و رشته به حساب دانش‌آموزی اترک متصل می‌شود.' : 'تغییرات پروفایل آموزشی در حساب دانش‌آموزی شما ذخیره می‌شوند.') + '</div><div class="atrak-ext-message" data-ext-message hidden></div><form data-ext-edit-profile class="atrak-ext-profile-form"><label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" minlength="3" maxlength="80" required value="'+escapeHtml(profile.full_name||'')+'" placeholder="نام نمایشی"></label><div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>'+[7,8,9,10,11,12].map(function(n){return '<option value="'+n+'"'+(Number(profile.grade)===n?' selected':'')+'>پایهٔ '+['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7]+'</option>';}).join('')+'</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"'+(Number(profile.grade)<=9?' disabled':'')+' required>'+trackOptions(profile.grade,profile.field_of_study)+'</select></label></div><label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" maxlength="100" value="'+escapeHtml(profile.school_name||'')+'" placeholder="نام مدرسه"></label><button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ تنظیمات</span><b>←</b></button></form><button type="button" class="atrak-ext-danger-action" data-ext-action="logout">خروج از حساب دانش‌آموزی</button></div>';
+    if (view === 'profile') {
+      var extraProfileFields = state.accountType === 'external' ? renderExternalProfileFields(profile) : '';
+      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MY PROFILE</span><h1>تنظیمات دانش‌آموزی</h1><p>پروندهٔ آموزشی و ترجیحات یادگیری را مدیریت کن.</p></div>' +
+        '<div class="atrak-ext-profile-card"><div class="atrak-ext-message is-info">' +
+        (state.accountType === 'school' ? 'اطلاعات پایه و رشته به حساب دانش‌آموزی اترک متصل می‌شود.' : 'تغییرات پروندهٔ دانش‌آموز آزاد فقط پس از بررسی سمت سرور ذخیره می‌شوند.') +
+        '</div><div class="atrak-ext-message" data-ext-message hidden></div>' +
+        '<form data-ext-edit-profile class="atrak-ext-profile-form">' +
+        '<label class="atrak-ext-field"><span>نام و نام خانوادگی</span><input name="full_name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || '') + '" placeholder="نام نمایشی"></label>' +
+        '<div class="atrak-ext-field-grid"><label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>' +
+        [7,8,9,10,11,12].map(function(n){return '<option value="' + n + '"' + (Number(profile.grade)===n?' selected':'') + '>پایهٔ ' + ['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7] + '</option>';}).join('') +
+        '</select></label><label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"' + (Number(profile.grade)<=9?' disabled':'') + ' required>' + trackOptions(profile.grade,profile.field_of_study) + '</select></label></div>' +
+        (state.accountType === 'external' ? extraProfileFields : '<label class="atrak-ext-field"><span>نام مدرسه</span><input name="school_name" maxlength="100" value="' + escapeHtml(profile.school_name || '') + '" placeholder="نام مدرسه"></label>') +
+        '<button class="atrak-ext-primary" type="submit"><span>ذخیرهٔ پرونده</span><b>←</b></button></form>' +
+        '<button type="button" class="atrak-ext-danger-action" data-ext-action="logout">خروج از حساب دانش‌آموزی</button></div>';
+    }
     if (view === 'library') return '<div class="atrak-ext-library-heading"><button type="button" data-ext-action="back-courses">← بازگشت به درس‌ها</button><span>ATRAK · SUBJECT LIBRARY</span></div><div id="atrakExtLearningMount" class="atrak-ext-library-mount"><div class="atrak-ext-empty"><b>در حال بازکردن کتابخانهٔ درس…</b></div></div>';
     return renderDashboardOverview(profile,courses,allResources,progress);
   }
@@ -1655,7 +1739,7 @@
     var grade = Number(data.get('grade'));
     var field = String(data.get('field_of_study') || '');
     var fullName = normalizeDisplayName(data.get('full_name'));
-    var schoolName = String(data.get('school_name') || (state.profile && state.profile.school_name) || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+    var schoolName = String(data.get('school_name') || (state.profile && state.profile.school_name) || '').trim().replace(/\\s+/g, ' ').slice(0, 100);
 
     if (fullName.length < 3 || fullName.length > 80) {
       showMessage('نام و نام خانوادگی را کامل وارد کنید.', 'error');
@@ -1671,7 +1755,34 @@
       return;
     }
 
-    setBusy(true, 'در حال ذخیرهٔ پروفایل…');
+    var externalPayload = null;
+    if (state.accountType === 'external') {
+      var province = String(data.get('province') || '');
+      var city = String(data.get('city') || '').trim().replace(/\\s+/g, ' ');
+      var schoolType = String(data.get('school_type') || '');
+      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\\s+/g, ' ');
+      var guardianMobile = normalizeIranianMobile(data.get('guardian_mobile'));
+      var educationGoal = String(data.get('education_goal') || '');
+      var learningPreference = String(data.get('learning_preference') || '');
+      if (!province) { showMessage('استان محل تحصیل را انتخاب کنید.', 'error'); return; }
+      if (city.length < 2 || city.length > 60) { showMessage('نام شهر باید بین ۲ تا ۶۰ نویسه باشد.', 'error'); return; }
+      if (guardianFullName.length < 3 || guardianFullName.length > 80) { showMessage('نام والد یا سرپرست را کامل وارد کنید.', 'error'); return; }
+      if (!/^09[0-9]{9}$/.test(guardianMobile)) { showMessage('شمارهٔ همراه سرپرست باید ۱۱ رقم و با ۰۹ شروع شود.', 'error'); return; }
+      if (!educationGoal || !learningPreference) { showMessage('هدف و شیوهٔ یادگیری را انتخاب کنید.', 'error'); return; }
+      if (data.get('guardian_consent') !== 'yes') { showMessage('تأیید آگاهی و موافقت والد یا سرپرست قانونی لازم است.', 'error'); return; }
+      externalPayload = {
+        province: province,
+        city: city,
+        school_type: schoolType || null,
+        guardian_full_name: guardianFullName,
+        guardian_mobile: guardianMobile,
+        guardian_consent: true,
+        education_goal: educationGoal,
+        learning_preference: learningPreference
+      };
+    }
+
+    setBusy(true, 'در حال ذخیرهٔ پرونده…');
     try {
       if (state.accountType === 'school') {
         var client = window.getStudentAuthClient();
@@ -1687,10 +1798,22 @@
         state.accessStatus = 'school';
       } else {
         var saved = await invokePortal({
-          action: 'profile_save', full_name: fullName, grade: grade,
-          field_of_study: field, school_name: schoolName || null
+          action: 'profile_save',
+          full_name: fullName,
+          grade: grade,
+          field_of_study: field,
+          school_name: schoolName || null,
+          province: externalPayload.province,
+          city: externalPayload.city,
+          school_type: externalPayload.school_type,
+          guardian_full_name: externalPayload.guardian_full_name,
+          guardian_mobile: externalPayload.guardian_mobile,
+          guardian_consent: externalPayload.guardian_consent,
+          education_goal: externalPayload.education_goal,
+          learning_preference: externalPayload.learning_preference
         });
-        state.profile = saved.profile || { full_name: fullName, grade: grade, field_of_study: field, school_name: schoolName || null };
+        state.profile = saved.profile || null;
+        state.profileComplete = saved.profile_complete === true;
         state.membership = saved.membership || null;
         state.serverAccessGranted = saved.access_granted === true && saved.access_status === 'active';
         state.accessStatus = state.serverAccessGranted ? 'active' : (saved.access_status || 'awaiting_payment');
@@ -1704,7 +1827,7 @@
         renderExternalMembershipGate();
       }
     } catch (error) {
-      showMessage(error.message || 'ذخیرهٔ پروفایل انجام نشد.', 'error');
+      showMessage(error.message || 'ذخیرهٔ پرونده انجام نشد.', 'error');
     } finally {
       state.busy = false;
     }
