@@ -1,5 +1,5 @@
 /* ATRAK — External Student Portal v1.0
- * Separate email-based identity, profile onboarding, and a future-ready lifetime plan.
+ * Separate email-based identity, profile onboarding, and a server-driven multi-plan membership catalog.
  * School-student national-ID authentication is intentionally untouched.
  */
 (function () {
@@ -42,6 +42,9 @@
     paymentReady: false,
     paymentReadinessChecked: false,
     paymentPlan: null,
+    paymentPlans: [],
+    paymentProviderReady: false,
+    paymentIdempotencyPlanCode: '',
     pendingPaymentReturnOrder: '',
     paymentReturnBusy: false
   };
@@ -549,105 +552,119 @@
       (state.serverAccessGranted === true && state.accessStatus === 'active');
   }
 
+  var DEFAULT_PAYMENT_FEATURES = [
+    'کتابخانه و منابع متناسب با پایه و رشته',
+    'درس‌ها، جزوه‌ها و ویدئوهای منتشرشده',
+    'ابزارهای آموزشی، تقویم و محاسبات',
+    'دستیار هوشمند و امکانات تعاملی اترک',
+    'گزارش پیشرفت و پشتیبانی حساب'
+  ];
+  var DEFAULT_PAYMENT_PLANS = [
+    {plan_code:'hydrogen',title:'Hydrogen',subtitle:'برای شروع و آشنایی با فضای یادگیری اترک',duration_days:30,badge_label:'۳۰ روزه',theme_key:'hydrogen',sort_order:10,is_active:false,configured:false,amount_irr:null,features:DEFAULT_PAYMENT_FEATURES},
+    {plan_code:'carbon',title:'Carbon',subtitle:'یک بازهٔ سه‌ماهه برای ادامهٔ منظم آموزش',duration_days:90,badge_label:'۹۰ روزه',theme_key:'carbon',sort_order:20,is_active:false,configured:false,amount_irr:null,features:DEFAULT_PAYMENT_FEATURES},
+    {plan_code:'neon',title:'Neon',subtitle:'دسترسی شش‌ماهه برای یک مسیر آموزشی پیوسته',duration_days:180,badge_label:'۶ ماهه',theme_key:'neon',sort_order:30,is_active:false,configured:false,amount_irr:null,features:DEFAULT_PAYMENT_FEATURES},
+    {plan_code:'gold',title:'Gold',subtitle:'یک سال دسترسی کامل در طول سال تحصیلی',duration_days:365,badge_label:'سالیانه',theme_key:'gold',sort_order:40,is_active:false,configured:false,amount_irr:null,features:DEFAULT_PAYMENT_FEATURES},
+    {plan_code:'lifetime',title:'Uranium',subtitle:'دسترسی مادام‌العمر به فضای آموزشی اترک',duration_days:null,badge_label:'بدون تمدید',theme_key:'uranium',sort_order:50,is_active:false,configured:false,amount_irr:null,features:DEFAULT_PAYMENT_FEATURES}
+  ];
+
+  function getPaymentPlans() {
+    var plans = Array.isArray(state.paymentPlans) && state.paymentPlans.length ? state.paymentPlans : DEFAULT_PAYMENT_PLANS;
+    return plans.filter(function (plan) { return plan && plan.is_visible !== false; })
+      .slice().sort(function (a,b) { return Number(a.sort_order || 100) - Number(b.sort_order || 100); });
+  }
+
+  function getPaymentPlan(planCode) {
+    return getPaymentPlans().find(function (plan) { return String(plan.plan_code || '') === String(planCode || ''); }) || null;
+  }
+
+  function planDurationLabel(plan) {
+    if (plan.duration_days === null || plan.duration_days === undefined) return 'مادام‌العمر';
+    var days = Number(plan.duration_days);
+    if (days === 365) return 'یک سال کامل';
+    if (days === 180) return 'شش ماه';
+    if (days === 90) return 'سه ماه';
+    if (days === 30) return 'سی روز';
+    return new Intl.NumberFormat('fa-IR').format(days) + ' روز';
+  }
+
+  function formatPlanPrice(plan) {
+    var amount = plan && Number(plan.amount_irr);
+    return Number.isSafeInteger(amount) && amount > 0 ? new Intl.NumberFormat('fa-IR').format(amount) + ' ریال' : 'تعرفه به‌زودی اعلام می‌شود';
+  }
+
+  function isPaymentPlanReady(plan) {
+    return !!plan && state.paymentProviderReady === true && plan.is_active === true && plan.configured === true &&
+      Number.isSafeInteger(Number(plan.amount_irr)) && Number(plan.amount_irr) > 0;
+  }
+
+  function renderExternalPlanCards() {
+    var plans = getPaymentPlans();
+    if (!plans.length) plans = DEFAULT_PAYMENT_PLANS;
+    return '<section class="atrak-ext-plan-catalog" aria-labelledby="atrakExtPlanCatalogTitle">' +
+      '<div class="atrak-ext-plan-catalog-head"><div><span class="atrak-ext-eyebrow">ATRAK MEMBERSHIP · PLAN CATALOG</span>' +
+      '<h2 id="atrakExtPlanCatalogTitle">طرح مناسب مسیرت را انتخاب کن</h2>' +
+      '<p>همهٔ طرح‌ها مجموعهٔ امکانات آموزشی یکسانی دارند؛ تفاوت آن‌ها در مدت اعتبار اشتراک است.</p></div>' +
+      '<div class="atrak-ext-plan-catalog-meta"><span>۵ طرح اشتراک</span><small>ویژهٔ دانش‌آموزان آزاد</small></div></div>' +
+      '<div class="atrak-ext-plan-grid">' + plans.map(function (plan) {
+        var code = String(plan.plan_code || '');
+        if (!/^[a-z0-9_-]{2,40}$/.test(code)) return '';
+        var theme = String(plan.theme_key || 'hydrogen').replace(/[^a-z0-9_-]/g,'');
+        var features = Array.isArray(plan.features) ? plan.features : DEFAULT_PAYMENT_FEATURES;
+        var featured = code === 'gold';
+        return '<article class="atrak-ext-tier-card' + (featured ? ' is-featured' : '') + '" data-plan-theme="' + escapeHtml(theme) + '">' +
+          '<div class="atrak-ext-tier-card-atoms" aria-hidden="true">⚛</div>' +
+          '<div class="atrak-ext-tier-top"><span class="atrak-ext-tier-index">ATRAK / ' + String(Number(plan.sort_order || 0)).padStart(2,'0') + '</span>' +
+          '<span class="atrak-ext-tier-badge">' + escapeHtml(plan.badge_label || planDurationLabel(plan)) + '</span></div>' +
+          '<div class="atrak-ext-tier-name"><h3>' + escapeHtml(plan.title || code) + '</h3><span>' + escapeHtml(planDurationLabel(plan)) + '</span></div>' +
+          '<p class="atrak-ext-tier-subtitle">' + escapeHtml(plan.subtitle || 'دسترسی به فضای آموزشی اترک') + '</p>' +
+          '<div class="atrak-ext-tier-price"><small>مبلغ اشتراک</small><b data-payment-price="' + escapeHtml(code) + '">' + escapeHtml(formatPlanPrice(plan)) + '</b><span>واحد قیمت: ریال</span></div>' +
+          '<div class="atrak-ext-tier-divider"></div>' +
+          '<div class="atrak-ext-tier-features-title">امکانات همراه اشتراک</div><ul class="atrak-ext-tier-features">' +
+          features.slice(0,6).map(function (feature) { return '<li><i aria-hidden="true">✓</i><span>' + escapeHtml(feature) + '</span></li>'; }).join('') +
+          '</ul><div class="atrak-ext-tier-action-wrap"><button type="button" data-ext-action="start-payment" data-plan-code="' + escapeHtml(code) + '" disabled aria-disabled="true">به‌زودی قابل خرید</button>' +
+          '<small data-payment-readiness="' + escapeHtml(code) + '">تعرفه و درگاه در حال نهایی‌سازی است.</small></div></article>';
+      }).join('') + '</div>' +
+      '<div class="atrak-ext-plan-catalog-foot"><span>⌑ پرداخت فقط پس از تأیید سمت سرور فعال می‌شود.</span><span>اطلاعات کارت بانکی در اترک دریافت یا ذخیره نمی‌شود.</span></div></section>';
+  }
+
   function renderExternalMembershipGate() {
     state.currentView = 'subscription';
     var main = document.getElementById('atrakExtMain');
     if (!main) return;
     var status = String(state.accessStatus || 'awaiting_payment');
     var messages = {
-      awaiting_payment: {
-        title: 'اشتراک فعالی ثبت نشده است',
-        body: 'برای ورود به فضای آموزشی، ابتدا اشتراک معتبر تهیه و پرداخت آن در سامانه تأیید می‌شود.'
-      },
-      suspended: {
-        title: 'اشتراک موقتاً غیرفعال است',
-        body: 'دسترسی این اشتراک تا بررسی یا رفع محدودیت از سوی مدیریت متوقف شده است.'
-      },
-      refunded: {
-        title: 'اشتراک بازپرداخت شده است',
-        body: 'به دلیل بازپرداخت وجه، دسترسی آموزشی این حساب فعال نیست.'
-      },
-      expired: {
-        title: 'اعتبار اشتراک پایان یافته است',
-        body: 'اعتبار اشتراک پایان یافته و وضعیت آن باید تمدید یا اصلاح شود.'
-      },
-      profile_mismatch: {
-        title: 'اطلاعات آموزشی نیاز به بررسی دارد',
-        body: 'پایه یا رشتهٔ پرونده با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.'
-      },
-      payment_unverified: {
-        title: 'تأیید پرداخت در سامانه پیدا نشد',
-        body: 'اشتراک فقط پس از تأیید سفارش و شمارهٔ پیگیری در سمت سرور فعال می‌شود.'
-      },
-      profile_incomplete: {
-        title: 'پروندهٔ آموزشی کامل نیست',
-        body: 'اطلاعات الزامی پرونده و تأیید آگاهی سرپرست باید تکمیل شود.'
-      }
+      awaiting_payment: { title: 'اشتراک فعالی ثبت نشده است', body: 'برای ورود به فضای آموزشی، ابتدا یک طرح معتبر تهیه و پرداخت آن در سامانه تأیید می‌شود.' },
+      suspended: { title: 'اشتراک موقتاً غیرفعال است', body: 'دسترسی این اشتراک تا بررسی یا رفع محدودیت از سوی مدیریت متوقف شده است.' },
+      refunded: { title: 'اشتراک بازپرداخت شده است', body: 'به دلیل بازپرداخت وجه، دسترسی آموزشی این حساب فعال نیست.' },
+      expired: { title: 'اعتبار اشتراک پایان یافته است', body: 'اعتبار اشتراک پایان یافته و می‌توان پس از بررسی وضعیت حساب، طرح تازه‌ای انتخاب کرد.' },
+      profile_mismatch: { title: 'اطلاعات آموزشی نیاز به بررسی دارد', body: 'پایه یا رشتهٔ پرونده با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.' },
+      payment_unverified: { title: 'تأیید پرداخت در سامانه پیدا نشد', body: 'اشتراک فقط پس از تأیید سفارش و شمارهٔ پیگیری در سمت سرور ثبت می‌شود.' },
+      profile_incomplete: { title: 'پروندهٔ آموزشی کامل نیست', body: 'اطلاعات الزامی پرونده و تأیید آگاهی سرپرست باید تکمیل شود.' }
     };
     var message = messages[status] || messages.awaiting_payment;
     var profile = state.profile || {};
     var grade = profile.grade ? 'پایهٔ ' + profile.grade : 'پایه ثبت نشده';
     var field = profile.field_of_study || 'رشته ثبت نشده';
     var studentName = profile.full_name || state.draftName || 'دانش‌آموز';
-    var price = state.paymentPlan && Number(state.paymentPlan.amount_irr) > 0
-      ? new Intl.NumberFormat('fa-IR').format(Number(state.paymentPlan.amount_irr)) + ' ریال'
-      : 'پس از تعیین تعرفه اعلام می‌شود';
-
     main.innerHTML =
       '<div class="atrak-ext-onboard-wrap atrak-ext-access-gate" dir="rtl">' +
-        '<div class="atrak-ext-access-topline">' +
-          '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>SECURE STUDENT ACCESS</small></span></div>' +
-          '<span class="atrak-ext-access-encrypted"><i></i> فضای حساب محافظت‌شده</span>' +
-        '</div>' +
-        '<section class="atrak-ext-access-hero">' +
-          '<div class="atrak-ext-access-hero-copy">' +
-            '<span class="atrak-ext-eyebrow">ATRAK · PRIVATE LEARNING SPACE</span>' +
-            '<h1>مسیر آموزشی اختصاصی<br><em>از اترک آغاز می‌شود.</em></h1>' +
-            '<p>' + escapeHtml(studentName) + '، پروندهٔ آموزشی شما آماده است. برای ورود به منابع و ابزارهای اختصاصی، وضعیت اشتراک باید تأیید شود.</p>' +
-            '<div class="atrak-ext-access-profile-chips"><span>' + escapeHtml(grade) + '</span><span>' + escapeHtml(field) + '</span></div>' +
-          '</div>' +
-          '<div class="atrak-ext-access-hero-mark" aria-hidden="true"><span class="ring ring-a"></span><span class="ring ring-b"></span><span class="shield">A</span><i>ATRAK</i></div>' +
-        '</section>' +
-        '<div class="atrak-ext-access-status">' +
-          '<span class="status-symbol">◷</span>' +
-          '<div><b>' + escapeHtml(message.title) + '</b><small>' + escapeHtml(message.body) + '</small></div>' +
-          '<span class="atrak-ext-access-status-tag">وضعیت حساب</span>' +
-        '</div>' +
-        '<div class="atrak-ext-access-grid">' +
-          '<section class="atrak-ext-access-benefits">' +
-            '<div class="atrak-ext-access-section-head"><span>۰۱ · STUDENT BENEFITS</span><b>پس از تأیید اشتراک</b></div>' +
-            '<div class="atrak-ext-access-benefit"><span>▤</span><div><b>کتابخانهٔ متناسب با پایه و رشته</b><small>منابع و محتوای آموزشی هماهنگ با پروندهٔ تحصیلی</small></div></div>' +
-            '<div class="atrak-ext-access-benefit"><span>◎</span><div><b>ابزارها و مسیر یادگیری شخصی</b><small>دسترسی به امکانات آموزشی حساب دانش‌آموزی</small></div></div>' +
-            '<div class="atrak-ext-access-benefit"><span>↗</span><div><b>گزارش و پیگیری فعالیت‌ها</b><small>نمایش امکانات حساب پس از فعال‌سازی قطعی</small></div></div>' +
-            '<div class="atrak-ext-access-profile-foot"><span>پروندهٔ فعلی</span><b>' + escapeHtml(grade + ' · ' + field) + '</b></div>' +
-          '</section>' +
-          '<section class="atrak-ext-access-payment">' +
-            '<div class="atrak-ext-access-section-head"><span>۰۲ · SECURE CHECKOUT</span><b>اشتراک دانش‌آموز آزاد</b></div>' +
-            '<div class="atrak-ext-access-price-label">مبلغ طرح</div>' +
-            '<div class="atrak-ext-access-price" data-payment-price>' + escapeHtml(price) + '</div>' +
-            '<div class="atrak-ext-access-price-sub">واحد مبالغ در سامانهٔ اترک: ریال</div>' +
-            '<div class="atrak-ext-access-divider"></div>' +
-            '<div class="atrak-ext-access-security-points">' +
-              '<span><i>✓</i> تأیید پرداخت از سمت سرور</span>' +
-              '<span><i>✓</i> عدم ذخیرهٔ اطلاعات کارت در اترک</span>' +
-              '<span><i>✓</i> فعال‌سازی فقط پس از تأیید واقعی</span>' +
-            '</div>' +
-            '<button class="atrak-ext-access-pay-button" type="button" data-ext-action="start-payment" disabled aria-disabled="true">در حال بررسی وضعیت درگاه… <b>←</b></button>' +
-            '<div class="atrak-ext-access-readiness" data-payment-readiness aria-live="polite">وضعیت اتصال درگاه در حال بررسی است.</div>' +
-            '<button class="atrak-ext-access-refresh" type="button" data-ext-action="refresh-payment-readiness">بررسی دوبارهٔ آمادگی پرداخت</button>' +
-          '</section>' +
-        '</div>' +
+        '<div class="atrak-ext-access-topline"><div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>SECURE STUDENT ACCESS</small></span></div><span class="atrak-ext-access-encrypted"><i></i> فضای حساب محافظت‌شده</span></div>' +
+        '<section class="atrak-ext-access-hero"><div class="atrak-ext-access-hero-copy"><span class="atrak-ext-eyebrow">ATRAK · PRIVATE LEARNING SPACE</span><h1>مسیر آموزشی اختصاصی<br><em>از اترک آغاز می‌شود.</em></h1>' +
+        '<p>' + escapeHtml(studentName) + '، پروندهٔ آموزشی شما آماده است. برای ورود به منابع و ابزارهای اختصاصی، یکی از طرح‌های اشتراک را بررسی کنید.</p><div class="atrak-ext-access-profile-chips"><span>' + escapeHtml(grade) + '</span><span>' + escapeHtml(field) + '</span></div></div>' +
+        '<div class="atrak-ext-access-hero-mark" aria-hidden="true"><span class="ring ring-a"></span><span class="ring ring-b"></span><span class="shield">A</span><i>ATRAK</i></div></section>' +
+        '<div class="atrak-ext-access-status"><span class="status-symbol">◷</span><div><b>' + escapeHtml(message.title) + '</b><small>' + escapeHtml(message.body) + '</small></div><span class="atrak-ext-access-status-tag">وضعیت حساب</span></div>' +
+        '<section class="atrak-ext-access-includes"><div class="atrak-ext-access-includes-head"><span class="atrak-ext-eyebrow">WHAT IS INCLUDED</span><h2>یک فضای آموزشی یکپارچه، در یک اشتراک</h2></div>' +
+          '<div class="atrak-ext-access-includes-grid"><article><span>▤</span><div><b>کتابخانهٔ متناسب با پایه و رشته</b><small>منابع آموزشی هماهنگ با پروندهٔ تحصیلی</small></div></article>' +
+          '<article><span>▶</span><div><b>درس‌ها و محتوای چندرسانه‌ای</b><small>کتاب، جزوه و ویدئوهای منتشرشده</small></div></article>' +
+          '<article><span>✦</span><div><b>ابزارهای یادگیری هوشمند</b><small>تقویم، محاسبات و امکانات تعاملی</small></div></article>' +
+          '<article><span>↗</span><div><b>گزارش و همراهی آموزشی</b><small>پیگیری فعالیت‌ها و پشتیبانی حساب</small></div></article></div></section>' +
+        renderExternalPlanCards() +
         '<div class="atrak-ext-access-security-footer"><span class="lock">⌑</span><div><b>پرداخت امن در صفحهٔ رسمی درگاه</b><small>شمارهٔ کارت، CVV2، رمز پویا یا اطلاعات بانکی در اترک دریافت یا ذخیره نمی‌شود. وضعیت اشتراک تنها با پاسخ معتبر درگاه ثبت خواهد شد.</small></div></div>' +
         '<div class="atrak-ext-message" data-ext-message hidden aria-live="polite"></div>' +
-        '<div class="atrak-ext-access-actions">' +
-          '<button class="atrak-ext-secondary-action" type="button" data-ext-action="refresh-access">به‌روزرسانی وضعیت اشتراک <b>↻</b></button>' +
-          '<button class="atrak-ext-text-btn" type="button" data-ext-action="open-public-store">مشاهدهٔ خدمات اترک</button>' +
-          '<button class="atrak-ext-danger-action" type="button" data-ext-action="logout">خروج از حساب دانش‌آموزی</button>' +
-        '</div>' +
-      '</div>';
+        '<div class="atrak-ext-access-actions"><button class="atrak-ext-secondary-action" type="button" data-ext-action="refresh-access">به‌روزرسانی وضعیت اشتراک <b>↻</b></button>' +
+        '<button class="atrak-ext-text-btn" type="button" data-ext-action="open-public-store">مشاهدهٔ خدمات اترک</button><button class="atrak-ext-danger-action" type="button" data-ext-action="logout">خروج از حساب دانش‌آموزی</button></div></div>';
     updatePaymentReadinessUI();
   }
-
   function normalizeDisplayName(value) {
     return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   }
@@ -1342,13 +1359,20 @@
         return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">ATRAK STUDENT ACCESS</span><h1>دسترسی دانش‌آموز اترک</h1><p>ورود شما با حساب تأییدشدهٔ مدرسه انجام شده است.</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · OFFICIAL STUDENT</span><span class="atrak-ext-plan-icon">✓</span></div><h2>حساب رسمی دانش‌آموزی</h2><p>منابع، کتابخانهٔ درسی، آزمون‌ها و ابزارهای آموزشی از طریق داشبورد یکپارچه در دسترس شما قرار دارند.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>' + escapeHtml(profile.grade || 'تکمیل‌نشده') + '</b></span><span><small>رشته / شاخه</small><b>' + fieldText + '</b></span><span><small>وضعیت</small><b>تأییدشده</b></span></div></article>';
       }
       var isActiveMembership = state.serverAccessGranted === true && state.accessStatus === 'active';
-      var currentAmount = state.paymentPlan && Number(state.paymentPlan.amount_irr) > 0
-        ? new Intl.NumberFormat('fa-IR').format(Number(state.paymentPlan.amount_irr)) + ' ریال'
-        : 'پس از تعیین تعرفه اعلام می‌شود';
-      var externalSubscriptionAction = isActiveMembership
-        ? '<div class="atrak-ext-status-card is-active"><span class="status-symbol">✓</span><div><b>اشتراک تأییدشده و فعال</b><small>دسترسی آموزشی این حساب از سمت سرور تأیید شده است.</small></div></div>'
-        : '<div class="atrak-ext-payment-placeholder"><div><b>مبلغ طرح: <span data-payment-price>' + escapeHtml(currentAmount) + '</span></b><small data-payment-readiness>تا زمان پیکربندی درگاه، پرداخت غیرفعال است.</small></div><button type="button" data-ext-action="start-payment" disabled aria-disabled="true">پرداخت امن</button></div>';
-      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت دسترسی حساب دانش‌آموز آزاد شما</p></div><article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · STUDENT ACCESS</span><span class="atrak-ext-plan-icon">∞</span></div><h2>اشتراک دانش‌آموز آزاد</h2><p>وضعیت اشتراک و دسترسی فقط بر اساس اطلاعات تأییدشدهٔ سرور نمایش داده می‌شود.</p><div class="atrak-ext-plan-facts"><span><small>پایه</small><b>' + escapeHtml(profile.grade || '—') + '</b></span><span><small>رشته / شاخه</small><b>' + fieldText + '</b></span><span><small>وضعیت</small><b>' + (isActiveMembership ? 'فعال' : 'در انتظار تأیید') + '</b></span></div>' + externalSubscriptionAction + '<button type="button" class="atrak-ext-secondary-action" data-ext-action="refresh-payment-readiness">بررسی دوبارهٔ وضعیت درگاه ↻</button><button type="button" class="atrak-ext-secondary-action" data-ext-action="open-store">مشاهدهٔ خدمات و اشتراک‌های اترک ←</button><div class="atrak-ext-message" data-ext-message hidden></div></article>';
+      if (isActiveMembership) {
+        var activePlan = getPaymentPlan(state.membership && state.membership.plan_code);
+        var expiry = state.membership && state.membership.expires_at;
+        var expiryLabel = expiry ? new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'long',day:'numeric'}).format(new Date(expiry)) : 'مادام‌العمر';
+        return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>وضعیت اشتراک فعال حساب دانش‌آموز آزاد شما</p></div>' +
+          '<article class="atrak-ext-plan-card"><div class="atrak-ext-plan-top"><span class="atrak-ext-plan-tag">ATRAK · VERIFIED MEMBERSHIP</span><span class="atrak-ext-plan-icon">✓</span></div>' +
+          '<h2>' + escapeHtml(activePlan ? activePlan.title : (state.membership.plan_code || 'اشتراک اترک')) + '</h2><p>اشتراک شما از سمت سرور تأیید شده و دسترسی آموزشی حساب فعال است.</p>' +
+          '<div class="atrak-ext-plan-facts"><span><small>پایه</small><b>' + escapeHtml(profile.grade || '—') + '</b></span><span><small>رشته / شاخه</small><b>' + fieldText + '</b></span><span><small>اعتبار تا</small><b>' + escapeHtml(expiryLabel) + '</b></span></div>' +
+          '<div class="atrak-ext-status-card is-active"><span class="status-symbol">✓</span><div><b>اشتراک تأییدشده و فعال</b><small>امکانات آموزشی مطابق وضعیت اشتراک در دسترس است.</small></div></div>' +
+          '<button type="button" class="atrak-ext-secondary-action" data-ext-action="refresh-access">به‌روزرسانی وضعیت اشتراک ↻</button></article>';
+      }
+      return '<div class="atrak-ext-view-heading"><span class="atrak-ext-eyebrow">MEMBERSHIP</span><h1>اشتراک و خدمات</h1><p>طرح‌ها، مدت اعتبار و امکانات آموزشی حساب دانش‌آموز آزاد</p></div>' +
+        renderExternalPlanCards() + '<button type="button" class="atrak-ext-secondary-action" data-ext-action="refresh-payment-readiness">بررسی دوبارهٔ تعرفه و وضعیت درگاه ↻</button>' +
+        '<div class="atrak-ext-message" data-ext-message hidden></div>';
     }
     if (view === 'profile') {
       var extraProfileFields = state.accountType === 'external' ? renderExternalProfileFields(profile) : '';
@@ -1935,51 +1959,53 @@
     var main = document.getElementById('atrakExtMain');
     if (!main) return;
     var buttons = main.querySelectorAll('[data-ext-action="start-payment"]');
-    var ready = state.paymentReady === true;
     buttons.forEach(function (button) {
+      var code = button.getAttribute('data-plan-code') || '';
+      var plan = getPaymentPlan(code);
+      var ready = isPaymentPlanReady(plan);
+      var busy = state.paymentBusy && state.paymentIdempotencyPlanCode === code;
       button.disabled = !ready || state.paymentBusy;
       button.setAttribute('aria-disabled', (!ready || state.paymentBusy) ? 'true' : 'false');
-      button.textContent = state.paymentBusy
-        ? 'در حال اتصال به درگاه…'
-        : (ready ? 'پرداخت امن اشتراک' : 'پرداخت پس از اتصال درگاه فعال می‌شود');
+      button.textContent = busy ? 'در حال اتصال به درگاه…' : (ready ? 'پرداخت امن و فعال‌سازی' : (plan && plan.configured && !plan.is_active ? 'فعال‌سازی به‌زودی' : 'به‌زودی قابل خرید'));
+      var card = button.closest('.atrak-ext-tier-card');
+      if (card) card.classList.toggle('is-purchasable', ready);
     });
-    var price = main.querySelector('[data-payment-price]');
-    if (price) {
-      var amount = state.paymentPlan && Number(state.paymentPlan.amount_irr);
-      price.textContent = amount > 0
-        ? new Intl.NumberFormat('fa-IR').format(amount) + ' ریال'
-        : 'پس از تعیین تعرفه اعلام می‌شود';
-    }
+    main.querySelectorAll('[data-payment-price]').forEach(function (node) {
+      var plan = getPaymentPlan(node.getAttribute('data-payment-price'));
+      node.textContent = plan ? formatPlanPrice(plan) : 'تعرفه به‌زودی اعلام می‌شود';
+    });
     main.querySelectorAll('[data-payment-readiness]').forEach(function (node) {
-      node.textContent = message || (ready
-        ? 'درگاه و مبلغ طرح توسط سرور تأیید شده‌اند. پرداخت در صفحهٔ رسمی ارائه‌دهنده انجام می‌شود.'
-        : 'درگاه هنوز پیکربندی نشده است؛ هیچ سفارش یا پرداختی ایجاد نمی‌شود.');
+      var plan = getPaymentPlan(node.getAttribute('data-payment-readiness'));
+      var ready = isPaymentPlanReady(plan);
+      var status = ready ? 'این طرح آمادهٔ پرداخت امن است.' : (plan && plan.configured && !plan.is_active ? 'تعرفه ثبت شده؛ فعال‌سازی طرح هنوز انجام نشده است.' : 'تعرفه و درگاه پس از تأیید مدیریت فعال می‌شوند.');
+      node.textContent = message && !ready ? message : status;
       node.classList.toggle('is-ready', ready);
     });
+    state.paymentReady = getPaymentPlans().some(isPaymentPlanReady);
   }
 
   async function refreshPaymentReadiness(silent) {
     try {
-      var result = await getClient().functions.invoke('external-payment', {
-        body: { action: 'readiness' }
-      });
+      var result = await getClient().functions.invoke('external-payment', { body: { action: 'catalog' } });
       if (result.error) throw new Error(await getFunctionError(result.error));
       var data = result.data || {};
       state.paymentReadinessChecked = true;
-      state.paymentReady = data.ready === true;
-      state.paymentPlan = data.plan || null;
-      updatePaymentReadinessUI(data.message || '');
-      return state.paymentReady;
+      state.paymentProviderReady = data.provider_ready === true;
+      state.paymentPlans = Array.isArray(data.plans) && data.plans.length ? data.plans.filter(function (plan) { return plan && plan.is_visible !== false; }) : DEFAULT_PAYMENT_PLANS;
+      state.paymentPlan = getPaymentPlan('lifetime') || getPaymentPlans()[0] || null;
+      updatePaymentReadinessUI();
+      return getPaymentPlans().some(isPaymentPlanReady);
     } catch (error) {
       state.paymentReadinessChecked = true;
+      state.paymentProviderReady = false;
+      if (!Array.isArray(state.paymentPlans) || !state.paymentPlans.length) state.paymentPlans = DEFAULT_PAYMENT_PLANS;
       state.paymentReady = false;
-      state.paymentPlan = null;
-      updatePaymentReadinessUI('اتصال وضعیت پرداخت در دسترس نیست. درگاه غیرفعال باقی مانده است.');
+      state.paymentPlan = getPaymentPlan('lifetime');
+      updatePaymentReadinessUI('اتصال کاتالوگ پرداخت در دسترس نیست؛ خرید غیرفعال باقی می‌ماند.');
       if (!silent) showPaymentNotice(error.message || 'بررسی آمادگی درگاه انجام نشد.', 'error');
       return false;
     }
   }
-
   function removePaymentReturnParams() {
     try {
       var url = new URL(window.location.href);
@@ -2047,60 +2073,46 @@
     }
   }
 
-  async function startExternalPayment() {
+  async function startExternalPayment(planCode) {
+    var requestedCode = String(planCode || '').trim();
     if (state.accountType !== 'external' || state.paymentBusy) return;
-    if (state.paymentReady !== true) {
+    if (!/^[a-z0-9_-]{2,40}$/.test(requestedCode)) { showPaymentNotice('ابتدا یکی از طرح‌های معتبر اشتراک را انتخاب کنید.', 'error'); return; }
+    var plan = getPaymentPlan(requestedCode);
+    if (!isPaymentPlanReady(plan)) {
       await refreshPaymentReadiness(true);
-      if (state.paymentReady !== true) {
-        showPaymentNotice('درگاه یا مبلغ اشتراک هنوز از سمت مدیریت پیکربندی نشده است؛ هیچ مبلغی دریافت نمی‌شود.', 'info');
-        return;
-      }
+      plan = getPaymentPlan(requestedCode);
+      if (!isPaymentPlanReady(plan)) { showPaymentNotice('این طرح هنوز برای خرید فعال نشده است؛ تعرفه و درگاه باید ابتدا از سمت مدیریت نهایی شوند.', 'info'); return; }
     }
+    if (state.paymentIdempotencyPlanCode !== requestedCode) { state.paymentIdempotencyKey = ''; state.paymentIdempotencyPlanCode = requestedCode; }
     state.paymentBusy = true;
-    var button = document.querySelector('#atrakExtMain [data-ext-action="start-payment"]');
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'در حال بررسی آمادگی درگاه…';
-    }
+    updatePaymentReadinessUI();
     try {
-      if (!state.paymentIdempotencyKey) {
-        state.paymentIdempotencyKey = createPaymentIdempotencyKey();
-      }
+      if (!state.paymentIdempotencyKey) state.paymentIdempotencyKey = createPaymentIdempotencyKey();
       var result = await getClient().functions.invoke('external-payment', {
-        body: {
-          action: 'checkout_create',
-          plan_code: 'lifetime',
-          idempotency_key: state.paymentIdempotencyKey,
-          return_origin: window.location.origin
-        }
+        body: { action: 'checkout_create', plan_code: requestedCode, idempotency_key: state.paymentIdempotencyKey, return_origin: window.location.origin }
       });
       if (result.error) {
         var functionMessage = await getFunctionError(result.error);
-        showMessage(functionMessage || 'درگاه پرداخت هنوز تنظیم نشده است.', 'info');
-        state.paymentIdempotencyKey = '';
+        showPaymentNotice(functionMessage || 'درگاه پرداخت هنوز تنظیم نشده است.', 'info');
         return;
       }
       var data = result.data || {};
       if (data.ok !== true) {
-        showMessage(data.message || 'درگاه هنوز برای پرداخت آماده نیست.', 'info');
-        state.paymentIdempotencyKey = '';
+        state.paymentIdempotencyKey = ''; state.paymentIdempotencyPlanCode = '';
+        showPaymentNotice(data.message || 'این طرح هنوز برای پرداخت آماده نیست.', 'info');
         return;
       }
       var checkoutUrl = new URL(String(data.checkout_url || ''));
-      if (!data.checkout_url || checkoutUrl.protocol !== 'https:') {
-        throw new Error('نشانی امن درگاه دریافت نشد. پرداخت آغاز نشد.');
-      }
-      state.paymentIdempotencyKey = '';
+      if (!data.checkout_url || checkoutUrl.protocol !== 'https:') throw new Error('نشانی امن درگاه دریافت نشد. پرداخت آغاز نشد.');
+      state.paymentIdempotencyKey = ''; state.paymentIdempotencyPlanCode = '';
       window.location.assign(checkoutUrl.toString());
     } catch (error) {
-      state.paymentIdempotencyKey = '';
-      showMessage(error.message || 'آغاز پرداخت انجام نشد.', 'error');
+      showPaymentNotice(error.message || 'آغاز پرداخت انجام نشد.', 'error');
     } finally {
       state.paymentBusy = false;
       updatePaymentReadinessUI();
     }
   }
-
   async function handleClick(event) {
     var sitePageButton = event.target.closest('[data-ext-site-route]');
     if (sitePageButton) {
@@ -2147,7 +2159,11 @@
           state.draftName = '';
           state.pendingPaymentReturnOrder = '';
           state.paymentReady = false;
+          state.paymentProviderReady = false;
+          state.paymentPlans = DEFAULT_PAYMENT_PLANS;
           state.paymentPlan = null;
+          state.paymentIdempotencyKey = '';
+          state.paymentIdempotencyPlanCode = '';
           renderAuth('login', 'از حساب دانش‌آموزی خارج شدید.', 'success');
         }
         return;
@@ -2186,7 +2202,7 @@
       if (action === 'open-school-support') { openSitePage('support-center'); return; }
       if (action === 'refresh-access') { await loadProfile(); return; }
       if (action === 'refresh-payment-readiness') { await refreshPaymentReadiness(false); return; }
-      if (action === 'start-payment') { await startExternalPayment(); return; }
+      if (action === 'start-payment') { await startExternalPayment(actionButton.getAttribute('data-plan-code') || ''); return; }
       if (action === 'open-public-store') {
         closePortal();
         if (typeof window.navigateTo === 'function') window.navigateTo('store');
@@ -2313,7 +2329,7 @@
       section.innerHTML =
         '<div class="atrak-ext-home-preview-copy"><span class="atrak-ext-home-preview-kicker">ATRAK · STUDENT DASHBOARD</span>' +
         '<h2 id="atrakExtHomePreviewTitle">دانش‌آموز خارج از اترک هستی؟</h2>' +
-        '<p>پس از خرید و تأیید اشتراک، با حساب مستقل وارد فضای آموزشی و منابع اختصاصی خودت شو.</p></div>' +
+        '<p>طرح‌های اشتراک، مدت اعتبار و امکانات آموزشی را بررسی کن و پس از تأیید حساب، وارد فضای یادگیری اختصاصی اترک شو.</p></div>' +
         '<button type="button" class="atrak-ext-home-preview-button" aria-haspopup="dialog"><span>ورود مشترکان دانش‌آموز آزاد</span><b aria-hidden="true">←</b></button>';
       var button = section.querySelector('button');
       button.addEventListener('click', function () { openPortal(button); });
