@@ -1892,11 +1892,13 @@
       if (result.error) {
         var functionMessage = await getFunctionError(result.error);
         showMessage(functionMessage || 'درگاه پرداخت هنوز تنظیم نشده است.', 'info');
+        state.paymentIdempotencyKey = '';
         return;
       }
       var data = result.data || {};
       if (data.ok !== true) {
         showMessage(data.message || 'درگاه هنوز برای پرداخت آماده نیست.', 'info');
+        state.paymentIdempotencyKey = '';
         return;
       }
       var checkoutUrl = new URL(String(data.checkout_url || ''));
@@ -1906,6 +1908,7 @@
       state.paymentIdempotencyKey = '';
       window.location.assign(checkoutUrl.toString());
     } catch (error) {
+      state.paymentIdempotencyKey = '';
       showMessage(error.message || 'آغاز پرداخت انجام نشد.', 'error');
     } finally {
       state.paymentBusy = false;
