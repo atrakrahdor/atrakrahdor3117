@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_RETURN_URL = "https://atrak-rahedor.ir/";
+const ALLOWED_RETURN_URL = "https://atrakrahdor.github.io/atrakrahdor3117/";
 
 type ParsedPaymentCallback = {
   eventId: string;
