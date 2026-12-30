@@ -1,0 +1,166 @@
+
+create or replace function public.atrak_create_external_payment_order(
+  p_user_id uuid,
+  p_plan_code text,
+  p_provider text,
+  p_idempotency_key uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  v_plan private.external_student_payment_plans%rowtype;
+  v_profile public.external_student_profiles%rowtype;
+  v_membership public.external_student_memberships%rowtype;
+  v_order private.external_student_payment_orders%rowtype;
+  v_count integer;
+begin
+  if p_user_id is null or p_idempotency_key is null then
+    raise exception 'invalid_payment_request' using errcode = '22023';
+  end if;
+  if p_plan_code is null or p_plan_code !~ '^[a-z0-9_-]{2,40}$' then
+    raise exception 'invalid_payment_plan' using errcode = '22023';
+  end if;
+  if p_provider is null or char_length(p_provider) not between 2 and 40 then
+    raise exception 'invalid_payment_provider' using errcode = '22023';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
+  -- Expire stale orders before handling idempotency replays.
+  update private.external_student_payment_orders
+  set status = 'failed',
+      failure_code = 'checkout_expired',
+      failure_message = 'Checkout session expired before payment.',
+      updated_at = now()
+  where user_id = p_user_id
+    and plan_code = p_plan_code
+    and status in ('created','pending')
+    and expires_at is not null
+    and expires_at <= now();
+
+  select * into v_order
+  from private.external_student_payment_orders
+  where user_id = p_user_id
+    and idempotency_key = p_idempotency_key
+  limit 1;
+
+  if found then
+    if v_order.status in ('failed','refunded') then
+      raise exception 'idempotency_key_consumed' using errcode = '55000';
+    end if;
+    if v_order.status in ('created','pending') then
+      select * into v_membership
+      from public.external_student_memberships
+      where user_id = p_user_id
+      for update;
+      if found and v_membership.status = 'active'
+         and (v_membership.expires_at is null or v_membership.expires_at > now()) then
+        raise exception 'membership_already_active' using errcode = '55000';
+      end if;
+    end if;
+    return jsonb_build_object(
+      'order_id', v_order.id,
+      'amount_irr', v_order.amount_irr,
+      'currency_code', v_order.currency_code,
+      'status', v_order.status,
+      'checkout_url', v_order.checkout_url,
+      'expires_at', v_order.expires_at,
+      'reused', true
+    );
+  end if;
+
+  select * into v_plan
+  from private.external_student_payment_plans
+  where plan_code = p_plan_code
+  for share;
+
+  if not found or not v_plan.is_active or v_plan.amount_irr is null or v_plan.amount_irr <= 0 then
+    raise exception 'payment_plan_not_configured' using errcode = '55000';
+  end if;
+
+  select * into v_profile
+  from public.external_student_profiles
+  where user_id = p_user_id
+  for share;
+
+  if not found
+     or char_length(btrim(coalesce(v_profile.full_name, ''))) not between 3 and 80
+     or v_profile.grade not between 7 and 12
+     or v_profile.profile_completion_version < 2
+     or v_profile.guardian_consent_at is null
+     or v_profile.guardian_consent_version <> '2026-12-v1'
+     or (v_profile.grade <= 9 and v_profile.field_of_study <> 'عمومی')
+     or (v_profile.grade >= 10 and v_profile.field_of_study = 'عمومی') then
+    raise exception 'student_profile_incomplete' using errcode = '55000';
+  end if;
+
+  select * into v_membership
+  from public.external_student_memberships
+  where user_id = p_user_id
+  for update;
+
+  if found and v_membership.status = 'active'
+     and (v_membership.expires_at is null or v_membership.expires_at > now()) then
+    raise exception 'membership_already_active' using errcode = '55000';
+  end if;
+
+  select * into v_order
+  from private.external_student_payment_orders
+  where user_id = p_user_id
+    and plan_code = p_plan_code
+    and status in ('created','pending')
+    and (expires_at is null or expires_at > now())
+  order by created_at desc
+  limit 1;
+
+  if found then
+    return jsonb_build_object(
+      'order_id', v_order.id,
+      'amount_irr', v_order.amount_irr,
+      'currency_code', v_order.currency_code,
+      'status', v_order.status,
+      'checkout_url', v_order.checkout_url,
+      'expires_at', v_order.expires_at,
+      'reused', true
+    );
+  end if;
+
+  select count(*) into v_count
+  from private.external_student_payment_orders
+  where user_id = p_user_id
+    and created_at > now() - interval '1 hour';
+
+  if v_count >= 8 then
+    raise exception 'payment_rate_limit' using errcode = '54000';
+  end if;
+
+  insert into private.external_student_payment_orders (
+    user_id, plan_code, grade, field_of_study, provider, amount_irr,
+    currency_code, status, idempotency_key, expires_at,
+    request_payload, verification_payload, created_at, updated_at
+  ) values (
+    p_user_id, p_plan_code, v_profile.grade, v_profile.field_of_study,
+    lower(p_provider), v_plan.amount_irr, v_plan.currency_code, 'created',
+    p_idempotency_key, now() + interval '20 minutes',
+    jsonb_build_object('source','external-student-dashboard','schema_version',3),
+    '{}'::jsonb, now(), now()
+  )
+  returning * into v_order;
+
+  return jsonb_build_object(
+    'order_id', v_order.id,
+    'amount_irr', v_order.amount_irr,
+    'currency_code', v_order.currency_code,
+    'status', v_order.status,
+    'checkout_url', v_order.checkout_url,
+    'expires_at', v_order.expires_at,
+    'reused', false
+  );
+end;
+$$;
+
+revoke all on function public.atrak_create_external_payment_order(uuid,text,text,uuid) from public, anon, authenticated;
+grant execute on function public.atrak_create_external_payment_order(uuid,text,text,uuid) to service_role;
