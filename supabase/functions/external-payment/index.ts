@@ -255,31 +255,26 @@ Deno.serve(async (req: Request) => {
     const enabled = Deno.env.get("ATRAK_PAYMENT_ENABLED") === "true";
     const adapter = getPaymentProviderAdapter();
 
-    if (action === "readiness") {
-      const { data: plan, error: planError } = await admin.rpc(
-        "atrak_get_external_payment_plan_config",
-        { p_plan_code: "lifetime" },
-      );
-      if (planError) throw planError;
-      const ready = enabled && !!providerName && !!adapter &&
-        adapter.name === providerName && plan?.active === true &&
-        plan?.configured === true;
+    if (action === "catalog" || action === "readiness") {
+      const { data: plansData, error: plansError } = await admin.rpc("atrak_list_external_payment_plans");
+      if (plansError) throw plansError;
+      const plans = Array.isArray(plansData) ? plansData : [];
+      const providerReady = enabled && !!providerName && !!adapter && adapter.name === providerName;
+      const requestedPlanCode = String(body.plan_code || "");
+      const selectedPlan = requestedPlanCode
+        ? plans.find((item: any) => item.plan_code === requestedPlanCode) || null
+        : plans.find((item: any) => item.plan_code === "lifetime") || plans[0] || null;
+      const ready = providerReady && selectedPlan?.is_active === true && selectedPlan?.configured === true;
       return json(req, {
-        ok: true,
-        ready,
+        ok: true, ready, provider_ready: providerReady,
         provider_configured: !!providerName && !!adapter && adapter.name === providerName,
         payment_enabled: enabled,
-        plan_configured: plan?.configured === true && plan?.active === true,
-        plan: plan ? {
-          code: plan.plan_code || "lifetime",
-          amount_irr: plan.amount_irr ?? null,
-          currency_code: plan.currency_code || "IRR",
-        } : null,
+        plan_configured: selectedPlan?.configured === true && selectedPlan?.is_active === true,
+        plan: selectedPlan, plans,
         message: ready ? "درگاه آمادهٔ دریافت پرداخت است." :
-          "درگاه هنوز انتخاب و پیکربندی نشده است؛ هیچ تراکنشی ایجاد نمی‌شود.",
+          "درگاه یا تعرفهٔ این طرح هنوز برای خرید فعال نشده است؛ هیچ تراکنشی ایجاد نمی‌شود.",
       });
     }
-
     if (action === "order_status") {
       if (!isUuid(body.order_id)) return json(req, { ok: false, code: "invalid_order_id" }, 400);
       const { data, error } = await admin.rpc("atrak_get_external_payment_order", {
@@ -295,13 +290,14 @@ Deno.serve(async (req: Request) => {
       if (!isUuid(body.idempotency_key)) {
         return json(req, { ok: false, code: "invalid_idempotency_key" }, 400);
       }
-      if (body.plan_code !== "lifetime") {
+      const planCode = String(body.plan_code || "").trim();
+      if (!/^[a-z0-9_-]{2,40}$/.test(planCode)) {
         return json(req, { ok: false, code: "invalid_plan" }, 400);
       }
 
       const { data: plan, error: planError } = await admin.rpc(
         "atrak_get_external_payment_plan_config",
-        { p_plan_code: "lifetime" },
+        { p_plan_code: planCode },
       );
       if (planError) throw planError;
 
@@ -318,7 +314,7 @@ Deno.serve(async (req: Request) => {
         "atrak_create_external_payment_order",
         {
           p_user_id: user.id,
-          p_plan_code: "lifetime",
+          p_plan_code: planCode,
           p_provider: providerName,
           p_idempotency_key: body.idempotency_key,
         },
