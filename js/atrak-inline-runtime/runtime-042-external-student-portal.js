@@ -632,28 +632,28 @@
     var consentChecked = profile.guardian_consent_at ? ' checked' : '';
     return '' +
       '<div class="atrak-ext-form-section">' +
-        '<div class="atrak-ext-form-section-heading"><span>۰۲ · STUDENT DETAILS</span><b>مشخصات محل تحصیل</b><small>برای نمایش منابع و خدمات آموزشی متناسب با موقعیت تحصیلی</small></div>' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۲ · STUDENT DETAILS</span><b>مشخصات محل تحصیل</b><small>تمام موارد این بخش اختیاری‌اند و برای شخصی‌سازی داشبورد شما استفاده می‌شوند.</small></div>' +
         '<div class="atrak-ext-field-grid">' +
-          '<label class="atrak-ext-field"><span>استان محل تحصیل</span><select name="province" required>' + externalOptions(EXTERNAL_PROVINCES, profile.province, 'استان را انتخاب کنید') + '</select></label>' +
-          '<label class="atrak-ext-field"><span>شهر محل تحصیل</span><input name="city" type="text" maxlength="60" minlength="2" autocomplete="address-level2" required value="' + escapeHtml(profile.city || '') + '" placeholder="نام شهر"></label>' +
+          '<label class="atrak-ext-field"><span>استان محل تحصیل (اختیاری)</span><select name="province">' + externalOptions(EXTERNAL_PROVINCES, profile.province, 'استان را انتخاب کنید') + '</select></label>' +
+          '<label class="atrak-ext-field"><span>شهر محل تحصیل (اختیاری)</span><input name="city" type="text" maxlength="60" minlength="2" autocomplete="address-level2" value="' + escapeHtml(profile.city || '') + '" placeholder="نام شهر"></label>' +
           '<label class="atrak-ext-field"><span>نام مدرسه (اختیاری)</span><input name="school_name" type="text" maxlength="100" value="' + escapeHtml(profile.school_name || '') + '" placeholder="نام مدرسه"></label>' +
           '<label class="atrak-ext-field"><span>نوع مدرسه (اختیاری)</span><select name="school_type">' + externalOptions(EXTERNAL_SCHOOL_TYPES, profile.school_type, 'انتخاب نوع مدرسه') + '</select></label>' +
         '</div>' +
       '</div>' +
       '<div class="atrak-ext-form-section">' +
-        '<div class="atrak-ext-form-section-heading"><span>۰۳ · GUARDIAN CONTACT</span><b>اطلاعات والد یا سرپرست قانونی</b><small>برای هماهنگی امور آموزشی و پشتیبانی حساب</small></div>' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۳ · GUARDIAN CONTACT</span><b>اطلاعات والد یا سرپرست قانونی (اختیاری)</b><small>این اطلاعات اجباری نیست و فقط در صورت تمایل برای هماهنگی پشتیبانی حساب ثبت می‌شود.</small></div>' +
         '<div class="atrak-ext-field-grid">' +
-          '<label class="atrak-ext-field"><span>نام والد/سرپرست یا مسئول تماس</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" required value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل فرد پاسخ‌گو"></label>' +
-          '<label class="atrak-ext-field"><span>شمارهٔ همراه والد/سرپرست یا مسئول تماس</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
+          '<label class="atrak-ext-field"><span>نام والد/سرپرست یا مسئول تماس (اختیاری)</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل فرد پاسخ‌گو"></label>' +
+          '<label class="atrak-ext-field"><span>شمارهٔ همراه والد/سرپرست (اختیاری)</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
         '</div>' +
-        '<div class="atrak-ext-security-note"><b>دربارهٔ تأیید شماره</b><span>شماره فقط در پروندهٔ خصوصی حساب ذخیره می‌شود. تأیید پیامکی سرپرست هنوز به درگاه پیامک متصل نشده است؛ بنابراین شمارهٔ ثبت‌شده فعلاً تأییدشده محسوب نمی‌شود.</span></div>' +
-        '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم اطلاعات واردشده صحیح است؛ اگر دانش‌آموز زیر ۱۸ سال است، والد یا سرپرست قانونی از ایجاد حساب و استفاده از خدمات اترک آگاه است و موافقت دارد.</span></label>' +
+        '<div class="atrak-ext-security-note"><b>دربارهٔ تأیید شماره</b><span>در صورت ثبت شماره، فقط در پروندهٔ خصوصی حساب ذخیره می‌شود. تأیید پیامکی هنوز فعال نیست؛ بنابراین شمارهٔ واردشده تأییدشده محسوب نمی‌شود.</span></div>' +
+        '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم اطلاعات اصلی صحیح است و اگر دانش‌آموز زیر ۱۸ سال است، والد یا سرپرست قانونی از ایجاد حساب و استفاده از خدمات اترک آگاه است و موافقت دارد. (اجباری)</span></label>' +
       '</div>' +
       '<div class="atrak-ext-form-section">' +
-        '<div class="atrak-ext-form-section-heading"><span>۰۴ · LEARNING PREFERENCES</span><b>شخصی‌سازی مسیر یادگیری</b><small>برای پیشنهاد محتوا و ابزارهای آموزشی مناسب‌تر</small></div>' +
+        '<div class="atrak-ext-form-section-heading"><span>۰۴ · LEARNING PREFERENCES</span><b>شخصی‌سازی مسیر یادگیری (اختیاری)</b><small>انتخاب این موارد برای شخصی‌سازی داشبورد شماست و اجباری نیست.</small></div>' +
         '<div class="atrak-ext-field-grid">' +
-          '<label class="atrak-ext-field"><span>هدف اصلی از استفاده از اترک</span><select name="education_goal" required>' + externalOptions(EXTERNAL_EDUCATION_GOALS, profile.education_goal, 'هدف آموزشی را انتخاب کنید') + '</select></label>' +
-          '<label class="atrak-ext-field"><span>شیوهٔ یادگیری مورد علاقه</span><select name="learning_preference" required>' + externalOptions(EXTERNAL_LEARNING_PREFERENCES, profile.learning_preference, 'شیوهٔ یادگیری را انتخاب کنید') + '</select></label>' +
+          '<label class="atrak-ext-field"><span>هدف اصلی از استفاده از اترک (اختیاری)</span><select name="education_goal">' + externalOptions(EXTERNAL_EDUCATION_GOALS, profile.education_goal, 'هدف آموزشی را انتخاب کنید') + '</select></label>' +
+          '<label class="atrak-ext-field"><span>شیوهٔ یادگیری مورد علاقه (اختیاری)</span><select name="learning_preference">' + externalOptions(EXTERNAL_LEARNING_PREFERENCES, profile.learning_preference, 'شیوهٔ یادگیری را انتخاب کنید') + '</select></label>' +
         '</div>' +
       '</div>';
   }
@@ -676,12 +676,12 @@
         '<form class="atrak-ext-profile-form" data-ext-profile-form>' +
           '<div class="atrak-ext-form-section">' +
             '<div class="atrak-ext-form-section-heading"><span>۰۱ · ACADEMIC PROFILE</span><b>مشخصات دانش‌آموز</b><small>اطلاعات اصلی برای تنظیم محتوای درسی</small></div>' +
-            '<label class="atrak-ext-field"><span>نام و نام خانوادگی دانش‌آموز</span><input name="full_name" type="text" autocomplete="name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || state.draftName || '') + '" placeholder="نام کامل دانش‌آموز"></label>' +
+            '<label class="atrak-ext-field"><span>نام و نام خانوادگی دانش‌آموز (اجباری)</span><input name="full_name" type="text" autocomplete="name" minlength="3" maxlength="80" required value="' + escapeHtml(profile.full_name || state.draftName || '') + '" placeholder="نام کامل دانش‌آموز"></label>' +
             '<div class="atrak-ext-field-grid">' +
-              '<label class="atrak-ext-field"><span>پایهٔ تحصیلی</span><select name="grade" id="atrakExtGrade" required>' +
+              '<label class="atrak-ext-field"><span>پایهٔ تحصیلی (اجباری)</span><select name="grade" id="atrakExtGrade" required>' +
                 [7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (grade === n ? ' selected' : '') + '>پایهٔ ' + ['هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'][n-7] + '</option>'; }).join('') +
               '</select></label>' +
-              '<label class="atrak-ext-field"><span>رشته / شاخه</span><select name="field_of_study" id="atrakExtField"' + (grade <= 9 ? ' disabled' : '') + ' required>' + trackOptions(grade, field) + '</select></label>' +
+              '<label class="atrak-ext-field"><span>رشته / شاخه (اجباری)</span><select name="field_of_study" id="atrakExtField"' + (grade <= 9 ? ' disabled' : '') + ' required>' + trackOptions(grade, field) + '</select></label>' +
             '</div>' +
           '</div>' +
           (external ? renderExternalProfileFields(profile) : '') +
@@ -1757,28 +1757,43 @@
 
     var externalPayload = null;
     if (state.accountType === 'external') {
-      var province = String(data.get('province') || '');
-      var city = String(data.get('city') || '').trim().replace(/\s+/g, ' ');
+      var province = String(data.get('province') || '').trim();
+      var city = String(data.get('city') || '').trim().replace(/\\s+/g, ' ');
       var schoolType = String(data.get('school_type') || '');
-      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\s+/g, ' ');
+      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\\s+/g, ' ');
       var guardianMobile = normalizeIranianMobile(data.get('guardian_mobile'));
       var educationGoal = String(data.get('education_goal') || '');
       var learningPreference = String(data.get('learning_preference') || '');
-      if (!province) { showMessage('استان محل تحصیل را انتخاب کنید.', 'error'); return; }
-      if (city.length < 2 || city.length > 60) { showMessage('نام شهر باید بین ۲ تا ۶۰ نویسه باشد.', 'error'); return; }
-      if (guardianFullName.length < 3 || guardianFullName.length > 80) { showMessage('نام والد یا سرپرست را کامل وارد کنید.', 'error'); return; }
-      if (!/^09[0-9]{9}$/.test(guardianMobile)) { showMessage('شمارهٔ تماس باید ۱۱ رقم و با ۰۹ شروع شود.', 'error'); return; }
-      if (!educationGoal || !learningPreference) { showMessage('هدف و شیوهٔ یادگیری را انتخاب کنید.', 'error'); return; }
-      if (data.get('guardian_consent') !== 'yes') { showMessage('تأیید آگاهی و موافقت والد یا سرپرست قانونی لازم است.', 'error'); return; }
+
+      if ((province && !city) || (!province && city)) {
+        showMessage('برای شخصی‌سازی محل تحصیل، استان و شهر را با هم وارد کنید یا هر دو را خالی بگذارید.', 'error');
+        return;
+      }
+      if (province && city.length < 2) {
+        showMessage('نام شهر باید حداقل ۲ نویسه باشد.', 'error');
+        return;
+      }
+      if ((guardianFullName && !guardianMobile) || (!guardianFullName && guardianMobile)) {
+        showMessage('اطلاعات تماس سرپرست اختیاری است؛ برای ثبت آن، نام و شماره را با هم وارد کنید یا هر دو را خالی بگذارید.', 'error');
+        return;
+      }
+      if (guardianFullName && (guardianFullName.length < 3 || guardianFullName.length > 80)) {
+        showMessage('نام فرد پاسخ‌گو باید بین ۳ تا ۸۰ نویسه باشد.', 'error');
+        return;
+      }
+      if (guardianMobile && !/^09[0-9]{9}$/.test(guardianMobile)) {
+        showMessage('شمارهٔ تماس اختیاری باید ۱۱ رقم و با ۰۹ شروع شود.', 'error');
+        return;
+      }
       externalPayload = {
-        province: province,
-        city: city,
+        province: province || null,
+        city: city || null,
         school_type: schoolType || null,
-        guardian_full_name: guardianFullName,
-        guardian_mobile: guardianMobile,
-        guardian_consent: true,
-        education_goal: educationGoal,
-        learning_preference: learningPreference
+        guardian_full_name: guardianFullName || null,
+        guardian_mobile: guardianMobile || null,
+        guardian_consent: data.get('guardian_consent') === 'yes',
+        education_goal: educationGoal || null,
+        learning_preference: learningPreference || null
       };
     }
 
