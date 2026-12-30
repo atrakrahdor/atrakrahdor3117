@@ -15,6 +15,7 @@
     profile: null,
     membership: null,
     accessStatus: 'unknown',
+    serverAccessGranted: false,
     email: '',
     busy: false,
     currentView: 'overview',
@@ -186,6 +187,7 @@
     state.profile = null;
     state.membership = null;
     state.accessStatus = 'unknown';
+    state.serverAccessGranted = false;
     state.currentCourse = null;
     state.currentView = 'overview';
     showPortalLoading('در حال بررسی حساب دانش‌آموز آزاد…');
@@ -494,16 +496,19 @@
 
   async function loadProfile() {
     var main = document.getElementById('atrakExtMain');
-    if (main) main.innerHTML = '<div class="atrak-ext-loading"><span class="atrak-ext-spinner"></span><strong>در حال بارگذاری پروفایل آموزشی…</strong></div>';
+    if (main) main.innerHTML = '<div class="atrak-ext-loading"><span class="atrak-ext-spinner"></span><strong>در حال بررسی اشتراک و دسترسی آموزشی…</strong></div>';
     try {
       var data = await invokePortal({ action: 'profile_get' });
       state.accountType = 'external';
       state.profile = data.profile || null;
       state.membership = data.membership || null;
-      state.accessStatus = data.access_status || 'awaiting_payment';
+      state.serverAccessGranted = data.access_granted === true && data.access_status === 'active';
+      state.accessStatus = state.serverAccessGranted ? 'active' : (data.access_status || 'awaiting_payment');
       state.email = data.email || state.email;
       if (!state.profile) {
         renderOnboarding();
+      } else if (!externalAccessGranted()) {
+        renderExternalMembershipGate();
       } else {
         renderDashboard(viewLabels[state.requestedView] ? state.requestedView : (state.currentView || 'overview'));
         loadSharedCourseImages();
@@ -517,7 +522,61 @@
       } else {
         renderAuth('login', text || 'دریافت اطلاعات حساب انجام نشد.', 'error');
       }
+      return false;
     }
+  }
+
+  function externalAccessGranted() {
+    return state.accountType !== 'external' ||
+      (state.serverAccessGranted === true && state.accessStatus === 'active');
+  }
+
+  function renderExternalMembershipGate() {
+    state.currentView = 'subscription';
+    var main = document.getElementById('atrakExtMain');
+    if (!main) return;
+    var status = String(state.accessStatus || 'awaiting_payment');
+    var messages = {
+      awaiting_payment: {
+        title: 'اشتراک فعالی ثبت نشده است',
+        body: 'برای ورود به فضای آموزشی، خرید اشتراک و تأیید نهایی پرداخت در سامانه لازم است.'
+      },
+      suspended: {
+        title: 'اشتراک موقتاً غیرفعال است',
+        body: 'دسترسی این اشتراک تا بررسی یا رفع محدودیت از سوی مدیریت متوقف شده است.'
+      },
+      refunded: {
+        title: 'اشتراک بازپرداخت شده است',
+        body: 'به دلیل بازپرداخت وجه، دسترسی آموزشی این حساب فعال نیست.'
+      },
+      expired: {
+        title: 'اعتبار اشتراک پایان یافته است',
+        body: 'برای ادامهٔ استفاده از خدمات آموزشی، وضعیت اشتراک باید تمدید یا اصلاح شود.'
+      },
+      profile_mismatch: {
+        title: 'اطلاعات آموزشی نیاز به بررسی دارد',
+        body: 'پایه یا رشتهٔ پروفایل با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.'
+      }
+    };
+    var message = messages[status] || messages.awaiting_payment;
+    var profile = state.profile || {};
+    var grade = profile.grade ? 'پایهٔ ' + profile.grade : 'پایه ثبت نشده';
+    var field = profile.field_of_study || 'رشته ثبت نشده';
+    main.innerHTML =
+      '<div class="atrak-ext-onboard-wrap atrak-ext-access-gate" dir="rtl">' +
+        '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>MEMBERSHIP ACCESS</small></span></div>' +
+        '<div class="atrak-ext-confirm-icon" aria-hidden="true">⌑</div>' +
+        '<span class="atrak-ext-eyebrow">PAID MEMBERSHIP REQUIRED</span>' +
+        '<h1>ورود پس از فعال‌شدن اشتراک</h1>' +
+        '<p class="atrak-ext-muted">فضای آموزشی دانش‌آموزان خارج از مدرسه اترک فقط برای حساب‌هایی باز می‌شود که اشتراک معتبر و تأییدشده داشته باشند.</p>' +
+        '<div class="atrak-ext-status-card is-pending"><span class="status-symbol">◷</span><div><b>' + escapeHtml(message.title) + '</b><small>' + escapeHtml(message.body) + '</small></div></div>' +
+        '<div class="atrak-ext-profile-note"><b>پروفایل این حساب</b><span>' + escapeHtml(grade + ' · ' + field) + '</span></div>' +
+        '<div class="atrak-ext-info-box">فعال‌سازی فقط با ثبت اشتراک «فعال» و تأیید پرداخت در سمت سرور انجام می‌شود؛ ثبت‌نام یا ورود با ایمیل به‌تنهایی دسترسی آموزشی ایجاد نمی‌کند.</div>' +
+        '<button class="atrak-ext-primary" type="button" data-ext-action="open-public-store"><span>مشاهدهٔ طرح‌های اشتراک</span><b>←</b></button>' +
+        '<button class="atrak-ext-secondary-action" type="button" data-ext-action="refresh-access">بررسی مجدد وضعیت اشتراک <b>↻</b></button>' +
+        '<button class="atrak-ext-danger-action" type="button" data-ext-action="logout">خروج از حساب دانش‌آموزی</button>' +
+        '<p class="atrak-ext-privacy-note">توجه: درگاه پرداخت این بخش در نسخهٔ فعلی هنوز فعال نشده است؛ تا اتصال درگاه و تأیید واقعی پرداخت، هیچ اشتراکی به‌صورت خودکار فعال نخواهد شد.</p>' +
+      '</div>';
   }
 
   function normalizeDisplayName(value) {
@@ -855,6 +914,7 @@
   }
 
   function openCourseLibrary(course, category, questionGroup, chapter) {
+    if (!externalAccessGranted()) { renderExternalMembershipGate(); return; }
     if (!course) return;
     state.libraryReturnView = state.currentView === 'resources' ? 'resources' : 'courses';
     state.currentCourse = course;
@@ -895,6 +955,7 @@
     return limit && text.length > limit ? text.slice(0, limit).trim() + '…' : text;
   }
   function openSitePage(route, title) {
+    if (!externalAccessGranted()) { renderExternalMembershipGate(); return false; }
     var page = embeddedSitePages.find(function (item) { return item.route === String(route || ''); });
     if (!page) return false;
     state.sitePageReturnView = state.currentView || 'overview';
@@ -911,6 +972,7 @@
   }
 
   function openDashboardFeatureTab(feature) {
+    if (!externalAccessGranted()) { renderExternalMembershipGate(); return false; }
     var allowed = ['ai','calendar','age','calculator','math-center','lab','route','support','consultation','notifications'];
     if (allowed.indexOf(String(feature || '')) < 0) return false;
     launchDashboardFeature(String(feature));
@@ -1399,6 +1461,7 @@
   }
 
   function renderDashboard(view) {
+    if (!externalAccessGranted()) { renderExternalMembershipGate(); return; }
     state.currentView = viewLabels[view] ? view : 'overview';
     var main = document.getElementById('atrakExtMain');
     if (!main) return;
@@ -1468,6 +1531,7 @@
   }
 
   function launchDashboardFeature(feature) {
+    if (!externalAccessGranted()) { renderExternalMembershipGate(); return; }
     window.setTimeout(function () {
       try {
         if (feature === 'ai') {
@@ -1629,9 +1693,13 @@
         state.accessStatus = saved.access_status || 'awaiting_payment';
       }
       state.draftName = fullName;
-      loadSharedCourseImages();
-      renderDashboard('overview');
-      loadDashboardNews(true);
+      if (state.accountType === 'school' || externalAccessGranted()) {
+        loadSharedCourseImages();
+        renderDashboard('overview');
+        loadDashboardNews(true);
+      } else {
+        renderExternalMembershipGate();
+      }
     } catch (error) {
       showMessage(error.message || 'ذخیرهٔ پروفایل انجام نشد.', 'error');
     } finally {
@@ -1717,6 +1785,17 @@
       }
       if (action === 'close-nav') { setMobileNavOpen(false); return; }
       if (action === 'open-school-support') { openSitePage('support-center'); return; }
+      if (action === 'refresh-access') { await loadProfile(); return; }
+      if (action === 'open-public-store') {
+        closePortal();
+        if (typeof window.navigateTo === 'function') window.navigateTo('store');
+        else {
+          var storeUrl = new URL(window.location.href);
+          storeUrl.searchParams.set('page', 'store');
+          window.location.assign(storeUrl.toString());
+        }
+        return;
+      }
       if (action === 'open-store') { openSitePage('store'); return; }
       if (action === 'open-support') { openSitePage('support-center'); return; }
       if (action === 'close') {
@@ -1833,8 +1912,8 @@
       section.innerHTML =
         '<div class="atrak-ext-home-preview-copy"><span class="atrak-ext-home-preview-kicker">ATRAK · STUDENT DASHBOARD</span>' +
         '<h2 id="atrakExtHomePreviewTitle">دانش‌آموز خارج از اترک هستی؟</h2>' +
-        '<p>با حساب مستقل وارد داشبورد آموزشی خودت شو یا حساب دانش‌آموزی بساز؛ همهٔ منابع و امکانات در یک محیط.</p></div>' +
-        '<button type="button" class="atrak-ext-home-preview-button" aria-haspopup="dialog"><span>ورود / ساخت حساب دانش‌آموز آزاد</span><b aria-hidden="true">←</b></button>';
+        '<p>پس از خرید و تأیید اشتراک، با حساب مستقل وارد فضای آموزشی و منابع اختصاصی خودت شو.</p></div>' +
+        '<button type="button" class="atrak-ext-home-preview-button" aria-haspopup="dialog"><span>ورود مشترکان دانش‌آموز آزاد</span><b aria-hidden="true">←</b></button>';
       var button = section.querySelector('button');
       button.addEventListener('click', function () { openPortal(button); });
     }
