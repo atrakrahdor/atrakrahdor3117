@@ -4509,32 +4509,8 @@ async function supabaseAdminSignIn(email, password) {
         throw error;
     }
 
-    // مدیر باید MFA را تکمیل کند؛ تا قبل از تکمیل عامل دوم، حالت مدیریت باز نمی‌شود.
-    try {
-        if (typeof window.atrakAdminMfaAfterPassword !== 'function') {
-            throw new Error('ماژول تأیید دومرحله‌ای مدیریت بارگذاری نشده است. صفحه را تازه‌سازی کنید.');
-        }
-        const mfaSession = await window.atrakAdminMfaAfterPassword({
-            access_token: accessToken,
-            refresh_token: data.refresh_token || '',
-            user_id: data.user.id
-        });
-        if (!mfaSession || !mfaSession.access_token) {
-            throw new Error('تأیید دومرحله‌ای کامل نشد.');
-        }
-        accessToken = mfaSession.access_token;
-        try { sessionStorage.setItem('atrak_admin_refresh_token', mfaSession.refresh_token || data.refresh_token || ''); } catch (e) {}
-    } catch (mfaError) {
-        try {
-            await fetch(SUPABASE_URL + '/auth/v1/logout', {
-                method: 'POST',
-                headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken }
-            });
-        } catch (ignore) {}
-        throw mfaError;
-    }
-
-    // توکن فقط پس از تکمیل MFA در نشست مدیریت نگهداری می‌شود.
+    // ورود مدیریت پس از تأیید عضویت؛ نشست معمولی Supabase نگهداری می‌شود.
+    try { if (data.refresh_token) sessionStorage.setItem('atrak_admin_refresh_token', data.refresh_token); } catch (e) {}
     atrakAdminAccessToken = accessToken;
     try { sessionStorage.setItem('atrak_admin_access_token', accessToken); } catch (e) {}
     return data.user;
@@ -4592,13 +4568,6 @@ async function restoreSupabaseAdminSession() {
                 const user = response.ok ? await response.json() : null;
                 if (!user?.id) throw new Error('session');
                 await verifySupabaseAdminMembership(user.id, token);
-                if (typeof window.atrakAdminMfaResume === 'function') {
-                    const mfaSession = await window.atrakAdminMfaResume(token, refreshToken, user.id);
-                    if (mfaSession && mfaSession.access_token) {
-                        token = mfaSession.access_token;
-                        refreshToken = mfaSession.refresh_token || refreshToken;
-                    }
-                }
                 atrakAdminAccessToken = token;
                 try { sessionStorage.setItem('atrak_admin_access_token', token); if (refreshToken) sessionStorage.setItem('atrak_admin_refresh_token', refreshToken); } catch (ignore) {}
                 toggleAdmin(true);
