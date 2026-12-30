@@ -4495,7 +4495,7 @@ async function supabaseAdminSignIn(email, password) {
         throw new Error('پاسخ سرویس ورود کامل دریافت نشد. این خطا به معنی اشتباه‌بودن ایمیل یا رمز عبور نیست؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');
     }
 
-    const accessToken = data.access_token;
+    let accessToken = data.access_token;
     try {
         // ورود تنها پس از تأیید رکورد admins موفق محسوب می‌شود.
         await verifySupabaseAdminMembership(data.user.id, accessToken);
@@ -4505,11 +4505,36 @@ async function supabaseAdminSignIn(email, password) {
             headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken }
         }); } catch (ignore) {}
         atrakAdminAccessToken = '';
-        try { sessionStorage.removeItem('atrak_admin_access_token'); } catch (ignore) {}
+        try { sessionStorage.removeItem('atrak_admin_access_token'); sessionStorage.removeItem('atrak_admin_refresh_token'); } catch (ignore) {}
         throw error;
     }
 
-    // توکن پیش از تأیید عضویت در فهرست مدیران ذخیره نمی‌شود.
+    // مدیر باید MFA را تکمیل کند؛ تا قبل از تکمیل عامل دوم، حالت مدیریت باز نمی‌شود.
+    try {
+        if (typeof window.atrakAdminMfaAfterPassword !== 'function') {
+            throw new Error('ماژول تأیید دومرحله‌ای مدیریت بارگذاری نشده است. صفحه را تازه‌سازی کنید.');
+        }
+        const mfaSession = await window.atrakAdminMfaAfterPassword({
+            access_token: accessToken,
+            refresh_token: data.refresh_token || '',
+            user_id: data.user.id
+        });
+        if (!mfaSession || !mfaSession.access_token) {
+            throw new Error('تأیید دومرحله‌ای کامل نشد.');
+        }
+        accessToken = mfaSession.access_token;
+        try { sessionStorage.setItem('atrak_admin_refresh_token', mfaSession.refresh_token || data.refresh_token || ''); } catch (e) {}
+    } catch (mfaError) {
+        try {
+            await fetch(SUPABASE_URL + '/auth/v1/logout', {
+                method: 'POST',
+                headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken }
+            });
+        } catch (ignore) {}
+        throw mfaError;
+    }
+
+    // توکن فقط پس از تکمیل MFA در نشست مدیریت نگهداری می‌شود.
     atrakAdminAccessToken = accessToken;
     try { sessionStorage.setItem('atrak_admin_access_token', accessToken); } catch (e) {}
     return data.user;
@@ -4543,7 +4568,7 @@ async function checkAdminCode() {
 async function supabaseAdminSignOut() {
             const token = atrakAdminAccessToken;
             atrakAdminAccessToken = '';
-            try { sessionStorage.removeItem('atrak_admin_access_token'); } catch (e) {}
+            try { sessionStorage.removeItem('atrak_admin_access_token'); sessionStorage.removeItem('atrak_admin_refresh_token'); } catch (e) {}
             if (token && isCloudStorageConfigured()) {
                 try {
                     await fetch(SUPABASE_URL + '/auth/v1/logout', {
@@ -4557,7 +4582,8 @@ async function supabaseAdminSignOut() {
 
 async function restoreSupabaseAdminSession() {
             let token = '';
-            try { token = sessionStorage.getItem('atrak_admin_access_token') || ''; } catch (e) {}
+            let refreshToken = '';
+            try { token = sessionStorage.getItem('atrak_admin_access_token') || ''; refreshToken = sessionStorage.getItem('atrak_admin_refresh_token') || ''; } catch (e) {}
             if (!token) return;
             try {
                 const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
@@ -4566,11 +4592,19 @@ async function restoreSupabaseAdminSession() {
                 const user = response.ok ? await response.json() : null;
                 if (!user?.id) throw new Error('session');
                 await verifySupabaseAdminMembership(user.id, token);
+                if (typeof window.atrakAdminMfaResume === 'function') {
+                    const mfaSession = await window.atrakAdminMfaResume(token, refreshToken, user.id);
+                    if (mfaSession && mfaSession.access_token) {
+                        token = mfaSession.access_token;
+                        refreshToken = mfaSession.refresh_token || refreshToken;
+                    }
+                }
                 atrakAdminAccessToken = token;
+                try { sessionStorage.setItem('atrak_admin_access_token', token); if (refreshToken) sessionStorage.setItem('atrak_admin_refresh_token', refreshToken); } catch (ignore) {}
                 toggleAdmin(true);
             } catch (e) {
                 atrakAdminAccessToken = '';
-                try { sessionStorage.removeItem('atrak_admin_access_token'); } catch (ignore) {}
+                try { sessionStorage.removeItem('atrak_admin_access_token'); sessionStorage.removeItem('atrak_admin_refresh_token'); } catch (ignore) {}
             }
         }
 
@@ -6329,6 +6363,18 @@ if (!window.lmsLoginEscapeHandlerBound) {
         let targetIconSvgElement = null;
 
         let atrakAdminAccessToken = '';
+        // Allow the separately loaded MFA module to replace the in-memory admin session safely.
+        window.atrakReplaceAdminSession = function (session) {
+            const nextAccess = String(session && session.access_token || '').trim();
+            const nextRefresh = String(session && session.refresh_token || '').trim();
+            if (!nextAccess) throw new Error('توکن نشست مدیریت معتبر نیست.');
+            atrakAdminAccessToken = nextAccess;
+            try {
+                sessionStorage.setItem('atrak_admin_access_token', nextAccess);
+                if (nextRefresh) sessionStorage.setItem('atrak_admin_refresh_token', nextRefresh);
+            } catch (e) {}
+            return true;
+        };
 
         /* PREVIEW BUILD: temporary sample images inserted in the five announcement slides. */
         const defaultImages = {
@@ -22244,9 +22290,7 @@ function getSupabaseWriteHeaders() {
     let accessToken = '';
     try {
         accessToken = String(
-            typeof atrakAdminAccessToken !== 'undefined'
-                ? atrakAdminAccessToken
-                : sessionStorage.getItem('atrak_admin_access_token') || ''
+            (typeof atrakAdminAccessToken !== 'undefined' && atrakAdminAccessToken) || sessionStorage.getItem('atrak_admin_access_token') || ''
         ).trim();
     } catch (e) {}
 
