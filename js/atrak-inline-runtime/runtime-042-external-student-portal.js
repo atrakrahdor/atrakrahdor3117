@@ -592,7 +592,7 @@
   }
 
   function normalizeDisplayName(value) {
-    return String(value || '').trim().replace(/\\s+/g, ' ').slice(0, 80);
+    return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   }
 
   function trackOptions(grade, selected) {
@@ -624,7 +624,7 @@
     return String(value || '')
       .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
       .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
-      .replace(/[\\s-]/g, '');
+      .replace(/[\s-]/g, '');
   }
 
   function renderExternalProfileFields(profile) {
@@ -643,11 +643,11 @@
       '<div class="atrak-ext-form-section">' +
         '<div class="atrak-ext-form-section-heading"><span>۰۳ · GUARDIAN CONTACT</span><b>اطلاعات والد یا سرپرست قانونی</b><small>برای هماهنگی امور آموزشی و پشتیبانی حساب</small></div>' +
         '<div class="atrak-ext-field-grid">' +
-          '<label class="atrak-ext-field"><span>نام و نام خانوادگی سرپرست</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" required value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل والد یا سرپرست"></label>' +
-          '<label class="atrak-ext-field"><span>شماره همراه سرپرست</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" pattern="09[0-9]{9}" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
+          '<label class="atrak-ext-field"><span>نام والد/سرپرست یا مسئول تماس</span><input name="guardian_full_name" type="text" minlength="3" maxlength="80" autocomplete="name" required value="' + escapeHtml(profile.guardian_full_name || '') + '" placeholder="نام کامل فرد پاسخ‌گو"></label>' +
+          '<label class="atrak-ext-field"><span>شمارهٔ همراه والد/سرپرست یا مسئول تماس</span><input name="guardian_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" minlength="11" pattern="09[0-9]{9}" required value="' + escapeHtml(profile.guardian_mobile || '') + '" placeholder="09123456789"></label>' +
         '</div>' +
         '<div class="atrak-ext-security-note"><b>دربارهٔ تأیید شماره</b><span>شماره فقط در پروندهٔ خصوصی حساب ذخیره می‌شود. تأیید پیامکی سرپرست هنوز به درگاه پیامک متصل نشده است؛ بنابراین شمارهٔ ثبت‌شده فعلاً تأییدشده محسوب نمی‌شود.</span></div>' +
-        '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم والد یا سرپرست قانونی از ایجاد این حساب، ثبت اطلاعات آموزشی و استفاده از خدمات اترک آگاه است و با آن موافقت دارد.</span></label>' +
+        '<label class="atrak-ext-consent atrak-ext-guardian-consent"><input type="checkbox" name="guardian_consent" value="yes" required' + consentChecked + '><span>تأیید می‌کنم اطلاعات واردشده صحیح است؛ اگر دانش‌آموز زیر ۱۸ سال است، والد یا سرپرست قانونی از ایجاد حساب و استفاده از خدمات اترک آگاه است و موافقت دارد.</span></label>' +
       '</div>' +
       '<div class="atrak-ext-form-section">' +
         '<div class="atrak-ext-form-section-heading"><span>۰۴ · LEARNING PREFERENCES</span><b>شخصی‌سازی مسیر یادگیری</b><small>برای پیشنهاد محتوا و ابزارهای آموزشی مناسب‌تر</small></div>' +
@@ -1739,7 +1739,7 @@
     var grade = Number(data.get('grade'));
     var field = String(data.get('field_of_study') || '');
     var fullName = normalizeDisplayName(data.get('full_name'));
-    var schoolName = String(data.get('school_name') || (state.profile && state.profile.school_name) || '').trim().replace(/\\s+/g, ' ').slice(0, 100);
+    var schoolName = String(data.get('school_name') || (state.profile && state.profile.school_name) || '').trim().replace(/\s+/g, ' ').slice(0, 100);
 
     if (fullName.length < 3 || fullName.length > 80) {
       showMessage('نام و نام خانوادگی را کامل وارد کنید.', 'error');
@@ -1758,16 +1758,16 @@
     var externalPayload = null;
     if (state.accountType === 'external') {
       var province = String(data.get('province') || '');
-      var city = String(data.get('city') || '').trim().replace(/\\s+/g, ' ');
+      var city = String(data.get('city') || '').trim().replace(/\s+/g, ' ');
       var schoolType = String(data.get('school_type') || '');
-      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\\s+/g, ' ');
+      var guardianFullName = String(data.get('guardian_full_name') || '').trim().replace(/\s+/g, ' ');
       var guardianMobile = normalizeIranianMobile(data.get('guardian_mobile'));
       var educationGoal = String(data.get('education_goal') || '');
       var learningPreference = String(data.get('learning_preference') || '');
       if (!province) { showMessage('استان محل تحصیل را انتخاب کنید.', 'error'); return; }
       if (city.length < 2 || city.length > 60) { showMessage('نام شهر باید بین ۲ تا ۶۰ نویسه باشد.', 'error'); return; }
       if (guardianFullName.length < 3 || guardianFullName.length > 80) { showMessage('نام والد یا سرپرست را کامل وارد کنید.', 'error'); return; }
-      if (!/^09[0-9]{9}$/.test(guardianMobile)) { showMessage('شمارهٔ همراه سرپرست باید ۱۱ رقم و با ۰۹ شروع شود.', 'error'); return; }
+      if (!/^09[0-9]{9}$/.test(guardianMobile)) { showMessage('شمارهٔ تماس باید ۱۱ رقم و با ۰۹ شروع شود.', 'error'); return; }
       if (!educationGoal || !learningPreference) { showMessage('هدف و شیوهٔ یادگیری را انتخاب کنید.', 'error'); return; }
       if (data.get('guardian_consent') !== 'yes') { showMessage('تأیید آگاهی و موافقت والد یا سرپرست قانونی لازم است.', 'error'); return; }
       externalPayload = {
