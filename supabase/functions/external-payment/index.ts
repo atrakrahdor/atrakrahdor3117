@@ -78,9 +78,21 @@ function parseKeyList(raw: string | undefined): string[] {
 }
 
 function getSecretKey(): string {
-  const direct = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (direct) return direct;
-  return parseKeyList(Deno.env.get("SUPABASE_SECRET_KEYS"))[0] || "";
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (legacy) return legacy;
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS") || "";
+  if (!raw) return "";
+  try {
+    const value = JSON.parse(raw);
+    if (typeof value === "string") return value;
+    if (value && typeof value === "object" &&
+        typeof (value as Record<string, unknown>).default === "string") {
+      return String((value as Record<string, unknown>).default);
+    }
+  } catch {
+    return "";
+  }
+  return "";
 }
 
 function hasValidApiKey(req: Request): boolean {
@@ -135,13 +147,32 @@ function isUuid(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+function isVerifiedProviderPayment(
+  verification: PaymentVerification,
+  expectedAmountIrr: number,
+): boolean {
+  return verification.paid === true &&
+    typeof verification.providerReference === "string" &&
+    verification.providerReference.trim().length >= 1 &&
+    verification.providerReference.length <= 180 &&
+    Number.isSafeInteger(verification.amountIrr) &&
+    Number(verification.amountIrr) === expectedAmountIrr;
+}
+
 function callbackUrl(): string {
   const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
   return base ? base + "/functions/v1/external-payment-webhook" : "";
 }
 
-function frontendReturnUrl(orderId: string): string {
-  const url = new URL("https://atrakrahdor.github.io/atrakrahdor3117/");
+function frontendReturnUrl(orderId: string, requestedOrigin: string): string {
+  const allowed = new Map<string, string>([
+    ["https://atrakrahdor.github.io", "/atrakrahdor3117/"],
+    ["https://atrak-rahedor.ir", "/"],
+    ["https://www.atrak-rahedor.ir", "/"],
+  ]);
+  const fallbackOrigin = "https://atrakrahdor.github.io";
+  const origin = allowed.has(requestedOrigin) ? requestedOrigin : fallbackOrigin;
+  const url = new URL(allowed.get(origin) || "/atrakrahdor3117/", origin);
   url.searchParams.set("payment_return", "1");
   url.searchParams.set("payment_order", orderId);
   return url.toString();
@@ -293,8 +324,25 @@ Deno.serve(async (req: Request) => {
         },
       );
       if (createError) throw createError;
+      if (created?.status === "verified") {
+        return json(req, {
+          ok: false,
+          code: "payment_already_verified",
+          message: "این سفارش قبلاً با موفقیت تأیید شده است.",
+        }, 409);
+      }
+      if (created?.status === "failed" || created?.status === "refunded") {
+        return json(req, {
+          ok: false,
+          code: "idempotency_key_consumed",
+          message: "این درخواست پرداخت قابل استفادهٔ مجدد نیست؛ صفحه را تازه‌سازی و دوباره تلاش کنید.",
+        }, 409);
+      }
       if (created?.checkout_url && created?.status === "pending") {
         return json(req, { ok: true, order_id: created.order_id, checkout_url: created.checkout_url });
+      }
+      if (created?.status !== "created") {
+        return json(req, { ok: false, code: "invalid_order_state" }, 409);
       }
 
       await recordAttempt(admin, created.order_id, providerName, "checkout_create", "started");
@@ -306,7 +354,7 @@ Deno.serve(async (req: Request) => {
           amountIrr: Number(created.amount_irr),
           currencyCode: "IRR",
           callbackUrl: callback,
-          returnUrl: frontendReturnUrl(created.order_id),
+          returnUrl: frontendReturnUrl(created.order_id, String(body.return_origin || "")),
         });
         const checkoutUrl = new URL(checkout.checkoutUrl);
         if (checkoutUrl.protocol !== "https:" ||
@@ -350,7 +398,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "verify_return") {
-      if (!isUuid(body.order_id) || typeof body.authority !== "string") {
+      if (!isUuid(body.order_id) || typeof body.authority !== "string" ||
+          body.authority.trim().length < 1 || body.authority.length > 180) {
         return json(req, { ok: false, code: "invalid_return_data" }, 400);
       }
       if (!enabled || !providerName || !adapter || adapter.name !== providerName) {
@@ -370,15 +419,9 @@ Deno.serve(async (req: Request) => {
         authority: order.provider_authority,
         expectedAmountIrr: Number(order.amount_irr),
       });
-      if (!verification.paid || !verification.providerReference ||
-          Number(verification.amountIrr) !== Number(order.amount_irr)) {
-        await admin.rpc("atrak_mark_external_payment_failed", {
-          p_order_id: order.order_id,
-          p_provider: providerName,
-          p_error_code: "provider_verification_failed",
-          p_http_status: 200,
-        });
-        await recordAttempt(admin, order.order_id, providerName, "payment_verify", "rejected", "provider_verification_failed", 200);
+      if (!isVerifiedProviderPayment(verification, Number(order.amount_irr))) {
+        // Keep a potentially pending order open; do not poison it with a transient negative response.
+        await recordAttempt(admin, order.order_id, providerName, "payment_verify", "rejected", "provider_not_confirmed", 200);
         return json(req, { ok: false, code: "payment_not_verified" }, 409);
       }
 
@@ -388,8 +431,12 @@ Deno.serve(async (req: Request) => {
           p_order_id: order.order_id,
           p_provider: providerName,
           p_provider_reference: verification.providerReference,
-          p_verified_amount_irr: Math.trunc(Number(verification.amountIrr)),
-          p_verification_payload: verification.receipt || {},
+          p_verified_amount_irr: Number(verification.amountIrr),
+          p_verification_payload: {
+            verification_method: "server_provider_api",
+            provider: providerName,
+            currency_code: order.currency_code,
+          },
         },
       );
       if (finalizeError) throw finalizeError;
