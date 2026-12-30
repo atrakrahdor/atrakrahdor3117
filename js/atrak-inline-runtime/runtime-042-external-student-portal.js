@@ -38,7 +38,12 @@
     schoolUser: null,
     requestedView: 'overview',
     paymentBusy: false,
-    paymentIdempotencyKey: ''
+    paymentIdempotencyKey: '',
+    paymentReady: false,
+    paymentReadinessChecked: false,
+    paymentPlan: null,
+    pendingPaymentReturnOrder: '',
+    paymentReturnBusy: false
   };
 
   function escapeHtml(value) {
@@ -509,15 +514,19 @@
       state.serverAccessGranted = data.access_granted === true && data.access_status === 'active';
       state.accessStatus = state.serverAccessGranted ? 'active' : (data.access_status || 'awaiting_payment');
       state.email = data.email || state.email;
+
       if (!state.profile || !state.profileComplete) {
         renderOnboarding();
       } else if (!externalAccessGranted()) {
         renderExternalMembershipGate();
+        await refreshPaymentReadiness(true);
       } else {
         renderDashboard(viewLabels[state.requestedView] ? state.requestedView : (state.currentView || 'overview'));
         loadSharedCourseImages();
         loadDashboardNews(true);
+        await refreshPaymentReadiness(true);
       }
+      if (state.pendingPaymentReturnOrder) await processPaymentReturn();
       return true;
     } catch (error) {
       state.serverAccessGranted = false;
@@ -545,7 +554,7 @@
     var messages = {
       awaiting_payment: {
         title: 'اشتراک فعالی ثبت نشده است',
-        body: 'برای ورود به فضای آموزشی، خرید اشتراک و تأیید نهایی پرداخت در سامانه لازم است.'
+        body: 'برای ورود به فضای آموزشی، ابتدا اشتراک معتبر تهیه و پرداخت آن در سامانه تأیید می‌شود.'
       },
       suspended: {
         title: 'اشتراک موقتاً غیرفعال است',
@@ -557,40 +566,83 @@
       },
       expired: {
         title: 'اعتبار اشتراک پایان یافته است',
-        body: 'برای ادامهٔ استفاده از خدمات آموزشی، وضعیت اشتراک باید تمدید یا اصلاح شود.'
+        body: 'اعتبار اشتراک پایان یافته و وضعیت آن باید تمدید یا اصلاح شود.'
       },
       profile_mismatch: {
         title: 'اطلاعات آموزشی نیاز به بررسی دارد',
-        body: 'پایه یا رشتهٔ پروفایل با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.'
+        body: 'پایه یا رشتهٔ پرونده با اطلاعات ثبت‌شده در اشتراک یکسان نیست. برای اصلاح با پشتیبانی اترک هماهنگ کنید.'
       },
       payment_unverified: {
         title: 'تأیید پرداخت در سامانه پیدا نشد',
-        body: 'وضعیت اشتراک به‌تنهایی کافی نیست؛ سفارش پرداخت باید از سمت سرور با شناسهٔ پیگیری معتبر تأیید شده باشد.'
+        body: 'اشتراک فقط پس از تأیید سفارش و شمارهٔ پیگیری در سمت سرور فعال می‌شود.'
       },
       profile_incomplete: {
         title: 'پروندهٔ آموزشی کامل نیست',
-        body: 'برای فعال‌شدن دسترسی، اطلاعات الزامی پرونده و تأیید سرپرست باید تکمیل شود.'
+        body: 'اطلاعات الزامی پرونده و تأیید آگاهی سرپرست باید تکمیل شود.'
       }
     };
     var message = messages[status] || messages.awaiting_payment;
     var profile = state.profile || {};
     var grade = profile.grade ? 'پایهٔ ' + profile.grade : 'پایه ثبت نشده';
     var field = profile.field_of_study || 'رشته ثبت نشده';
+    var studentName = profile.full_name || state.draftName || 'دانش‌آموز';
+    var price = state.paymentPlan && Number(state.paymentPlan.amount_irr) > 0
+      ? new Intl.NumberFormat('fa-IR').format(Number(state.paymentPlan.amount_irr)) + ' ریال'
+      : 'پس از تعیین تعرفه اعلام می‌شود';
+
     main.innerHTML =
       '<div class="atrak-ext-onboard-wrap atrak-ext-access-gate" dir="rtl">' +
-        '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>MEMBERSHIP ACCESS</small></span></div>' +
-        '<div class="atrak-ext-confirm-icon" aria-hidden="true">⌑</div>' +
-        '<span class="atrak-ext-eyebrow">PAID MEMBERSHIP REQUIRED</span>' +
-        '<h1>ورود پس از فعال‌شدن اشتراک</h1>' +
-        '<p class="atrak-ext-muted">فضای آموزشی دانش‌آموزان خارج از مدرسه اترک فقط برای حساب‌هایی باز می‌شود که اشتراک معتبر و تأییدشده داشته باشند.</p>' +
-        '<div class="atrak-ext-status-card is-pending"><span class="status-symbol">◷</span><div><b>' + escapeHtml(message.title) + '</b><small>' + escapeHtml(message.body) + '</small></div></div>' +
-        '<div class="atrak-ext-profile-note"><b>پروفایل این حساب</b><span>' + escapeHtml(grade + ' · ' + field) + '</span></div>' +
-        '<div class="atrak-ext-info-box">فعال‌سازی فقط با ثبت اشتراک «فعال» و تأیید پرداخت در سمت سرور انجام می‌شود؛ ثبت‌نام یا ورود با ایمیل به‌تنهایی دسترسی آموزشی ایجاد نمی‌کند.</div>' +
-        '<button class="atrak-ext-primary" type="button" data-ext-action="open-public-store"><span>مشاهدهٔ طرح‌های اشتراک</span><b>←</b></button>' +
-        '<button class="atrak-ext-secondary-action" type="button" data-ext-action="refresh-access">بررسی مجدد وضعیت اشتراک <b>↻</b></button>' +
-        '<button class="atrak-ext-danger-action" type="button" data-ext-action="logout">خروج از حساب دانش‌آموزی</button>' +
-        '<p class="atrak-ext-privacy-note">توجه: درگاه پرداخت این بخش در نسخهٔ فعلی هنوز فعال نشده است؛ تا اتصال درگاه و تأیید واقعی پرداخت، هیچ اشتراکی به‌صورت خودکار فعال نخواهد شد.</p>' +
+        '<div class="atrak-ext-access-topline">' +
+          '<div class="atrak-ext-onboard-brand"><span class="atrak-ext-brand-mark">A</span><span><b>ATRAK</b><small>SECURE STUDENT ACCESS</small></span></div>' +
+          '<span class="atrak-ext-access-encrypted"><i></i> فضای حساب محافظت‌شده</span>' +
+        '</div>' +
+        '<section class="atrak-ext-access-hero">' +
+          '<div class="atrak-ext-access-hero-copy">' +
+            '<span class="atrak-ext-eyebrow">ATRAK · PRIVATE LEARNING SPACE</span>' +
+            '<h1>مسیر آموزشی اختصاصی<br><em>از اترک آغاز می‌شود.</em></h1>' +
+            '<p>' + escapeHtml(studentName) + '، پروندهٔ آموزشی شما آماده است. برای ورود به منابع و ابزارهای اختصاصی، وضعیت اشتراک باید تأیید شود.</p>' +
+            '<div class="atrak-ext-access-profile-chips"><span>' + escapeHtml(grade) + '</span><span>' + escapeHtml(field) + '</span></div>' +
+          '</div>' +
+          '<div class="atrak-ext-access-hero-mark" aria-hidden="true"><span class="ring ring-a"></span><span class="ring ring-b"></span><span class="shield">A</span><i>ATRAK</i></div>' +
+        '</section>' +
+        '<div class="atrak-ext-access-status">' +
+          '<span class="status-symbol">◷</span>' +
+          '<div><b>' + escapeHtml(message.title) + '</b><small>' + escapeHtml(message.body) + '</small></div>' +
+          '<span class="atrak-ext-access-status-tag">وضعیت حساب</span>' +
+        '</div>' +
+        '<div class="atrak-ext-access-grid">' +
+          '<section class="atrak-ext-access-benefits">' +
+            '<div class="atrak-ext-access-section-head"><span>۰۱ · STUDENT BENEFITS</span><b>پس از تأیید اشتراک</b></div>' +
+            '<div class="atrak-ext-access-benefit"><span>▤</span><div><b>کتابخانهٔ متناسب با پایه و رشته</b><small>منابع و محتوای آموزشی هماهنگ با پروندهٔ تحصیلی</small></div></div>' +
+            '<div class="atrak-ext-access-benefit"><span>◎</span><div><b>ابزارها و مسیر یادگیری شخصی</b><small>دسترسی به امکانات آموزشی حساب دانش‌آموزی</small></div></div>' +
+            '<div class="atrak-ext-access-benefit"><span>↗</span><div><b>گزارش و پیگیری فعالیت‌ها</b><small>نمایش امکانات حساب پس از فعال‌سازی قطعی</small></div></div>' +
+            '<div class="atrak-ext-access-profile-foot"><span>پروندهٔ فعلی</span><b>' + escapeHtml(grade + ' · ' + field) + '</b></div>' +
+          '</section>' +
+          '<section class="atrak-ext-access-payment">' +
+            '<div class="atrak-ext-access-section-head"><span>۰۲ · SECURE CHECKOUT</span><b>اشتراک دانش‌آموز آزاد</b></div>' +
+            '<div class="atrak-ext-access-price-label">مبلغ طرح</div>' +
+            '<div class="atrak-ext-access-price" data-payment-price>' + escapeHtml(price) + '</div>' +
+            '<div class="atrak-ext-access-price-sub">واحد مبالغ در سامانهٔ اترک: ریال</div>' +
+            '<div class="atrak-ext-access-divider"></div>' +
+            '<div class="atrak-ext-access-security-points">' +
+              '<span><i>✓</i> تأیید پرداخت از سمت سرور</span>' +
+              '<span><i>✓</i> عدم ذخیرهٔ اطلاعات کارت در اترک</span>' +
+              '<span><i>✓</i> فعال‌سازی فقط پس از تأیید واقعی</span>' +
+            '</div>' +
+            '<button class="atrak-ext-access-pay-button" type="button" data-ext-action="start-payment" disabled aria-disabled="true">در حال بررسی وضعیت درگاه… <b>←</b></button>' +
+            '<div class="atrak-ext-access-readiness" data-payment-readiness aria-live="polite">وضعیت اتصال درگاه در حال بررسی است.</div>' +
+            '<button class="atrak-ext-access-refresh" type="button" data-ext-action="refresh-payment-readiness">بررسی دوبارهٔ آمادگی پرداخت</button>' +
+          '</section>' +
+        '</div>' +
+        '<div class="atrak-ext-access-security-footer"><span class="lock">⌑</span><div><b>پرداخت امن در صفحهٔ رسمی درگاه</b><small>شمارهٔ کارت، CVV2، رمز پویا یا اطلاعات بانکی در اترک دریافت یا ذخیره نمی‌شود. وضعیت اشتراک تنها با پاسخ معتبر درگاه ثبت خواهد شد.</small></div></div>' +
+        '<div class="atrak-ext-message" data-ext-message hidden aria-live="polite"></div>' +
+        '<div class="atrak-ext-access-actions">' +
+          '<button class="atrak-ext-secondary-action" type="button" data-ext-action="refresh-access">به‌روزرسانی وضعیت اشتراک <b>↻</b></button>' +
+          '<button class="atrak-ext-text-btn" type="button" data-ext-action="open-public-store">مشاهدهٔ خدمات اترک</button>' +
+          '<button class="atrak-ext-danger-action" type="button" data-ext-action="logout">خروج از حساب دانش‌آموزی</button>' +
+        '</div>' +
       '</div>';
+    updatePaymentReadinessUI();
   }
 
   function normalizeDisplayName(value) {
@@ -1855,12 +1907,11 @@
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
       return window.crypto.randomUUID();
     }
-    var bytes = new Uint8Array(16);
-    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+      throw new Error('مرورگر امکان تولید شناسهٔ امن برای درخواست پرداخت را ندارد.');
     }
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
     bytes[6] = (bytes[6] & 15) | 64;
     bytes[8] = (bytes[8] & 63) | 128;
     var hex = Array.prototype.map.call(bytes, function (b) {
@@ -1870,8 +1921,131 @@
       hex.slice(16,20) + '-' + hex.slice(20);
   }
 
+  function updatePaymentReadinessUI(message) {
+    var main = document.getElementById('atrakExtMain');
+    if (!main) return;
+    var buttons = main.querySelectorAll('[data-ext-action="start-payment"]');
+    var ready = state.paymentReady === true;
+    buttons.forEach(function (button) {
+      button.disabled = !ready || state.paymentBusy;
+      button.setAttribute('aria-disabled', (!ready || state.paymentBusy) ? 'true' : 'false');
+      button.textContent = state.paymentBusy
+        ? 'در حال اتصال به درگاه…'
+        : (ready ? 'پرداخت امن اشتراک' : 'پرداخت پس از اتصال درگاه فعال می‌شود');
+    });
+    var price = main.querySelector('[data-payment-price]');
+    if (price) {
+      var amount = state.paymentPlan && Number(state.paymentPlan.amount_irr);
+      price.textContent = amount > 0
+        ? new Intl.NumberFormat('fa-IR').format(amount) + ' ریال'
+        : 'پس از تعیین تعرفه اعلام می‌شود';
+    }
+    main.querySelectorAll('[data-payment-readiness]').forEach(function (node) {
+      node.textContent = message || (ready
+        ? 'درگاه و مبلغ طرح توسط سرور تأیید شده‌اند. پرداخت در صفحهٔ رسمی ارائه‌دهنده انجام می‌شود.'
+        : 'درگاه هنوز پیکربندی نشده است؛ هیچ سفارش یا پرداختی ایجاد نمی‌شود.');
+      node.classList.toggle('is-ready', ready);
+    });
+  }
+
+  async function refreshPaymentReadiness(silent) {
+    try {
+      var result = await getClient().functions.invoke('external-payment', {
+        body: { action: 'readiness' }
+      });
+      if (result.error) throw new Error(await getFunctionError(result.error));
+      var data = result.data || {};
+      state.paymentReadinessChecked = true;
+      state.paymentReady = data.ready === true;
+      state.paymentPlan = data.plan || null;
+      updatePaymentReadinessUI(data.message || '');
+      return state.paymentReady;
+    } catch (error) {
+      state.paymentReadinessChecked = true;
+      state.paymentReady = false;
+      state.paymentPlan = null;
+      updatePaymentReadinessUI('اتصال وضعیت پرداخت در دسترس نیست. درگاه غیرفعال باقی مانده است.');
+      if (!silent) showPaymentNotice(error.message || 'بررسی آمادگی درگاه انجام نشد.', 'error');
+      return false;
+    }
+  }
+
+  function removePaymentReturnParams() {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('payment_return');
+      url.searchParams.delete('payment_order');
+      window.history.replaceState({}, '', url.toString());
+    } catch (error) {}
+  }
+
+  function showPaymentNotice(message, type) {
+    var main = document.getElementById('atrakExtMain');
+    if (!main) return;
+    var notice = main.querySelector('[data-payment-return-notice]');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.setAttribute('data-payment-return-notice', 'true');
+      notice.className = 'atrak-ext-message';
+      main.insertBefore(notice, main.firstChild);
+    }
+    notice.className = 'atrak-ext-message is-' + (type || 'info') + ' atrak-ext-payment-return-notice';
+    notice.textContent = message || '';
+  }
+
+  async function processPaymentReturn() {
+    if (!state.pendingPaymentReturnOrder || state.paymentReturnBusy) return;
+    state.paymentReturnBusy = true;
+    try {
+      var result = await invokePortal({
+        action: 'order_status',
+        order_id: state.pendingPaymentReturnOrder
+      });
+      var order = result.order || {};
+      if (order.status === 'verified') {
+        state.pendingPaymentReturnOrder = '';
+        removePaymentReturnParams();
+        var fresh = await invokePortal({ action: 'profile_get' });
+        state.profile = fresh.profile || null;
+        state.profileComplete = fresh.profile_complete === true;
+        state.membership = fresh.membership || null;
+        state.serverAccessGranted = fresh.access_granted === true && fresh.access_status === 'active';
+        state.accessStatus = state.serverAccessGranted ? 'active' : (fresh.access_status || 'awaiting_payment');
+        if (!state.profile || !state.profileComplete) {
+          renderOnboarding();
+        } else if (!externalAccessGranted()) {
+          renderExternalMembershipGate();
+        } else {
+          renderDashboard(viewLabels[state.requestedView] ? state.requestedView : 'overview');
+          loadSharedCourseImages();
+          loadDashboardNews(true);
+        }
+        showPaymentNotice('پرداخت توسط سرور تأیید شد. وضعیت اشتراک حساب شما به‌روزرسانی شد.', 'success');
+        return;
+      }
+      if (order.status === 'failed' || order.status === 'refunded') {
+        state.pendingPaymentReturnOrder = '';
+        removePaymentReturnParams();
+        showPaymentNotice('این سفارش با وضعیت «' + String(order.status) + '» خاتمه یافته است. برای بررسی بیشتر با پشتیبانی اترک تماس بگیرید.', 'warning');
+        return;
+      }
+      showPaymentNotice('بازگشت از صفحهٔ پرداخت دریافت شد؛ هنوز تأیید قطعی از درگاه نرسیده است. چند لحظه بعد وضعیت اشتراک را دوباره بررسی کنید.', 'info');
+    } catch (error) {
+      showPaymentNotice(error.message || 'بررسی نتیجهٔ پرداخت انجام نشد. دوباره وضعیت را بررسی کنید.', 'warning');
+    } finally {
+      state.paymentReturnBusy = false;
+    }
+  }
+
   async function startExternalPayment() {
     if (state.accountType !== 'external' || state.paymentBusy) return;
+    if (state.paymentReady !== true) {
+      await refreshPaymentReadiness(true);
+      if (state.paymentReady !== true) {
+        showPaymentNotice('درگاه یا مبلغ اشتراک هنوز از سمت مدیریت پیکربندی نشده است؛ هیچ مبلغی دریافت نمی‌شود.', 'info');
+        return;
+      }
+    }
     state.paymentBusy = true;
     var button = document.querySelector('#atrakExtMain [data-ext-action="start-payment"]');
     if (button) {
@@ -1886,7 +2060,8 @@
         body: {
           action: 'checkout_create',
           plan_code: 'lifetime',
-          idempotency_key: state.paymentIdempotencyKey
+          idempotency_key: state.paymentIdempotencyKey,
+          return_origin: window.location.origin
         }
       });
       if (result.error) {
@@ -1902,7 +2077,7 @@
         return;
       }
       var checkoutUrl = new URL(String(data.checkout_url || ''));
-      if (checkoutUrl.protocol !== 'https:') {
+      if (!data.checkout_url || checkoutUrl.protocol !== 'https:') {
         throw new Error('نشانی امن درگاه دریافت نشد. پرداخت آغاز نشد.');
       }
       state.paymentIdempotencyKey = '';
@@ -2001,6 +2176,7 @@
       if (action === 'close-nav') { setMobileNavOpen(false); return; }
       if (action === 'open-school-support') { openSitePage('support-center'); return; }
       if (action === 'refresh-access') { await loadProfile(); return; }
+      if (action === 'refresh-payment-readiness') { await refreshPaymentReadiness(false); return; }
       if (action === 'start-payment') { await startExternalPayment(); return; }
       if (action === 'open-public-store') {
         closePortal();
@@ -2184,7 +2360,12 @@
     installStudentNavigationBridge();
     var params = new URLSearchParams(window.location.search);
     state.requestedView = params.get('student-view') || 'overview';
-    if (params.get('student-dashboard') === '1') {
+    var returnedOrder = params.get('payment_order') || '';
+    if (params.get('payment_return') === '1' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(returnedOrder)) {
+      state.pendingPaymentReturnOrder = returnedOrder;
+      openPortal(null);
+    } else if (params.get('student-dashboard') === '1') {
       openUnifiedStudentDashboard(null, params.get('student-account') || 'auto');
     } else if (isLegacyStudentRoute(params.get('page')) && params.get('student-frame') !== '1') {
       try {
