@@ -136,3 +136,46 @@
 @media (prefers-reduced-motion: reduce) {
   #atrakSchoolStatusRoot .atrak-school-status-trigger { transition: none; }
 }
+
+/* Explicit high-contrast palette for the light/day theme.
+   The header itself is pale in day mode, so the status control must use dark text. */
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger {
+  color: #542047 !important;
+  background: #f7e8f2 !important;
+  border-color: #e9bfd8 !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger.is-open,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger.is-open {
+  color: #145d3d !important;
+  background: #e2f5e9 !important;
+  border-color: #a9ddbf !important;
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger.is-closed,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger.is-closed {
+  color: #8d2457 !important;
+  background: #fde8f1 !important;
+  border-color: #efb9d1 !important;
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger.is-unknown,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger.is-unknown {
+  color: #60476d !important;
+  background: #f0eaf4 !important;
+  border-color: #d8c8e1 !important;
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger .atrak-school-status-dot,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger .atrak-school-status-dot {
+  background: #795d80;
+  box-shadow: 0 0 0 3px rgba(92,55,107,.12);
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger.is-open .atrak-school-status-dot,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger.is-open .atrak-school-status-dot {
+  background: #218653;
+  box-shadow: 0 0 0 3px rgba(33,134,83,.14);
+}
+html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger.is-closed .atrak-school-status-dot,
+body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger.is-closed .atrak-school-status-dot {
+  background: #bf3f79;
+  box-shadow: 0 0 0 3px rgba(191,63,121,.14);
+}
