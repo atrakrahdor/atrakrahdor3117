@@ -341,20 +341,22 @@
   }
   async function initializeSupport() {
     var modal = el('chatModal');
-    if (!modal || modal.dataset.atrakChatV44 === '1') return;
-    modal.dataset.atrakChatV44 = '1';
-    ensureToolbar(modal, 'support');
-    ensureHistoryDrawer(modal, 'support');
-    try {
-      await openConversation('support', false);
-    } catch (e) {}
-    var box = el('chatMessages');
-    if (box && !box.dataset.atrakChatRetryBound) {
-      box.dataset.atrakChatRetryBound = '1';
-      box.addEventListener('click', function (event) {
-        var retry = event.target.closest('[data-retry-message]');
-        if (retry) retrySupportMessage(retry.getAttribute('data-retry-message'));
-      });
+    if (!modal) return;
+    if (modal.dataset.atrakChatV44 !== '1') {
+      modal.dataset.atrakChatV44 = '1';
+      ensureToolbar(modal, 'support');
+      ensureHistoryDrawer(modal, 'support');
+      var box = el('chatMessages');
+      if (box && !box.dataset.atrakChatRetryBound) {
+        box.dataset.atrakChatRetryBound = '1';
+        box.addEventListener('click', function (event) {
+          var retry = event.target.closest('[data-retry-message]');
+          if (retry) retrySupportMessage(retry.getAttribute('data-retry-message'));
+        });
+      }
+    }
+    if (isPanelOpen(modal) && !state.supportConversation) {
+      try { await openConversation('support', false); } catch (e) {}
     }
     if (!state.supportPoll) {
       state.supportPoll = window.setInterval(function () {
@@ -482,21 +484,22 @@
   }
   async function initializeConsultation() {
     var modal = el('consultationModal');
-    if (!modal || modal.dataset.atrakChatV44 === '1') return;
-    modal.dataset.atrakChatV44 = '1';
-    ensureToolbar(modal, 'consultation');
-    ensureHistoryDrawer(modal, 'consultation');
-    try { await ensureConsultConversation(false); } catch (e) {}
-    scheduleTranscriptSync();
+    if (!modal) return;
+    if (modal.dataset.atrakChatV44 !== '1') {
+      modal.dataset.atrakChatV44 = '1';
+      ensureToolbar(modal, 'consultation');
+      ensureHistoryDrawer(modal, 'consultation');
+    }
+    if (isPanelOpen(modal) && !state.consultationConversation) {
+      try { await ensureConsultConversation(false); } catch (e) {}
+    }
+    if (state.consultationConversation) scheduleTranscriptSync();
   }
+  var legacyStartConsultation = null;
   async function startNewConsultation() {
     try {
-      if (typeof window.startNewAtrakConsultationRequest === 'function' && !window.__atrakChatV44StartingNew) {
-        window.__atrakChatV44StartingNew = true;
-        window.startNewAtrakConsultationRequest();
-        window.__atrakChatV44StartingNew = false;
-      }
-    } catch (e) { window.__atrakChatV44StartingNew = false; }
+      if (typeof legacyStartConsultation === 'function') legacyStartConsultation.call(window);
+    } catch (e) {}
     try { await ensureConsultConversation(true); }
     catch (error) { setNotice(el('consultationModal'), error.message, true); }
     scheduleTranscriptSync();
@@ -576,14 +579,29 @@
     wrapToggle('toggleChatModal', 'support');
     wrapToggle('toggleConsultationModal', 'consultation');
     if (typeof window.startNewAtrakConsultationRequest === 'function' && !window.startNewAtrakConsultationRequest.__atrakV44Wrapped) {
-      var oldStart = window.startNewAtrakConsultationRequest;
+      legacyStartConsultation = window.startNewAtrakConsultationRequest;
       var newStart = function () {
-        var result = oldStart.apply(this, arguments);
-        window.setTimeout(function () { startNewConsultation(); }, 30);
+        var result = legacyStartConsultation.apply(this, arguments);
+        state.consultationConversation = null;
+        window.setTimeout(function () {
+          ensureConsultConversation(true).then(syncConsultationTranscript).catch(function (error) {
+            setNotice(el('consultationModal'), error.message || 'گفت‌وگوی جدید ساخته نشد.', true);
+          });
+        }, 50);
         return result;
       };
       newStart.__atrakV44Wrapped = true;
       window.startNewAtrakConsultationRequest = newStart;
+      var controls = el('form-chat-controls');
+      if (controls && !controls.dataset.atrakNewBound) {
+        controls.dataset.atrakNewBound = '1';
+        controls.addEventListener('click', function (event) {
+          if (event.target.closest('#fc-new-request')) {
+            state.consultationConversation = null;
+            window.setTimeout(function () { ensureConsultConversation(true).then(syncConsultationTranscript).catch(function () {}); }, 80);
+          }
+        }, true);
+      }
     }
   }
 
@@ -596,6 +614,8 @@
     if (authClient && authClient.auth && typeof authClient.auth.onAuthStateChange === 'function') {
       authClient.auth.onAuthStateChange(function () {
         state.identity = null;
+        state.supportConversation = null;
+        state.consultationConversation = null;
         if (isPanelOpen(el('chatModal'))) initializeSupport();
         if (isPanelOpen(el('consultationModal'))) initializeConsultation();
       });
