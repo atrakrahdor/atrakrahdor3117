@@ -1,0 +1,121 @@
+/* Atrak comprehensive website guide — editorial, responsive and theme-aware */
+.atrak-site-guide,
+.atrak-guide-home-entry { direction: rtl; font-family: var(--font-family,'Vazirmatn',Tahoma,sans-serif); }
+.atrak-site-guide { width: min(1180px, calc(100% - 30px)); margin: 18px auto 42px; color: var(--text-color,#32143c); }
+.atrak-guide-hero {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  min-height: 205px; overflow: hidden; padding: clamp(22px,4vw,42px);
+  border: 1px solid rgba(195,91,164,.20); border-radius: 26px;
+  background: radial-gradient(circle at 6% 0%,rgba(237,130,194,.18),transparent 35%),linear-gradient(115deg,#fff8fc 0%,#fff 48%,#f6f0ff 100%);
+  box-shadow: 0 12px 34px rgba(103,45,105,.07);
+}
+.atrak-guide-hero-copy { position: relative; z-index: 2; max-width: 800px; }
+.atrak-guide-kicker,.atrak-guide-eyebrow,.atrak-guide-home-entry-copy>span { display: inline-block; color: #a04491; font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+.atrak-guide-hero h1 { margin: 8px 0 9px; color: #431846; font-size: clamp(25px,4vw,38px); font-weight: 950; line-height: 1.45; }
+.atrak-guide-hero p { max-width: 760px; margin: 0; color: #765b7a; font-size: 14px; line-height: 2.1; }
+.atrak-guide-hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 17px; color: #845b83; font-size: 11px; }
+.atrak-guide-hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.atrak-guide-hero-meta i { width: 6px; height: 6px; border-radius: 50%; background: #cf65a8; }
+.atrak-guide-hero-mark { position: relative; flex: 0 0 150px; width: 150px; height: 150px; display: grid; place-items: center; }
+.atrak-guide-orbit { position: absolute; inset: 10px; border: 1px solid rgba(190,91,170,.24); border-radius: 50%; transform: rotate(-28deg) scaleX(.72); }
+.atrak-guide-orbit.orbit-two { inset: 0; transform: rotate(52deg) scaleX(.72); border-color: rgba(128,89,192,.22); }
+.atrak-guide-book-mark { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 23px; color: #fff; font-size: 43px; font-weight: 800; background: linear-gradient(145deg,#dc3c98,#8050ca); box-shadow: 0 13px 30px rgba(167,65,153,.23); }
+.atrak-guide-layout { display: grid; grid-template-columns: 225px minmax(0,1fr); gap: 22px; align-items: start; margin-top: 22px; }
+.atrak-guide-index { position: sticky; top: 16px; display: grid; gap: 4px; padding: 15px 12px; border: 1px solid rgba(190,108,168,.16); border-radius: 18px; background: rgba(255,255,255,.74); box-shadow: 0 8px 24px rgba(90,38,100,.045); }
+.atrak-guide-index-title { display: flex; flex-direction: column; gap: 2px; padding: 0 9px 10px; margin-bottom: 3px; border-bottom: 1px solid rgba(175,116,167,.16); color: #4e2453; font-size: 13px; font-weight: 900; }
+.atrak-guide-index-title small { color: #967d99; font-size: 10px; font-weight: 500; }
+.atrak-guide-index a { display: block; padding: 8px 10px; border-radius: 9px; color: #65486b; font-size: 11px; line-height: 1.7; text-decoration: none; transition: background .18s ease,color .18s ease,transform .18s ease; }
+.atrak-guide-index a:hover { color: #9f327f; background: rgba(225,93,166,.10); transform: translateX(-2px); }
+.atrak-guide-content { min-width: 0; display: grid; gap: 18px; }
+.atrak-guide-start,.atrak-guide-section { scroll-margin-top: 20px; padding: clamp(17px,2.5vw,25px); border: 1px solid rgba(188,111,169,.16); border-radius: 21px; background: var(--card-bg,rgba(255,255,255,.75)); box-shadow: 0 8px 24px rgba(88,34,98,.045); }
+.atrak-guide-section-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 17px; }
+.atrak-guide-number { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: #a43e8c; background: linear-gradient(145deg,rgba(231,103,177,.15),rgba(144,94,207,.12)); font-size: 14px; font-weight: 900; }
+.atrak-guide-section-heading h2 { margin: 1px 0 0; color: var(--text-color,#3d1945); font-size: clamp(18px,2.2vw,23px); line-height: 1.5; font-weight: 900; }
+.atrak-guide-feature-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.atrak-guide-feature-grid article { min-width: 0; padding: 14px 15px; border: 1px solid rgba(184,112,171,.13); border-radius: 14px; background: linear-gradient(140deg,rgba(255,255,255,.72),rgba(251,242,250,.56)); }
+.atrak-guide-feature-grid h3,.atrak-guide-start-grid h3,.atrak-guide-steps h3 { margin: 0 0 5px; color: var(--text-color,#4d2452); font-size: 13px; font-weight: 900; }
+.atrak-guide-feature-grid p,.atrak-guide-start-grid p,.atrak-guide-steps p { margin: 0; color: var(--text-muted,#755d7b); font-size: 11px; line-height: 2; }
+.atrak-guide-feature-grid button,.atrak-guide-start-grid button,.atrak-guide-actions button,.atrak-guide-final-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 33px; margin-top: 10px; padding: 6px 11px;
+  border: 1px solid rgba(191,74,152,.2); border-radius: 9px; color: #9b347f; background: rgba(228,97,174,.09);
+  font: 800 10px/1.5 var(--font-family,'Vazirmatn',Tahoma,sans-serif); cursor: pointer; transition: background .18s ease,transform .18s ease;
+}
+.atrak-guide-feature-grid button:hover,.atrak-guide-start-grid button:hover,.atrak-guide-actions button:hover,.atrak-guide-final-actions button:hover { background: rgba(228,97,174,.17); transform: translateY(-1px); }
+.atrak-guide-feature-grid button b,.atrak-guide-start-grid button b,.atrak-guide-actions button b,.atrak-guide-final-actions button b { font-size: 15px; line-height: 1; }
+.atrak-guide-lead { margin: -6px 0 15px; color: var(--text-muted,#765d7d); font-size: 12px; line-height: 2; }
+.atrak-guide-start-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.atrak-guide-start-grid article { min-width: 0; padding: 16px; border: 1px solid rgba(183,104,169,.16); border-radius: 15px; background: linear-gradient(145deg,rgba(255,246,251,.94),rgba(248,244,255,.78)); }
+.atrak-guide-start-step { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 10px; color: #fff; background: linear-gradient(145deg,#d74799,#8053c6); font-size: 13px; font-weight: 900; }
+.atrak-guide-start-grid button { margin-top: 12px; }
+.atrak-guide-note,.atrak-guide-callout { margin: 14px 0 0; padding: 12px 14px; border-right: 3px solid #ca5aa4; border-radius: 10px; color: var(--text-muted,#765c7b); background: rgba(211,109,179,.075); font-size: 11px; line-height: 2; }
+.atrak-guide-note strong,.atrak-guide-callout strong { color: var(--text-color,#54245a); }
+.atrak-guide-callout { margin: 0 0 13px; padding: 15px 17px; }
+.atrak-guide-callout p { margin: 5px 0 0; color: var(--text-muted,#765c7b); font-size: 12px; line-height: 2; }
+.atrak-guide-steps { display: grid; gap: 9px; }
+.atrak-guide-steps>div { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid rgba(184,112,171,.13); border-radius: 13px; background: rgba(255,255,255,.45); }
+.atrak-guide-steps>div>b { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; color: #a43e8c; background: rgba(220,83,160,.12); font-size: 11px; }
+.atrak-guide-steps h3 { margin: 0 0 2px; }
+.atrak-guide-actions,.atrak-guide-final-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.atrak-guide-actions button,.atrak-guide-final-actions button { margin-top: 0; min-height: 38px; padding-inline: 14px; color: #fff; background: linear-gradient(110deg,#cb438f,#8750c8); border-color: transparent; }
+.atrak-guide-actions button.secondary,.atrak-guide-final-actions button.secondary { color: #8c3c88; background: transparent; border-color: rgba(177,92,160,.25); }
+.atrak-guide-final { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 21px 23px; border: 1px solid rgba(187,100,171,.19); border-radius: 20px; background: linear-gradient(110deg,#fff6fb,#f5f0ff); }
+.atrak-guide-final h2 { margin: 4px 0; color: #4e2053; font-size: 19px; font-weight: 900; }
+.atrak-guide-final p { margin: 0; color: #775c7d; font-size: 11px; line-height: 2; }
+.atrak-guide-final-actions { margin: 0; }
+.atrak-guide-home-entry {
+  width: min(1180px,calc(100% - 30px)); margin: 15px auto 18px; padding: 15px 19px;
+  display: flex; align-items: center; gap: 14px; border: 1px solid rgba(191,100,169,.19);
+  border-radius: 17px; background: linear-gradient(105deg,rgba(255,248,252,.96),rgba(247,242,255,.92));
+  box-shadow: 0 8px 22px rgba(98,41,104,.05);
+}
+.atrak-guide-home-entry-icon { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg,#d74799,#8152c7); font-size: 23px; font-weight: 900; }
+.atrak-guide-home-entry-copy { flex: 1 1 auto; min-width: 0; }
+.atrak-guide-home-entry-copy>span { font-size: 9px; }
+.atrak-guide-home-entry-copy h2 { margin: 2px 0 2px; color: #49204d; font-size: 14px; font-weight: 900; line-height: 1.6; }
+.atrak-guide-home-entry-copy p { margin: 0; color: #795f80; font-size: 10px; line-height: 1.8; }
+.atrak-guide-home-entry>button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 39px; padding: 8px 15px; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(110deg,#c83f91,#8650c7); font: 800 11px/1.4 var(--font-family,'Vazirmatn',Tahoma,sans-serif); cursor: pointer; }
+.atrak-guide-home-entry>button b { font-size: 16px; line-height: 1; }
+[data-theme="dark"] .atrak-guide-hero { border-color: rgba(214,114,191,.2); background: radial-gradient(circle at 6% 0%,rgba(203,79,157,.17),transparent 35%),linear-gradient(115deg,#24102b,#321538 52%,#21152f); }
+[data-theme="dark"] .atrak-guide-hero h1,.atrak-guide-home-entry-copy h2,.atrak-guide-final h2 { color: #fff0fb; }
+[data-theme="dark"] .atrak-guide-hero p,.atrak-guide-hero-meta,.atrak-guide-final p { color: #d0b3d1; }
+[data-theme="dark"] .atrak-guide-index,.atrak-guide-start,[data-theme="dark"] .atrak-guide-section { border-color: rgba(212,111,190,.16); background: rgba(42,15,48,.78); }
+[data-theme="dark"] .atrak-guide-index-title,.atrak-guide-index a,.atrak-guide-section-heading h2,.atrak-guide-feature-grid h3,.atrak-guide-start-grid h3,.atrak-guide-steps h3,.atrak-guide-note strong,.atrak-guide-callout strong { color: #f5e4f5; }
+[data-theme="dark"] .atrak-guide-index-title small,.atrak-guide-feature-grid p,.atrak-guide-start-grid p,.atrak-guide-steps p,.atrak-guide-lead,.atrak-guide-note,.atrak-guide-callout p { color: #c8abc9; }
+[data-theme="dark"] .atrak-guide-feature-grid article,.atrak-guide-start-grid article,.atrak-guide-steps>div { border-color: rgba(215,119,192,.15); background: rgba(255,255,255,.035); }
+[data-theme="dark"] .atrak-guide-note,[data-theme="dark"] .atrak-guide-callout { background: rgba(208,101,176,.10); }
+[data-theme="dark"] .atrak-guide-final,[data-theme="dark"] .atrak-guide-home-entry { border-color: rgba(211,113,188,.2); background: linear-gradient(110deg,#27112d,#301a38); }
+[data-theme="dark"] .atrak-guide-home-entry-copy p { color: #c8abc9; }
+@media (max-width: 900px) {
+  .atrak-guide-layout { grid-template-columns: 1fr; }
+  .atrak-guide-index { position: static; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; }
+  .atrak-guide-index-title { grid-column: 1/-1; }
+}
+@media (max-width: 620px) {
+  .atrak-site-guide { width: calc(100% - 20px); margin: 12px auto 28px; }
+  .atrak-guide-hero { min-height: 0; padding: 19px 17px; border-radius: 19px; }
+  .atrak-guide-hero-mark { display: none; }
+  .atrak-guide-hero h1 { font-size: 24px; }
+  .atrak-guide-hero p { font-size: 12px; line-height: 2; }
+  .atrak-guide-hero-meta { gap: 6px 10px; font-size: 9px; }
+  .atrak-guide-layout { gap: 13px; margin-top: 13px; }
+  .atrak-guide-index { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 10px; border-radius: 14px; }
+  .atrak-guide-index a { padding: 7px 8px; font-size: 10px; }
+  .atrak-guide-section,.atrak-guide-start { padding: 14px 12px; border-radius: 16px; }
+  .atrak-guide-section-heading { gap: 9px; margin-bottom: 13px; }
+  .atrak-guide-number { flex-basis: 35px; width: 35px; height: 35px; border-radius: 11px; font-size: 12px; }
+  .atrak-guide-section-heading h2 { font-size: 17px; }
+  .atrak-guide-feature-grid,.atrak-guide-start-grid { grid-template-columns: 1fr; gap: 8px; }
+  .atrak-guide-feature-grid article,.atrak-guide-start-grid article { padding: 12px; }
+  .atrak-guide-home-entry { width: calc(100% - 20px); padding: 12px; gap: 10px; flex-wrap: wrap; margin: 12px auto; }
+  .atrak-guide-home-entry-icon { width: 35px; height: 35px; flex-basis: 35px; border-radius: 11px; font-size: 19px; }
+  .atrak-guide-home-entry-copy { flex: 1 1 calc(100% - 50px); }
+  .atrak-guide-home-entry-copy h2 { font-size: 12px; }
+  .atrak-guide-home-entry-copy p { font-size: 9px; }
+  .atrak-guide-home-entry>button { width: 100%; min-height: 36px; }
+  .atrak-guide-final { padding: 16px; }
+  .atrak-guide-final-actions { width: 100%; }
+  .atrak-guide-final-actions button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atrak-guide-index a,.atrak-guide-feature-grid button,.atrak-guide-home-entry>button { transition: none; }
+}
