@@ -135,11 +135,24 @@
       pill.title = state.identity.account_linked ? 'شناسه ثابت متصل به حساب دانش‌آموز' : 'شناسه ثابت این مرورگر';
     }
   }
-  function makeButton(label, action, className) {
+  function makeButton(label, action, className, iconMarkup) {
     var button = document.createElement('button');
-    button.type = 'button'; button.textContent = label;
+    button.type = 'button';
     button.setAttribute('data-atrak-chat-action', action);
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
     button.className = className || '';
+    if (iconMarkup) {
+      var icon = document.createElement('span');
+      icon.className = 'atrak-chat-action-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = iconMarkup;
+      button.appendChild(icon);
+    }
+    var text = document.createElement('span');
+    text.className = 'atrak-chat-action-label';
+    text.textContent = label;
+    button.appendChild(text);
     return button;
   }
   function ensureToolbar(modal, channel) {
@@ -148,13 +161,18 @@
     if (toolbar) return toolbar;
     toolbar = document.createElement('div');
     toolbar.className = 'atrak-chat-toolbar';
+    toolbar.setAttribute('role', 'group');
+    toolbar.setAttribute('aria-label', 'ابزارهای گفت‌وگو');
     var user = document.createElement('span');
     user.className = 'atrak-chat-user-label';
     user.textContent = 'شناسه کاربر…';
+    user.setAttribute('role', 'status');
     var controls = document.createElement('div');
     controls.className = 'atrak-chat-toolbar-actions';
-    controls.appendChild(makeButton('تاریخچه', 'history-' + channel, 'atrak-chat-quiet-btn'));
-    controls.appendChild(makeButton('گفت‌وگوی تازه', 'new-' + channel, 'atrak-chat-new-btn'));
+    var historyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
+    var newIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+    controls.appendChild(makeButton('تاریخچه', 'history-' + channel, 'atrak-chat-quiet-btn', historyIcon));
+    controls.appendChild(makeButton('گفت‌وگوی تازه', 'new-' + channel, 'atrak-chat-new-btn', newIcon));
     toolbar.appendChild(user); toolbar.appendChild(controls);
     var header = modal.querySelector('.chat-header-bar, .form-chat-header');
     if (header) header.insertAdjacentElement('afterend', toolbar);
