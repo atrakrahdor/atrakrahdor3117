@@ -608,34 +608,75 @@
         setStatus('پاسخ با دانش‌نامهٔ فارسی و جست‌وجوی محلی سایت تولید شد · بدون دانلود مدل و بدون اینترنت');
       } else {
         setStatus('در حال ارسال امن درخواست به سرویس آنلاین…');
-        var client = window.getStudentAuthClient();
-        var page = getPageContext();
-        var sessionResult = await client.auth.getSession();
-        if (sessionResult && sessionResult.error) throw sessionResult.error;
-        var activeSession = sessionResult && sessionResult.data && sessionResult.data.session;
-        var invokeOptions = {
-          body: {
-            mode: state.mode,
-            messages: state.messages.slice(-10),
-            page_context: page,
-            guest_id: getGuestClientId()
+        var projectUrl = '';
+        var publishableKey = '';
+        try {
+          if (typeof SUPABASE_URL === 'string') projectUrl = SUPABASE_URL;
+          if (typeof SUPABASE_ANON_KEY === 'string') publishableKey = SUPABASE_ANON_KEY;
+        } catch (e) {}
+        if (!projectUrl || !publishableKey) {
+          throw new Error('تنظیمات اتصال امن دستیار کامل نیست؛ صفحه را تازه‌سازی کن.');
+        }
+
+        // Read a student session when available, but never block public guest AI
+        // just because the Auth SDK or session refresh is temporarily unavailable.
+        var accessToken = '';
+        try {
+          if (typeof window.getStudentAuthClient === 'function') {
+            var client = window.getStudentAuthClient();
+            if (client && client.auth && typeof client.auth.getSession === 'function') {
+              var sessionResult = await client.auth.getSession();
+              var activeSession = sessionResult && sessionResult.data && sessionResult.data.session;
+              if (!sessionResult?.error && activeSession?.access_token) {
+                accessToken = activeSession.access_token;
+              }
+            }
           }
+        } catch (authError) {
+          console.info('Atrak AI will continue with the public guest route.', authError);
+        }
+
+        var requestHeaders = {
+          apikey: publishableKey,
+          'Content-Type': 'application/json'
         };
-        if (activeSession && activeSession.access_token) {
-          invokeOptions.headers = { Authorization: 'Bearer ' + activeSession.access_token };
-        }
-        var result = await client.functions.invoke(FUNCTION_NAME, invokeOptions);
-        if (result.error) {
-          var detail = result.error.message || 'خطای سرویس هوش مصنوعی';
-          if (result.error.context && typeof result.error.context.clone === 'function') {
-            try {
-              var errorPayload = await result.error.context.clone().json();
-              detail = errorPayload.message || errorPayload.error || detail;
-            } catch (e) {}
+        if (accessToken) requestHeaders.Authorization = 'Bearer ' + accessToken;
+
+        var requestController = new AbortController();
+        var requestTimeout = window.setTimeout(function () {
+          requestController.abort();
+        }, 65000);
+        var response;
+        var payload = {};
+        try {
+          response = await fetch(projectUrl.replace(/\/$/, '') + '/functions/v1/' + FUNCTION_NAME, {
+            method: 'POST',
+            headers: requestHeaders,
+            body: JSON.stringify({
+              mode: state.mode,
+              messages: state.messages.slice(-10),
+              page_context: getPageContext(),
+              guest_id: getGuestClientId()
+            }),
+            cache: 'no-store',
+            signal: requestController.signal
+          });
+          try {
+            payload = await response.json();
+          } catch (parseError) {
+            payload = {};
           }
-          throw new Error(detail);
+        } catch (networkError) {
+          if (networkError && networkError.name === 'AbortError') {
+            throw new Error('پاسخ سرویس بیش از حد طول کشید؛ دوباره تلاش کن.');
+          }
+          throw networkError;
+        } finally {
+          window.clearTimeout(requestTimeout);
         }
-        var payload = result.data || {};
+        if (!response.ok) {
+          throw new Error(payload.message || payload.error || ('ارسال درخواست ناموفق بود (' + response.status + ').'));
+        }
         if (!payload.ok || !payload.answer) throw new Error(payload.message || 'پاسخ معتبر از سرور دریافت نشد.');
         state.messages.push({ role: 'assistant', content: payload.answer });
         if (state.messages.length > 12) state.messages = state.messages.slice(-12);
@@ -722,4 +763,22 @@
   // Public hooks for the existing login/logout components and QA.
   window.atrakAiRefreshVisibility = function () { return verifyStudentForWidget(true); };
   window.atrakAiOpen = function () { togglePanel(); };
+
+  // Some legacy header/footer links still call this global handler.
+  // Keep those links working even if the older contact-page helper is absent.
+  if (typeof window.atrakOpenContactPage !== 'function') {
+    window.atrakOpenContactPage = function (event) {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      try {
+        if (typeof window.navigateTo === 'function') {
+          window.navigateTo('contact-us');
+        } else {
+          window.location.href = '?page=contact-us';
+        }
+      } catch (navigationError) {
+        window.location.href = '?page=contact-us';
+      }
+      return false;
+    };
+  }
 })();
