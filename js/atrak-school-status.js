@@ -3,6 +3,7 @@
 
   var TABLE = 'atrak_school_status';
   var ROOT_ID = 'atrakSchoolStatusRoot';
+  var MENU_ID = 'atrakSchoolStatusMenu';
   var state = {
     status: 'unknown',
     updatedAt: null,
@@ -14,6 +15,7 @@
     feedback: ''
   };
   var root = null;
+  var menu = null;
   var client = null;
   var loadInFlight = false;
 
@@ -56,64 +58,102 @@
       '<button type="button" class="atrak-school-status-trigger is-unknown" id="atrakSchoolStatusTrigger" aria-haspopup="true" aria-expanded="false" title="وضعیت اعلام‌شدهٔ مدرسه">' +
         '<span class="atrak-school-status-dot" aria-hidden="true"></span>' +
         '<span id="atrakSchoolStatusTriggerText">وضعیت مدرسه</span>' +
-      '</button>' +
-      '<div class="atrak-school-status-menu" id="atrakSchoolStatusMenu" hidden role="group" aria-label="تغییر وضعیت مدرسه">' +
-        '<div class="atrak-school-status-menu-title">تغییر وضعیت مدرسه</div>' +
-        '<button type="button" class="atrak-school-status-option is-open" data-school-status="open">مدرسه باز است</button>' +
-        '<button type="button" class="atrak-school-status-option is-closed" data-school-status="closed">مدرسه تعطیل است</button>' +
-        '<div class="atrak-school-status-feedback" id="atrakSchoolStatusFeedback" aria-live="polite"></div>' +
-      '</div>';
+      '</button>';
+
+    menu = document.createElement('div');
+    menu.id = MENU_ID;
+    menu.className = 'atrak-school-status-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'تغییر وضعیت مدرسه');
+    menu.innerHTML =
+      '<div class="atrak-school-status-menu-title">تغییر وضعیت مدرسه</div>' +
+      '<button type="button" class="atrak-school-status-option is-open" data-school-status="open">مدرسه باز است</button>' +
+      '<button type="button" class="atrak-school-status-option is-closed" data-school-status="closed">مدرسه تعطیل است</button>' +
+      '<div class="atrak-school-status-feedback" id="atrakSchoolStatusFeedback" aria-live="polite"></div>';
 
     root.addEventListener('click', function (event) {
       var trigger = event.target.closest('#atrakSchoolStatusTrigger');
-      if (trigger) {
-        if (state.admin) {
-          state.menuOpen = !state.menuOpen;
-          render();
-        }
-        return;
-      }
-
-      var option = event.target.closest('[data-school-status]');
-      if (!option) return;
-      var nextStatus = option.getAttribute('data-school-status');
-      if (nextStatus === 'open' || nextStatus === 'closed') {
-        saveStatus(nextStatus);
-      }
+      if (!trigger || !state.admin) return;
+      state.menuOpen = !state.menuOpen;
+      render();
     });
 
     document.addEventListener('click', function (event) {
-      if (root && !root.contains(event.target) && state.menuOpen) {
-        state.menuOpen = false;
-        render();
+      var option = event.target.closest('[data-school-status]');
+      if (option && menu && menu.contains(option)) {
+        var nextStatus = option.getAttribute('data-school-status');
+        if (nextStatus === 'open' || nextStatus === 'closed') saveStatus(nextStatus);
+        return;
       }
+
+      if (root && root.contains(event.target)) return;
+      if (menu && menu.contains(event.target)) return;
+      closeMenu();
     });
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && state.menuOpen) {
-        state.menuOpen = false;
-        render();
+        closeMenu();
+        var trigger = root && root.querySelector('#atrakSchoolStatusTrigger');
+        if (trigger) trigger.focus();
       }
     });
 
     var headerSlot = document.querySelector('.top-navbar .nav-right');
-    if (headerSlot) {
-      headerSlot.appendChild(root);
-    } else {
+    if (headerSlot) headerSlot.appendChild(root);
+    else {
       var header = document.querySelector('.top-navbar');
       if (header) header.appendChild(root);
       else document.body.appendChild(root);
     }
 
+    // The menu is portalled to body so header/page-navigation stacking contexts
+    // cannot cover it on mobile or desktop.
+    document.body.appendChild(menu);
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', positionMenu, true);
+
     return root;
   }
 
+  function closeMenu() {
+    if (!state.menuOpen && (!menu || menu.hidden)) return;
+    state.menuOpen = false;
+    render();
+  }
+
+  function positionMenu() {
+    if (!menu || menu.hidden || !state.menuOpen) return;
+    var trigger = root && root.querySelector('#atrakSchoolStatusTrigger');
+    if (!trigger) return;
+
+    var rect = trigger.getBoundingClientRect();
+    var viewportWidth = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    var viewportHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+    var margin = 8;
+    var width = Math.min(menu.offsetWidth || 218, Math.max(180, viewportWidth - margin * 2));
+    var height = menu.offsetHeight || 120;
+
+    // Align the popup's right edge with the trigger, then clamp it to the viewport.
+    var left = rect.right - width;
+    left = Math.max(margin, Math.min(left, viewportWidth - width - margin));
+
+    var top = rect.bottom + 8;
+    if (top + height > viewportHeight - margin) {
+      top = rect.top - height - 8;
+    }
+    top = Math.max(margin, Math.min(top, viewportHeight - height - margin));
+
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
+
   function render() {
-    if (!root) return;
+    if (!root || !menu) return;
     var trigger = root.querySelector('#atrakSchoolStatusTrigger');
     var triggerText = root.querySelector('#atrakSchoolStatusTriggerText');
-    var menu = root.querySelector('#atrakSchoolStatusMenu');
-    var feedback = root.querySelector('#atrakSchoolStatusFeedback');
+    var feedback = menu.querySelector('#atrakSchoolStatusFeedback');
 
     var labels = {
       open: { text: 'مدرسه باز است', cls: 'is-open' },
@@ -130,10 +170,11 @@
     trigger.title = dateLabel(state.updatedAt);
     trigger.setAttribute('aria-label', info.text + (state.updatedAt ? '؛ ' + dateLabel(state.updatedAt) : ''));
     trigger.setAttribute('aria-expanded', state.admin && state.menuOpen ? 'true' : 'false');
+
     menu.hidden = !state.admin || !state.menuOpen;
     feedback.textContent = state.feedback || '';
 
-    root.querySelectorAll('[data-school-status]').forEach(function (button) {
+    menu.querySelectorAll('[data-school-status]').forEach(function (button) {
       var current = button.getAttribute('data-school-status');
       button.disabled = state.saving;
       button.classList.toggle('is-current', current === state.status);
@@ -141,6 +182,11 @@
         ? 'در حال ثبت…'
         : (current === 'open' ? 'مدرسه باز است' : 'مدرسه تعطیل است');
     });
+
+    if (!menu.hidden) {
+      // Wait until the browser has applied the visible state before measuring.
+      window.requestAnimationFrame(positionMenu);
+    }
   }
 
   async function loadStatus() {
