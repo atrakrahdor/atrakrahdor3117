@@ -412,6 +412,31 @@ html[data-theme="dark"] #consultationModal {
 .atrak-chat-history-empty { margin: 20px 4px; color: var(--atrak-chat-muted); text-align: center; font-size: 12px; line-height: 2; }
 .atrak-chat-history-detail-title { padding: 10px 5px; color: var(--atrak-chat-muted); font-size: 11px; }
 .atrak-chat-history-detail-title + .msg-bubble { margin-top: 6px; }
+
+.atrak-chat-history-content .msg-bubble.atrak-chat-line {
+  width: fit-content;
+  max-width: 88%;
+  margin: 3px 0;
+  padding: 9px 11px 7px;
+  border: 1px solid var(--atrak-chat-line);
+  border-radius: 13px;
+  color: var(--atrak-chat-ink);
+  font-size: 12px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.atrak-chat-history-content .msg-bubble.msg-user.atrak-chat-line {
+  align-self: flex-start;
+  margin-right: auto;
+  background: var(--atrak-chat-blue);
+}
+.atrak-chat-history-content .msg-bubble.msg-bot.atrak-chat-line {
+  align-self: flex-end;
+  margin-left: auto;
+  background: var(--atrak-chat-canvas);
+}
+
 @media (max-width: 700px) {
   #chatModal,
   #consultationModal {
