@@ -65,59 +65,66 @@
 }
 #atrakSchoolStatusRoot .is-open .atrak-school-status-dot { background: #71e0a4; }
 #atrakSchoolStatusRoot .is-closed .atrak-school-status-dot { background: #ff9fc5; }
-#atrakSchoolStatusRoot .atrak-school-status-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 9999;
+
+/* Popup lives directly under <body>: always above sticky navigation layers. */
+#atrakSchoolStatusMenu {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  z-index: 2147483000 !important;
   display: grid;
   gap: 7px;
-  width: 218px;
+  width: min(218px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
   padding: 11px;
-  border: 1px solid rgba(191,112,174,.28);
+  border: 1px solid rgba(191,112,174,.30);
   border-radius: 14px;
   background: #fffafd;
   color: #421b46;
-  box-shadow: 0 12px 30px rgba(38,8,44,.20);
+  box-shadow: 0 14px 38px rgba(38,8,44,.24);
   direction: rtl;
+  text-align: right;
+  font-family: var(--font-family,'Vazirmatn',Tahoma,sans-serif);
+  pointer-events: auto;
 }
-#atrakSchoolStatusRoot .atrak-school-status-menu[hidden] { display: none !important; }
-#atrakSchoolStatusRoot .atrak-school-status-menu-title {
+#atrakSchoolStatusMenu[hidden] { display: none !important; }
+#atrakSchoolStatusMenu .atrak-school-status-menu-title {
   padding: 0 2px 4px;
   color: #71436f;
   font-size: 11px;
   font-weight: 900;
 }
-#atrakSchoolStatusRoot .atrak-school-status-option {
-  display: block;
-  width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: #fff;
-  text-align: right;
-  font: 800 11px/1.5 var(--font-family, 'Vazirmatn', Tahoma, sans-serif);
+#atrakSchoolStatusMenu .atrak-school-status-option {
+  display: block !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 8px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  color: #fff !important;
+  text-align: right !important;
+  font: 800 12px/1.5 var(--font-family,'Vazirmatn',Tahoma,sans-serif) !important;
   cursor: pointer;
 }
-#atrakSchoolStatusRoot .atrak-school-status-option.is-open { background: #20875c; }
-#atrakSchoolStatusRoot .atrak-school-status-option.is-closed { background: #b14388; }
-#atrakSchoolStatusRoot .atrak-school-status-option.is-current { outline: 2px solid rgba(106,54,121,.28); outline-offset: 1px; }
-#atrakSchoolStatusRoot .atrak-school-status-option:disabled { opacity: .6; cursor: wait; }
-#atrakSchoolStatusRoot .atrak-school-status-feedback {
+#atrakSchoolStatusMenu .atrak-school-status-option.is-open { background: #20875c !important; }
+#atrakSchoolStatusMenu .atrak-school-status-option.is-closed { background: #b14388 !important; }
+#atrakSchoolStatusMenu .atrak-school-status-option.is-current { outline: 2px solid rgba(106,54,121,.28); outline-offset: 1px; }
+#atrakSchoolStatusMenu .atrak-school-status-option:disabled { opacity: .6; cursor: wait; }
+#atrakSchoolStatusMenu .atrak-school-status-feedback {
   min-height: 0;
   color: #8a3677;
   font-size: 10px;
-  line-height: 1.6;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
-[data-theme="dark"] #atrakSchoolStatusRoot .atrak-school-status-menu {
+[data-theme="dark"] #atrakSchoolStatusMenu {
   background: #261029;
   color: #faeafa;
-  border-color: rgba(224,105,190,.32);
+  border-color: rgba(224,105,190,.36);
 }
-[data-theme="dark"] #atrakSchoolStatusRoot .atrak-school-status-menu-title { color: #f0b8e0; }
-[data-theme="dark"] #atrakSchoolStatusRoot .atrak-school-status-feedback { color: #f1a9dc; }
+[data-theme="dark"] #atrakSchoolStatusMenu .atrak-school-status-menu-title { color: #f0b8e0; }
+[data-theme="dark"] #atrakSchoolStatusMenu .atrak-school-status-feedback { color: #f1a9dc; }
 @media (max-width: 600px) {
   #atrakSchoolStatusRoot { max-width: max-content !important; }
   #atrakSchoolStatusRoot .atrak-school-status-trigger {
@@ -127,18 +134,12 @@
     gap: 6px;
     font-size: 10px !important;
   }
-  #atrakSchoolStatusRoot .atrak-school-status-menu {
-    right: 50%;
-    transform: translateX(50%);
-    top: calc(100% + 7px);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #atrakSchoolStatusRoot .atrak-school-status-trigger { transition: none; }
 }
 
-/* Explicit high-contrast palette for the light/day theme.
-   The header itself is pale in day mode, so the status control must use dark text. */
+/* High contrast in light/day theme. */
 html[data-theme="light"] body #atrakSchoolStatusRoot .atrak-school-status-trigger,
 body[data-theme="light"] #atrakSchoolStatusRoot .atrak-school-status-trigger {
   color: #542047 !important;
