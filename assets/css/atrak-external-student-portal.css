@@ -4184,361 +4184,166 @@ html body #mainAppContent:has(.asl2-shell) > .asl2-shell,
 }
 
 
-/* ATRAK ELEMENT MATERIAL SYSTEM — V5
-   One palette system for the public store and external student portal.
-   Same elemental identities in day/night modes; only material depth changes. */
 
-/* Element identity and dedicated material finishes */
-.atrak-store-tier[data-element="carbon"],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"] {
-  --el-top:#F0F3F4; --el-mid:#D9E1E4; --el-base:#C2CFD4;
-  --el-accent:#536B78; --el-ink:#2F434D; --el-muted:#60747D;
-  --el-line:rgba(74,101,114,.22); --el-glow:rgba(83,119,137,.13);
-  --el-texture:repeating-linear-gradient(112deg,rgba(255,255,255,.22) 0 1px,transparent 1px 8px);
-  --el-night-top:#46535A; --el-night-mid:#303D44; --el-night-base:#202B32;
-  --el-night-accent:#B6C9D1; --el-night-ink:#F0F5F7; --el-night-muted:#B9C8CE;
-  --el-night-line:rgba(182,201,209,.20); --el-night-glow:rgba(135,171,188,.18);
-  --el-night-texture:repeating-linear-gradient(112deg,rgba(255,255,255,.055) 0 1px,transparent 1px 8px);
+/* ATRAK ELEMENT COLLECTION V8 — unified premium materials; layout and payment logic preserved. */
+.atrak-store-tier[data-element="carbon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"]{
+ --el-top:#F2F5F6;--el-mid:#DCE4E8;--el-base:#C4D0D6;--el-accent:#526B78;--el-accent-deep:#344D59;
+ --el-ink:#263A43;--el-muted:#526872;--el-line:rgba(70,96,108,.27);--el-glow:rgba(77,111,128,.19);
+ --el-night-top:#465660;--el-night-mid:#34434D;--el-night-base:#26343D;--el-night-accent:#C4D4DB;--el-night-deep:#7895A2;
+ --el-night-ink:#F4F8FA;--el-night-muted:#C2D0D6;--el-night-line:rgba(196,212,219,.27);--el-night-glow:rgba(144,177,190,.17);
+ --el-art:url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22m%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.74%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%239aabb5%22%20stop-opacity%3D%22.18%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23687d88%22%20stop-opacity%3D%22.05%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.5%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22b%22%20width%3D%22480%22%20height%3D%2212%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%201H480M0%204H480M0%209H480%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M0%206H480M0%2011H480%22%20stroke%3D%22%23536975%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%22.7%22%2F%3E%3C%2Fpattern%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.78%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23m)%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23b)%22%20opacity%3D%22.78%22%2F%3E%3Cpath%20d%3D%22M-30%20155C95%20104%20218%20170%20510%2092M-30%20163C105%20113%20220%20179%20510%20101%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M-20%20420C125%20364%20275%20470%20505%20382%22%20fill%3D%22none%22%20stroke%3D%22%23607681%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%2232%22%2F%3E%3Cpath%20d%3D%22M-20%20422C125%20366%20275%20472%20505%20384%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M20%200L140%200L86%20132L0%20178ZM360%20355L480%20290L480%20620L305%20620Z%22%20fill%3D%22%2371848d%22%20opacity%3D%22.07%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.12%22%2F%3E%3C%2Fsvg%3E");
 }
-.atrak-store-tier[data-element="hydrogen"],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"] {
-  --el-top:#F7FCFF; --el-mid:#E1F1F8; --el-base:#C9E2EE;
-  --el-accent:#628FA7; --el-ink:#315366; --el-muted:#5D7C8D;
-  --el-line:rgba(84,142,171,.22); --el-glow:rgba(106,181,212,.15);
-  --el-texture:linear-gradient(137deg,transparent 0 37%,rgba(255,255,255,.46) 37.2% 37.8%,transparent 38%),linear-gradient(42deg,transparent 0 63%,rgba(255,255,255,.30) 63.2% 63.8%,transparent 64%);
-  --el-night-top:#3B5664; --el-night-mid:#29414E; --el-night-base:#1D303B;
-  --el-night-accent:#B1D9E9; --el-night-ink:#F0F7FA; --el-night-muted:#B9D0DB;
-  --el-night-line:rgba(177,217,233,.20); --el-night-glow:rgba(115,190,222,.18);
-  --el-night-texture:linear-gradient(137deg,transparent 0 37%,rgba(255,255,255,.075) 37.2% 37.8%,transparent 38%),linear-gradient(42deg,transparent 0 63%,rgba(255,255,255,.045) 63.2% 63.8%,transparent 64%);
+.atrak-store-tier[data-element="hydrogen"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{
+ --el-top:#F2FAFD;--el-mid:#DCEFF5;--el-base:#C2DFEA;--el-accent:#367F9C;--el-accent-deep:#245B73;
+ --el-ink:#244553;--el-muted:#4D6E7C;--el-line:rgba(67,137,165,.27);--el-glow:rgba(106,190,216,.23);
+ --el-night-top:#365C6C;--el-night-mid:#294957;--el-night-base:#1C3541;--el-night-accent:#A9DDEC;--el-night-deep:#5D9EB5;
+ --el-night-ink:#F2FAFD;--el-night-muted:#BBD9E3;--el-night-line:rgba(169,221,236,.25);--el-night-glow:rgba(93,185,214,.2);
+ --el-art:url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h1%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.86%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23bceafa%22%20stop-opacity%3D%22.43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237ac6e3%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22h2%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.54%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238acde5%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22blur%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2222%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22grain%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.025%22%20numOctaves%3D%223%22%20seed%3D%227%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22355%22%20cy%3D%22142%22%20rx%3D%22190%22%20ry%3D%22155%22%20fill%3D%22url(%23h1)%22%20filter%3D%22url(%23blur)%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22370%22%20rx%3D%22205%22%20ry%3D%22185%22%20fill%3D%22url(%23h2)%22%20filter%3D%22url(%23blur)%22%2F%3E%3Cpath%20d%3D%22M-20%20245C70%20190%20116%20278%20194%20226S321%20143%20500%20196%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.48%22%20stroke-width%3D%2231%22%20filter%3D%22url(%23blur)%22%2F%3E%3Cpath%20d%3D%22M-20%20245C70%20190%20116%20278%20194%20226S321%20143%20500%20196%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.48%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M-20%20470C74%20398%20138%20496%20236%20439S373%20352%20500%20411%22%20fill%3D%22none%22%20stroke%3D%22%236fb8d4%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%2227%22%20filter%3D%22url(%23blur)%22%2F%3E%3Cpath%20d%3D%22M-20%20470C74%20398%20138%20496%20236%20439S373%20352%20500%20411%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%221.7%22%2F%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.52%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M300%20300L342%20282L384%20300%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22300%22%20r%3D%2212%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.24%22%2F%3E%3Ccircle%20cx%3D%22342%22%20cy%3D%22282%22%20r%3D%2215%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.34%22%2F%3E%3Ccircle%20cx%3D%22384%22%20cy%3D%22300%22%20r%3D%2212%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M92%2092L126%2076L160%2092%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2292%22%20r%3D%229%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.2%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2276%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.3%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2292%22%20r%3D%229%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.2%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%22210%22%20r%3D%222.5%22%20opacity%3D%22.6%22%2F%3E%3Ccircle%20cx%3D%22228%22%20cy%3D%22116%22%20r%3D%222%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%22350%22%20r%3D%223%22%20opacity%3D%22.48%22%2F%3E%3Ccircle%20cx%3D%22165%22%20cy%3D%22535%22%20r%3D%222.2%22%20opacity%3D%22.55%22%2F%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22520%22%20r%3D%221.8%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23grain)%22%20opacity%3D%22.055%22%2F%3E%3C%2Fsvg%3E");
 }
-.atrak-store-tier[data-element="neon"],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"] {
-  --el-top:#E8F4FF; --el-mid:#C9E3FF; --el-base:#A9CFF2;
-  --el-accent:#287BC7; --el-ink:#21466C; --el-muted:#4D7193;
-  --el-line:rgba(43,117,190,.25); --el-glow:rgba(45,132,220,.22);
-  --el-texture:repeating-linear-gradient(127deg,transparent 0 36px,rgba(255,255,255,.30) 37px,transparent 39px 76px);
-  --el-night-top:#304E70; --el-night-mid:#203B5D; --el-night-base:#152C49;
-  --el-night-accent:#8FC8FF; --el-night-ink:#F0F7FF; --el-night-muted:#B9D2EA;
-  --el-night-line:rgba(143,200,255,.23); --el-night-glow:rgba(47,139,239,.27);
-  --el-night-texture:repeating-linear-gradient(127deg,transparent 0 36px,rgba(156,210,255,.075) 37px,transparent 39px 76px);
+.atrak-store-tier[data-element="neon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"]{
+ --el-top:#EAF5FF;--el-mid:#CFE6FC;--el-base:#A9D2F4;--el-accent:#237BC7;--el-accent-deep:#14528F;
+ --el-ink:#183D62;--el-muted:#456A8B;--el-line:rgba(37,113,185,.29);--el-glow:rgba(48,141,226,.26);
+ --el-night-top:#2C5680;--el-night-mid:#1C3E62;--el-night-base:#102B49;--el-night-accent:#9CD4FF;--el-night-deep:#398BD3;
+ --el-night-ink:#F3F9FF;--el-night-muted:#C1DDF4;--el-night-line:rgba(156,212,255,.27);--el-night-glow:rgba(46,145,238,.26);
+ --el-art:url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e8f8ff%22%20stop-opacity%3D%22.9%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%2358baff%22%20stop-opacity%3D%22.62%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231674d3%22%20stop-opacity%3D%22.04%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.82%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%238cdbff%22%20stop-opacity%3D%22.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231687ee%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22glow%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2213%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22300%22%20cy%3D%22210%22%20rx%3D%22180%22%20ry%3D%22145%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M-35%20188C56%2042%20148%20294%20251%20174S410%2053%20520%20155%22%20fill%3D%22none%22%20stroke%3D%22%23238be8%22%20stroke-opacity%3D%22.36%22%20stroke-width%3D%2237%22%20filter%3D%22url(%23glow)%22%2F%3E%3Cpath%20d%3D%22M-35%20188C56%2042%20148%20294%20251%20174S410%2053%20520%20155%22%20fill%3D%22none%22%20stroke%3D%22url(%23p)%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M-35%20390C75%20500%20164%20282%20267%20386S420%20487%20520%20345%22%20fill%3D%22none%22%20stroke%3D%22%23399df0%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%2234%22%20filter%3D%22url(%23glow)%22%2F%3E%3Cpath%20d%3D%22M-35%20390C75%20500%20164%20282%20267%20386S420%20487%20520%20345%22%20fill%3D%22none%22%20stroke%3D%22%23e5f8ff%22%20stroke-opacity%3D%22.82%22%20stroke-width%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M15%2055C117%20145%20170%2010%20278%2088S412%20192%20472%2080%22%20fill%3D%22none%22%20stroke%3D%22%237bcfff%22%20stroke-opacity%3D%22.58%22%20stroke-width%3D%222.2%22%2F%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%22251%22%20cy%3D%22174%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22267%22%20cy%3D%22386%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%22346%22%20cy%3D%22118%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22440%22%20r%3D%222%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%22270%22%20r%3D%222.2%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
-.atrak-store-tier[data-element="gold"],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"] {
-  --el-top:#FFFBF0; --el-mid:#F0E2BE; --el-base:#DEC995;
-  --el-accent:#96702F; --el-ink:#57472D; --el-muted:#7E6D4D;
-  --el-line:rgba(145,111,51,.25); --el-glow:rgba(197,155,69,.17);
-  --el-texture:repeating-linear-gradient(104deg,rgba(255,255,255,.25) 0 1px,transparent 1px 10px);
-  --el-night-top:#4D422E; --el-night-mid:#3B3121; --el-night-base:#2B241A;
-  --el-night-accent:#E8CD91; --el-night-ink:#FBF5E8; --el-night-muted:#D5C49D;
-  --el-night-line:rgba(232,205,145,.21); --el-night-glow:rgba(198,157,80,.20);
-  --el-night-texture:repeating-linear-gradient(104deg,rgba(255,255,255,.06) 0 1px,transparent 1px 10px);
+.atrak-store-tier[data-element="gold"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"]{
+ --el-top:#FFF9EA;--el-mid:#F0E1BE;--el-base:#DCC18A;--el-accent:#8A672C;--el-accent-deep:#624719;
+ --el-ink:#49391F;--el-muted:#725B36;--el-line:rgba(144,105,39,.28);--el-glow:rgba(206,164,78,.22);
+ --el-night-top:#5A482B;--el-night-mid:#42331E;--el-night-base:#2C2418;--el-night-accent:#F0D69A;--el-night-deep:#B88E43;
+ --el-night-ink:#FFF9EB;--el-night-muted:#E1D0A8;--el-night-line:rgba(240,214,154,.25);--el-night-glow:rgba(204,159,73,.2);
+ --el-art:url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.78%22%2F%3E%3Cstop%20offset%3D%22.24%22%20stop-color%3D%22%23f5dfaa%22%20stop-opacity%3D%22.18%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.58%22%2F%3E%3Cstop%20offset%3D%22.66%22%20stop-color%3D%22%239b7130%22%20stop-opacity%3D%22.08%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.4%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22l%22%20width%3D%22480%22%20height%3D%2215%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%201H480M0%204H480M0%209H480M0%2013H480%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M0%207H480%22%20stroke%3D%22%23926a2a%22%20stroke-opacity%3D%22.18%22%20stroke-width%3D%22.7%22%2F%3E%3C%2Fpattern%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.6%22%20numOctaves%3D%222%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23s)%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M-40%20170C80%2078%20175%20202%20280%20132S425%2075%20520%20130%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.58%22%20stroke-width%3D%2228%22%2F%3E%3Cpath%20d%3D%22M-40%20170C80%2078%20175%20202%20280%20132S425%2075%20520%20130%22%20fill%3D%22none%22%20stroke%3D%22%23ad8139%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M-30%20410C85%20335%20190%20458%20285%20395S428%20335%20520%20372%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.48%22%20stroke-width%3D%2222%22%2F%3E%3Cpath%20d%3D%22M-30%20410C85%20335%20190%20458%20285%20395S428%20335%20520%20372%22%20fill%3D%22none%22%20stroke%3D%22%239a7131%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%221.4%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.58%22%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2272%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22248%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22342%22%20cy%3D%2288%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22418%22%20cy%3D%22290%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22202%22%20cy%3D%22540%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22465%22%20r%3D%221.1%22%2F%3E%3C%2Fg%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.075%22%2F%3E%3C%2Fsvg%3E");
 }
-.atrak-store-tier[data-element="uranium"],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"] {
-  --el-top:#F4F8EF; --el-mid:#DFE9D1; --el-base:#C8D9B4;
-  --el-accent:#66834D; --el-ink:#354B35; --el-muted:#61775A;
-  --el-line:rgba(93,127,70,.23); --el-glow:rgba(107,151,75,.17);
-  --el-texture:repeating-linear-gradient(145deg,transparent 0 27px,rgba(85,121,61,.075) 28px,transparent 30px 58px);
-  --el-night-top:#40513B; --el-night-mid:#2E3D2C; --el-night-base:#202D21;
-  --el-night-accent:#BED99D; --el-night-ink:#F1F6EB; --el-night-muted:#C0D0B2;
-  --el-night-line:rgba(190,217,157,.20); --el-night-glow:rgba(133,177,93,.20);
-  --el-night-texture:repeating-linear-gradient(145deg,transparent 0 27px,rgba(190,217,157,.07) 28px,transparent 30px 58px);
+.atrak-store-tier[data-element="uranium"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{
+ --el-top:#F4EEFC;--el-mid:#E0D1F2;--el-base:#C6A9E8;--el-accent:#7547B1;--el-accent-deep:#4C287F;
+ --el-ink:#35204F;--el-muted:#5E4778;--el-line:rgba(117,71,177,.3);--el-glow:rgba(151,100,213,.25);
+ --el-night-top:#4D326E;--el-night-mid:#38244F;--el-night-base:#251635;--el-night-accent:#D8B9FF;--el-night-deep:#9868CE;
+ --el-night-ink:#FBF6FF;--el-night-muted:#D8C5EC;--el-night-line:rgba(216,185,255,.29);--el-night-glow:rgba(152,102,213,.26);
+ --el-art:url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%22.32%22%20stop-color%3D%22%23c4a3ed%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%237243ac%22%20stop-opacity%3D%22.18%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2332164f%22%20stop-opacity%3D%22.15%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23f5eaff%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%22.4%22%20stop-color%3D%22%23a76de3%22%20stop-opacity%3D%22.18%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23602b9c%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.045%22%20numOctaves%3D%223%22%20seed%3D%224%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%22.6%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23a)%22%2F%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%22145%22%20rx%3D%22220%22%20ry%3D%22190%22%20fill%3D%22url(%23r)%22%2F%3E%3Cpath%20d%3D%22M-30%20145C54%2092%20104%20192%20185%20142S315%2070%20510%20112%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M-30%20149C54%2096%20104%20196%20185%20146S315%2074%20510%20116%22%20fill%3D%22none%22%20stroke%3D%22%237544a9%22%20stroke-opacity%3D%22.26%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M-25%20365C72%20292%20145%20417%20236%20350S375%20288%20510%20342%22%20fill%3D%22none%22%20stroke%3D%22%23f6eaff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%2213%22%2F%3E%3Cpath%20d%3D%22M-25%20365C72%20292%20145%20417%20236%20350S375%20288%20510%20342%22%20fill%3D%22none%22%20stroke%3D%22%237442a7%22%20stroke-opacity%3D%22.24%22%20stroke-width%3D%222%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M-15%20520C75%20440%20110%20490%20188%20425S325%20365%20495%20420%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.24%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M10%2040C90%2085%20144%2035%20220%2075S355%20120%20478%2062%22%20stroke%3D%22%238c54c2%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M70%20620C125%20540%20190%20570%20250%20515S370%20470%20450%20505%22%20stroke%3D%22%23f1dfff%22%20stroke-opacity%3D%22.26%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22142%22%20r%3D%223%22%20opacity%3D%22.65%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%22350%22%20r%3D%222.8%22%20opacity%3D%22.58%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22145%22%20r%3D%222.4%22%20opacity%3D%22.65%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22490%22%20r%3D%221.8%22%20opacity%3D%22.48%22%2F%3E%3C%2Fg%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.07%22%2F%3E%3C%2Fsvg%3E");
 }
 
-/* Shared public-store surface */
-.atrak-store-tier[data-element] {
-  --tier-accent:var(--el-accent)!important;
-  position:relative!important; isolation:isolate!important; overflow:hidden!important;
-  border:1px solid var(--el-line)!important; border-radius:19px!important;
-  background-color:var(--el-base)!important;
-  background-image:var(--el-texture),
-    radial-gradient(ellipse 92% 70% at 92% 4%,rgba(255,255,255,.62),transparent 63%),
-    radial-gradient(ellipse 75% 68% at 4% 100%,var(--el-glow),transparent 70%),
-    linear-gradient(145deg,var(--el-top) 0%,var(--el-mid) 54%,var(--el-base) 100%)!important;
-  background-size:100% 100%,140% 125%,130% 120%,100% 100%!important;
-  background-position:center,top right,bottom left,center!important;
-  background-repeat:no-repeat!important;
-  box-shadow:0 13px 29px rgba(34,52,63,.10),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(51,72,83,.055)!important;
-  color:var(--el-ink)!important;
+/* Shared surface: material art stays visible but never washes out the card copy. */
+.atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ border:1px solid var(--el-line)!important;border-radius:21px!important;
+ color:var(--el-ink)!important;background-color:var(--el-base)!important;
+ background-image:var(--el-art),
+  radial-gradient(ellipse 76% 48% at 92% 2%,rgba(255,255,255,.62),transparent 78%),
+  linear-gradient(145deg,var(--el-top) 0%,var(--el-mid) 53%,var(--el-base) 100%)!important;
+ background-size:100% 100%,140% 130%,100% 100%!important;
+ background-position:center,top right,center!important;background-repeat:no-repeat!important;
+ background-blend-mode:normal,screen,normal!important;
+ box-shadow:0 15px 34px rgba(28,43,57,.13),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(37,54,67,.08)!important;
 }
-.atrak-store-tier[data-element]:before {
-  height:2px!important; inset:0 20px auto!important;
-  border-radius:0 0 8px 8px!important;
-  background:linear-gradient(90deg,transparent,var(--el-accent),transparent)!important;
-  opacity:.78!important;
+.atrak-store-tier[data-element]:before,#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:before{
+ content:""!important;position:absolute!important;z-index:2!important;top:0!important;left:22px!important;right:22px!important;
+ height:2px!important;border:0!important;border-radius:0 0 8px 8px!important;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.7) 22%,var(--el-accent) 50%,rgba(255,255,255,.72) 78%,transparent)!important;
+ opacity:.88!important;pointer-events:none!important;
 }
-.atrak-store-tier[data-element]:hover {
-  border-color:color-mix(in srgb,var(--el-accent) 50%,white)!important;
-  box-shadow:0 18px 36px rgba(34,52,63,.15),inset 0 1px 0 rgba(255,255,255,.94)!important;
+.atrak-store-tier[data-element]:hover,#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:hover{
+ border-color:var(--el-accent)!important;transform:translateY(-3px);
+ box-shadow:0 21px 42px rgba(28,43,57,.18),inset 0 1px 0 rgba(255,255,255,.94)!important;
+}
+
+/* Public store copy and price remain high-contrast in light mode. */
+.atrak-store-tier[data-element] :is(h1,h2,h3,h4,strong,b,p,span,small,li,label){
+ opacity:1!important;text-shadow:none!important;
 }
 .atrak-store-tier[data-element] .atrak-membership-brand strong,
 .atrak-store-tier[data-element] .atrak-membership-card-main h3,
-.atrak-store-tier[data-element] .atrak-membership-features-title {
-  color:var(--el-ink)!important; text-shadow:none!important;
-}
-.atrak-store-tier[data-element] .atrak-membership-plan,
-.atrak-store-tier[data-element] .atrak-membership-card-index,
-.atrak-store-tier[data-element] .atrak-membership-price-copy strong,
-.atrak-store-tier[data-element] .atrak-membership-price-discount,
-.atrak-store-tier[data-element] .atrak-membership-card-foot {
-  color:var(--el-accent)!important;
-}
+.atrak-store-tier[data-element] .atrak-membership-features-title{color:var(--el-ink)!important}
 .atrak-store-tier[data-element] .atrak-membership-brand span,
 .atrak-store-tier[data-element] .atrak-membership-overline,
 .atrak-store-tier[data-element] .atrak-store-tier-description,
 .atrak-store-tier[data-element] .atrak-membership-features li,
 .atrak-store-tier[data-element] .atrak-membership-price-label,
 .atrak-store-tier[data-element] .atrak-membership-price-period,
-.atrak-store-tier[data-element] .atrak-membership-card-foot span:first-child {
-  color:var(--el-muted)!important;
-}
+.atrak-store-tier[data-element] .atrak-membership-card-foot span:first-child{color:var(--el-muted)!important}
+.atrak-store-tier[data-element] .atrak-membership-plan,
+.atrak-store-tier[data-element] .atrak-membership-card-index,
+.atrak-store-tier[data-element] .atrak-membership-price-copy strong,
+.atrak-store-tier[data-element] .atrak-membership-price-discount,
+.atrak-store-tier[data-element] .atrak-membership-card-foot span:last-child{color:var(--el-accent)!important}
 .atrak-store-tier[data-element] .atrak-membership-features,
-.atrak-store-tier[data-element] .atrak-membership-price {
-  border-color:var(--el-line)!important;
-}
-.atrak-store-tier[data-element] .atrak-membership-features li:before {
-  background:var(--el-accent)!important; border-color:var(--el-accent)!important;
-}
+.atrak-store-tier[data-element] .atrak-membership-price{border-color:var(--el-line)!important}
+.atrak-store-tier[data-element] .atrak-membership-features li:before{background:var(--el-accent)!important;border-color:var(--el-accent)!important;opacity:1!important}
 
-/* Shared external-catalog surface */
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme] {
-  --tier-accent:var(--el-accent)!important;
-  --tier-soft:var(--el-glow)!important;
-  position:relative!important; isolation:isolate!important; overflow:hidden!important;
-  border:1px solid var(--el-line)!important; border-radius:19px!important;
-  background-color:var(--el-base)!important;
-  background-image:var(--el-texture),
-    radial-gradient(ellipse 92% 70% at 92% 4%,rgba(255,255,255,.62),transparent 63%),
-    radial-gradient(ellipse 75% 68% at 4% 100%,var(--el-glow),transparent 70%),
-    linear-gradient(145deg,var(--el-top) 0%,var(--el-mid) 54%,var(--el-base) 100%)!important;
-  background-size:100% 100%,140% 125%,130% 120%,100% 100%!important;
-  background-position:center,top right,bottom left,center!important;
-  background-repeat:no-repeat!important;
-  color:var(--el-ink)!important;
-  box-shadow:0 13px 29px rgba(34,52,63,.10),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(51,72,83,.055)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:hover {
-  border-color:color-mix(in srgb,var(--el-accent) 50%,white)!important;
-  box-shadow:0 18px 36px rgba(34,52,63,.15),inset 0 1px 0 rgba(255,255,255,.94)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:after {
-  border-color:color-mix(in srgb,var(--el-accent) 17%,transparent)!important;
-  box-shadow:0 0 0 15px color-mix(in srgb,var(--el-accent) 6%,transparent),0 0 0 31px color-mix(in srgb,var(--el-accent) 3%,transparent)!important;
-}
-#atrakExtMain .atrak-ext-tier-card-atoms {
-  color:var(--el-accent)!important; opacity:.075!important; text-shadow:none!important;
-}
-#atrakExtMain .atrak-ext-tier-index {color:var(--el-muted)!important}
-#atrakExtMain .atrak-ext-tier-badge {
-  color:var(--el-accent)!important; background:rgba(255,255,255,.44)!important;
-  border-color:color-mix(in srgb,var(--el-accent) 28%,white)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.78)!important;
-}
-#atrakExtMain .atrak-ext-tier-name h3 {color:var(--el-ink)!important;text-shadow:none!important}
-#atrakExtMain .atrak-ext-tier-name>span {color:var(--el-accent)!important}
-#atrakExtMain .atrak-ext-tier-subtitle {color:var(--el-muted)!important}
-#atrakExtMain .atrak-ext-tier-price {border-color:var(--el-line)!important}
-#atrakExtMain .atrak-ext-tier-price small,
-#atrakExtMain .atrak-ext-tier-price span {color:var(--el-muted)!important}
-#atrakExtMain .atrak-ext-tier-price b {color:var(--el-accent)!important;text-shadow:none!important}
-#atrakExtMain .atrak-ext-tier-divider {background:var(--el-line)!important}
-#atrakExtMain .atrak-ext-tier-features-title {color:var(--el-ink)!important}
-#atrakExtMain .atrak-ext-tier-features li {color:var(--el-muted)!important}
-#atrakExtMain .atrak-ext-tier-features li i {
-  background:rgba(255,255,255,.48)!important; color:var(--el-accent)!important;
-  border:1px solid color-mix(in srgb,var(--el-accent) 22%,white)!important;
-}
-#atrakExtMain .atrak-ext-tier-action-wrap button {
-  color:var(--el-accent)!important;
-  border-color:color-mix(in srgb,var(--el-accent) 34%,white)!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.82),var(--el-glow))!important;
-  box-shadow:0 4px 12px rgba(34,52,63,.065),inset 0 1px 0 rgba(255,255,255,.88)!important;
-}
-#atrakExtMain .atrak-ext-tier-action-wrap small {color:var(--el-muted)!important}
-#atrakExtMain .atrak-ext-tier-action-wrap small.is-ready {color:#3C7653!important}
-
-/* Night mode for the public website */
-[data-theme="dark"] .atrak-store-tier[data-element] {
-  --el-top:var(--el-night-top)!important; --el-mid:var(--el-night-mid)!important;
-  --el-base:var(--el-night-base)!important; --el-accent:var(--el-night-accent)!important;
-  --el-ink:var(--el-night-ink)!important; --el-muted:var(--el-night-muted)!important;
-  --el-line:var(--el-night-line)!important; --el-glow:var(--el-night-glow)!important;
-  --el-texture:var(--el-night-texture)!important;
-  box-shadow:0 16px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.085),inset 0 -1px 0 rgba(0,0,0,.15)!important;
-}
-[data-theme="dark"] .atrak-store-tier[data-element]:hover {
-  box-shadow:0 20px 39px rgba(0,0,0,.31),inset 0 1px 0 rgba(255,255,255,.11)!important;
-}
-
-/* Night mode for the external student portal */
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] {
-  --el-top:var(--el-night-top)!important; --el-mid:var(--el-night-mid)!important;
-  --el-base:var(--el-night-base)!important; --el-accent:var(--el-night-accent)!important;
-  --el-ink:var(--el-night-ink)!important; --el-muted:var(--el-night-muted)!important;
-  --el-line:var(--el-night-line)!important; --el-glow:var(--el-night-glow)!important;
-  --el-texture:var(--el-night-texture)!important;
-  box-shadow:0 16px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.085),inset 0 -1px 0 rgba(0,0,0,.15)!important;
-}
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme]:hover {
-  box-shadow:0 20px 39px rgba(0,0,0,.31),inset 0 1px 0 rgba(255,255,255,.11)!important;
-}
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-badge {
-  background:rgba(255,255,255,.075)!important;
-  border-color:color-mix(in srgb,var(--el-accent) 40%,#26333C)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
-}
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-features li i {
-  background:rgba(255,255,255,.065)!important;
-  border-color:color-mix(in srgb,var(--el-accent) 34%,#26333C)!important;
-}
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-action-wrap button {
-  border-color:color-mix(in srgb,var(--el-accent) 42%,#26333C)!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.12),var(--el-glow))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
-}
-@media(max-width:560px) {
-  .atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme] {border-radius:16px!important}
-}
-
-
-/* ATRAK MATERIAL DEPTH V6 — richer, individual surface textures */
-.atrak-store-tier[data-element="carbon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"]{--el-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.82%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.19%22%2F%3E%3C%2Fsvg%3E");--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20440%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.62%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%238da1aa%22%20stop-opacity%3D%22.08%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.28%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22p%22%20width%3D%22360%22%20height%3D%2228%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%202H360M0%205H360M0%2013H360M0%2021H360%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.32%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M0%208H360M0%2017H360M0%2025H360%22%20stroke%3D%22%23405b67%22%20stroke-opacity%3D%22.15%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M0%2010C90%209%20180%2011%20360%209%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22360%22%20height%3D%22440%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M-35%20104C70%2082%20196%2091%20395%2057M-32%20110C94%2091%20214%2099%20398%2066M-30%20116C100%2098%20220%20107%20398%2075%22%20fill%3D%22none%22%20stroke%3D%22url(%23b)%22%20stroke-width%3D%222%22%20opacity%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M-30%20324C80%20304%20228%20319%20392%20284%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%2215%22%2F%3E%3Cpath%20d%3D%22M-30%20325C80%20305%20228%20320%20392%20285%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.26%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="hydrogen"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{--el-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.82%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.19%22%2F%3E%3C%2Fsvg%3E");--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20440%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.54%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2385c9e8%22%20stop-opacity%3D%22.08%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.06%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2378b9d8%22%20stop-opacity%3D%22.08%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22url(%23f)%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.40%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M0%200L132%200L62%20112Z%22%2F%3E%3Cpath%20d%3D%22M132%200L247%200L189%2092L62%20112Z%22%2F%3E%3Cpath%20d%3D%22M247%200L360%200L292%20119L189%2092Z%22%2F%3E%3Cpath%20d%3D%22M0%200L62%20112L0%20220Z%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M62%20112L189%2092L147%20235L0%20220Z%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M189%2092L292%20119L360%20235L147%20235Z%22%20opacity%3D%22.34%22%2F%3E%3Cpath%20d%3D%22M292%20119L360%200L360%20235Z%22%20opacity%3D%22.56%22%2F%3E%3Cpath%20d%3D%22M0%20220L147%20235L78%20360L0%20318Z%22%20opacity%3D%22.38%22%2F%3E%3Cpath%20d%3D%22M147%20235L292%20119L268%20318L78%20360Z%22%20opacity%3D%22.26%22%2F%3E%3Cpath%20d%3D%22M292%20119L360%20235L360%20440L268%20318Z%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M78%20360L268%20318L360%20440L0%20440Z%22%20opacity%3D%22.45%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23c)%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M62%20112L84%20150L66%20180L95%20212L78%20250L108%20283L78%20360%22%2F%3E%3Cpath%20d%3D%22M189%2092L168%20136L190%20169L168%20205L197%20238L177%20276L205%20309%22%2F%3E%3Cpath%20d%3D%22M292%20119L272%20151L296%20184L274%20218L300%20252L268%20318%22%2F%3E%3Cpath%20d%3D%22M132%200L152%2039L131%2069L161%20104%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.52%22%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22112%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%22189%22%20cy%3D%2292%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22292%22%20cy%3D%22119%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22235%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="neon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"]{--el-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.82%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.19%22%2F%3E%3C%2Fsvg%3E");--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20440%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.72%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%235cbcff%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231676d5%22%20stop-opacity%3D%22.02%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-40%25%22%20y%3D%22-40%25%22%20width%3D%22180%25%22%20height%3D%22180%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M-30%20135C58%2072%2080%20210%20168%20154S285%2059%20395%20118%22%20stroke%3D%22%2339a6ff%22%20stroke-opacity%3D%22.25%22%20stroke-width%3D%2225%22%20filter%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M-30%20135C58%2072%2080%20210%20168%20154S285%2059%20395%20118%22%20stroke%3D%22url(%23p)%22%20stroke-width%3D%224%22%20opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M-30%20286C54%20350%20120%20210%20188%20264S290%20352%20394%20278%22%20stroke%3D%22%2365c8ff%22%20stroke-opacity%3D%22.24%22%20stroke-width%3D%2223%22%20filter%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M-30%20286C54%20350%20120%20210%20188%20264S290%20352%20394%20278%22%20stroke%3D%22%23d8f3ff%22%20stroke-opacity%3D%22.46%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M18%2042C94%20105%20119%2020%20190%2070S281%20148%20348%2074%22%20stroke%3D%22%2382d9ff%22%20stroke-opacity%3D%22.27%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M-12%20385C84%20320%20109%20413%20205%20363S308%20323%20381%20372%22%20stroke%3D%22%23d2efff%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e9f8ff%22%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%22154%22%20r%3D%222.2%22%20opacity%3D%22.82%22%2F%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%22264%22%20r%3D%222%22%20opacity%3D%22.72%22%2F%3E%3Ccircle%20cx%3D%22285%22%20cy%3D%2282%22%20r%3D%221.5%22%20opacity%3D%22.65%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="gold"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"]{--el-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.82%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.19%22%2F%3E%3C%2Fsvg%3E");--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20440%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%22.46%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.06%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239c793c%22%20stop-opacity%3D%22.12%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22b%22%20width%3D%22360%22%20height%3D%2218%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%202H360M0%206H360M0%2011H360M0%2016H360%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.30%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M0%209H360M0%2014H360%22%20stroke%3D%22%238e6b35%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.6%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22360%22%20height%3D%22440%22%20fill%3D%22url(%23b)%22%2F%3E%3Crect%20width%3D%22360%22%20height%3D%22440%22%20fill%3D%22url(%23s)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.45%22%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2276%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22128%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%22281%22%20cy%3D%2268%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22319%22%20cy%3D%22192%22%20r%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%22294%22%20r%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%22238%22%20cy%3D%22354%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22161%22%20cy%3D%22401%22%20r%3D%22.8%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%221%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M280%2058v12M274%2064h12M281%2060l-3%204%203%204%203-4z%22%2F%3E%3Cpath%20d%3D%22M61%20280v9M56.5%20284.5h9M61%20282l-2.5%202.5%202.5%202.5%202.5-2.5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="uranium"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{--el-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.82%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.19%22%2F%3E%3C%2Fsvg%3E");--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20440%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.52%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%2379965e%22%20stop-opacity%3D%22.27%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338593d%22%20stop-opacity%3D%22.08%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22soft%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.2%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M-20%2078C48%20104%2077%2034%20130%2082S206%20137%20254%2081S320%2039%20382%2069%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.20%22%20stroke-width%3D%2216%22%20filter%3D%22url(%23soft)%22%2F%3E%3Cpath%20d%3D%22M-20%2078C48%20104%2077%2034%20130%2082S206%20137%20254%2081S320%2039%20382%2069%22%20stroke%3D%22url(%23v)%22%20stroke-width%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M16%20440C53%20363%2023%20316%2088%20270S152%20191%20135%20126S160%2044%20191%20-12%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M88%20270C131%20275%20159%20305%20178%20348S241%20401%20278%20450M88%20270C59%20239%2053%20199%2070%20160M135%20126C104%20113%2087%2092%2082%2060%22%20stroke%3D%22%236c8c55%22%20stroke-opacity%3D%22.40%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M360%20170C298%20192%20274%20235%20290%20279S261%20354%20219%20382M290%20279C328%20286%20350%20311%20372%20337M254%2081C241%20112%20252%20140%20281%20158S322%20193%20337%20226%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M-10%20172C46%20153%2081%20176%20116%20210S182%20245%20226%20224%22%20stroke%3D%22%236e9353%22%20stroke-opacity%3D%22.30%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22url(%23v)%22%20opacity%3D%22.42%22%3E%3Cpath%20d%3D%22M70%20160L88%20270L135%20126Z%22%2F%3E%3Cpath%20d%3D%22M254%2081L290%20279L337%20226Z%22%2F%3E%3Cpath%20d%3D%22M135%20126L178%20348L226%20224Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.40%22%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%22270%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22135%22%20cy%3D%22126%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22254%22%20cy%3D%2281%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22290%22%20cy%3D%22279%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{
-  background-image:var(--el-grain),var(--el-material-detail),
-    radial-gradient(ellipse 78% 48% at 88% 4%,rgba(255,255,255,.48),transparent 76%),
-    radial-gradient(ellipse 66% 52% at 4% 98%,var(--el-glow),transparent 76%),
-    linear-gradient(145deg,var(--el-top) 0%,var(--el-mid) 54%,var(--el-base) 100%)!important;
-  background-size:116px 116px,100% 100%,140% 125%,130% 130%,100% 100%!important;
-  background-position:0 0,center,top right,bottom left,center!important;
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat!important;
-  background-blend-mode:soft-light,overlay,screen,soft-light,normal!important;
-  box-shadow:0 14px 32px rgba(34,52,63,.12),inset 0 1px 0 rgba(255,255,255,.88),
-    inset 0 -1px 0 rgba(51,72,83,.075),inset 0 0 32px rgba(255,255,255,.09)!important;
-}
-.atrak-store-tier[data-element]:before{
-  height:3px!important;inset:0 16px auto!important;
-  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.44) 14%,var(--el-accent) 50%,rgba(255,255,255,.38) 86%,transparent 100%)!important;
-  filter:drop-shadow(0 1px 2px var(--el-glow))!important;opacity:.92!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:after{
-  border-color:color-mix(in srgb,var(--el-accent) 22%,transparent)!important;
-  box-shadow:0 0 0 15px color-mix(in srgb,var(--el-accent) 7%,transparent),
-    0 0 0 31px color-mix(in srgb,var(--el-accent) 3.5%,transparent)!important;
-  opacity:.72!important;
-}
-.atrak-store-tier[data-element]:hover,
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]:hover{
-  box-shadow:0 19px 40px rgba(34,52,63,.17),inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 0 rgba(51,72,83,.08),inset 0 0 38px rgba(255,255,255,.12)!important;
-}
-[data-theme="dark"] .atrak-store-tier[data-element],
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme]{
-  background-blend-mode:soft-light,soft-light,screen,soft-light,normal!important;
-  box-shadow:0 17px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12),
-    inset 0 -1px 0 rgba(0,0,0,.22),inset 0 0 34px rgba(255,255,255,.025)!important;
-}
-[data-theme="dark"] .atrak-store-tier[data-element]:hover,
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme]:hover{
-  box-shadow:0 22px 43px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.15),
-    inset 0 0 38px rgba(255,255,255,.035)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{transition:none!important}
-}
-
-
-/* ATRAK MATERIAL & CONTRAST REPAIR V7 — clear light typography, visible surfaces, royal amethyst */
-.atrak-store-tier[data-element="carbon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"]{--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22m%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.46%22%2F%3E%3Cstop%20offset%3D%22.28%22%20stop-color%3D%22%238b9da5%22%20stop-opacity%3D%22.08%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.34%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%2382949c%22%20stop-opacity%3D%22.10%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.42%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%22.54%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.03%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22p%22%20width%3D%22480%22%20height%3D%2220%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%201H480M0%204H480M0%208H480M0%2015H480%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.38%22%20stroke-width%3D%221%22%2F%3E%3Cpath%20d%3D%22M0%2010H480M0%2018H480%22%20stroke%3D%22%23405764%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.7%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23m)%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M-20%20150C120%20100%20240%20180%20510%2095M-20%20164C120%20114%20240%20194%20510%20109%22%20fill%3D%22none%22%20stroke%3D%22url(%23s)%22%20stroke-width%3D%2226%22%2F%3E%3Cpath%20d%3D%22M-10%20430C130%20360%20290%20475%20500%20390%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%2218%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.13%22%2F%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="hydrogen"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.68%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236caaca%22%20stop-opacity%3D%22.08%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22r%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.72%22%20stroke-width%3D%221.5%22%3E%3Cpath%20fill%3D%22url(%23f)%22%20d%3D%22M0%200L165%200L90%20148Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.27%22%20d%3D%22M165%200L320%200L240%20126L90%20148Z%22%2F%3E%3Cpath%20fill%3D%22url(%23r)%22%20d%3D%22M320%200L480%200L380%20160L240%20126Z%22%2F%3E%3Cpath%20fill%3D%22%2382c8e4%22%20fill-opacity%3D%22.13%22%20d%3D%22M0%200L90%20148L0%20310Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.33%22%20d%3D%22M90%20148L240%20126L190%20325L0%20310Z%22%2F%3E%3Cpath%20fill%3D%22%2373b8da%22%20fill-opacity%3D%22.20%22%20d%3D%22M240%20126L380%20160L480%20340L190%20325Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.25%22%20d%3D%22M380%20160L480%200L480%20340Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.30%22%20d%3D%22M0%20310L190%20325L100%20500L0%20450Z%22%2F%3E%3Cpath%20fill%3D%22%2383c4df%22%20fill-opacity%3D%22.13%22%20d%3D%22M190%20325L380%20160L350%20470L100%20500Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.28%22%20d%3D%22M380%20160L480%20340L480%20620L350%20470Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.33%22%20d%3D%22M100%20500L350%20470L480%20620L0%20620Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.74%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M90%20148L120%20195L96%20240L135%20285L112%20350L155%20390L100%20500%22%2F%3E%3Cpath%20d%3D%22M240%20126L210%20180L250%20230L220%20280L270%20330L245%20390L288%20430%22%2F%3E%3Cpath%20d%3D%22M380%20160L345%20205L390%20260L355%20310L410%20365L350%20470%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22148%22%20r%3D%223%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22126%22%20r%3D%223%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22160%22%20r%3D%223%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%22325%22%20r%3D%222.5%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="neon"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"]{--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.8%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%2369c8ff%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231779da%22%20stop-opacity%3D%22.04%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-40%25%22%20y%3D%22-40%25%22%20width%3D%22180%25%22%20height%3D%22180%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2211%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22h%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235bbcff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22320%22%20cy%3D%22185%22%20rx%3D%22170%22%20ry%3D%22120%22%20fill%3D%22url(%23h)%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M-30%20205C70%2065%20155%20290%20260%20185S415%2055%20520%20145%22%20stroke%3D%22%23238eee%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%2242%22%20filter%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M-30%20205C70%2065%20155%20290%20260%20185S415%2055%20520%20145%22%20stroke%3D%22url(%23a)%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22M-30%20420C70%20510%20155%20280%20270%20378S420%20485%20520%20350%22%20stroke%3D%22%233d9ff3%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%2235%22%20filter%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M-30%20420C70%20510%20155%20280%20270%20378S420%20485%20520%20350%22%20stroke%3D%22%23e3f7ff%22%20stroke-opacity%3D%22.82%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M15%2058C125%20155%20155%2015%20275%2090S405%20200%20470%2085%22%20stroke%3D%22%23a5e1ff%22%20stroke-opacity%3D%22.58%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M-5%20555C115%20465%20175%20585%20300%20510S410%20475%20495%20520%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22185%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22378%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22120%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="gold"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"]{--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.68%22%2F%3E%3Cstop%20offset%3D%22.22%22%20stop-color%3D%22%23d9bd81%22%20stop-opacity%3D%22.10%22%2F%3E%3Cstop%20offset%3D%22.46%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.52%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23a17d41%22%20stop-opacity%3D%22.06%22%2F%3E%3Cstop%20offset%3D%22.83%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239c793c%22%20stop-opacity%3D%22.13%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22p%22%20width%3D%22480%22%20height%3D%2215%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%201H480M0%204H480M0%208H480M0%2012H480%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M0%206H480M0%2014H480%22%20stroke%3D%22%2398723a%22%20stroke-opacity%3D%22.20%22%20stroke-width%3D%22.7%22%2F%3E%3C%2Fpattern%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.55%22%20numOctaves%3D%222%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23s)%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M-10%20120C120%2065%20260%20180%20490%2090%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.48%22%20stroke-width%3D%2228%22%2F%3E%3Cpath%20d%3D%22M-10%20430C130%20355%20300%20490%20490%20390%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%2219%22%2F%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.10%22%2F%3E%3C%2Fsvg%3E")}
-.atrak-store-tier[data-element="uranium"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{--el-material-detail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20620%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22q%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.52%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23aa8dd2%22%20stop-opacity%3D%22.30%22%2F%3E%3Cstop%20offset%3D%22.74%22%20stop-color%3D%22%2374549e%22%20stop-opacity%3D%22.12%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2337224f%22%20stop-opacity%3D%22.20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22v%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.86%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23bba3e1%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.08%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.62%22%20numOctaves%3D%223%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20fill%3D%22url(%23q)%22%2F%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.58%22%20stroke-width%3D%221.6%22%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.24%22%20d%3D%22M0%200L170%200L95%20152L0%20205Z%22%2F%3E%3Cpath%20fill%3D%22%239e7bc5%22%20fill-opacity%3D%22.25%22%20d%3D%22M170%200L355%200L270%20145L95%20152Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.28%22%20d%3D%22M355%200L480%200L392%20190L270%20145Z%22%2F%3E%3Cpath%20fill%3D%22%2375539c%22%20fill-opacity%3D%22.24%22%20d%3D%22M0%20205L95%20152L185%20320L70%20440Z%22%2F%3E%3Cpath%20fill%3D%22%23d4c2ef%22%20fill-opacity%3D%22.24%22%20d%3D%22M95%20152L270%20145L185%20320Z%22%2F%3E%3Cpath%20fill%3D%22%238a69b5%22%20fill-opacity%3D%22.22%22%20d%3D%22M270%20145L392%20190L420%20390L185%20320Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.20%22%20d%3D%22M392%20190L480%200L480%20440L420%20390Z%22%2F%3E%3Cpath%20fill%3D%22%23a88acb%22%20fill-opacity%3D%22.18%22%20d%3D%22M70%20440L185%20320L290%20510L0%20620Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.22%22%20d%3D%22M185%20320L420%20390L480%20620L290%20510Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23v)%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M35%20620C100%20500%2040%20420%20130%20330S205%20195%20175%20125S210%2042%20245%20-20%22%2F%3E%3Cpath%20d%3D%22M180%20620C230%20535%20205%20465%20280%20385S340%20250%20315%20175S360%2080%20390%2025%22%2F%3E%3Cpath%20d%3D%22M0%20275C70%20250%20110%20280%20150%20310S225%20360%20290%20330%22%2F%3E%3Cpath%20d%3D%22M270%20145C250%20205%20285%20240%20330%20270S390%20320%20420%20390%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%22152%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22145%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22392%22%20cy%3D%22190%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22320%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3Crect%20width%3D%22480%22%20height%3D%22620%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.11%22%2F%3E%3C%2Fsvg%3E")}
-/* Royal amethyst replaces the previous green Uranium palette */
-.atrak-store-tier[data-element="uranium"],#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{
- --el-top:#F3EDFA;--el-mid:#E0D4EF;--el-base:#CBB9E4;
- --el-accent:#7651A6;--el-ink:#38264F;--el-muted:#5C4A70;
- --el-line:rgba(105,75,151,.28);--el-glow:rgba(135,91,190,.23);
- --el-texture:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 7px);
- --el-night-top:#49375E;--el-night-mid:#352648;--el-night-base:#251A36;
- --el-night-accent:#D4B8FA;--el-night-ink:#F8F2FF;--el-night-muted:#D0BEE5;
- --el-night-line:rgba(212,184,250,.24);--el-night-glow:rgba(157,111,213,.30);
- --el-night-texture:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,transparent 1px 7px);
-}
-/* Strongly visible art layer, no low-contrast overlay blending */
-.atrak-store-tier[data-element],
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{
- background-image:var(--el-material-detail),var(--el-grain),
-  radial-gradient(ellipse 76% 46% at 90% 3%,rgba(255,255,255,.54),transparent 78%),
-  radial-gradient(ellipse 68% 52% at 3% 100%,var(--el-glow),transparent 78%),
-  linear-gradient(145deg,var(--el-top) 0%,var(--el-mid) 54%,var(--el-base) 100%)!important;
- background-size:100% 100%,100px 100px,140% 130%,130% 130%,100% 100%!important;
- background-position:center,0 0,top right,bottom left,center!important;
- background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat!important;
- background-blend-mode:normal,soft-light,screen,normal,normal!important;
-}
-/* Public-store typography: every visible text element gets an explicit high-contrast ink */
-.atrak-store-tier[data-element] :is(h1,h2,h3,h4,strong,b,p,span,small,li,label){
- color:var(--el-ink)!important;
- text-shadow:none!important;
- opacity:1!important;
-}
-.atrak-store-tier[data-element] :is(.atrak-membership-brand span,.atrak-membership-overline,
- .atrak-store-tier-description,.atrak-membership-features li,.atrak-membership-price-label,
- .atrak-membership-price-period,.atrak-membership-card-foot span:first-child){
- color:var(--el-muted)!important;
-}
-.atrak-store-tier[data-element] :is(.atrak-membership-plan,.atrak-membership-card-index,
- .atrak-membership-price-copy strong,.atrak-membership-price-discount,
- .atrak-membership-card-foot span:last-child){
- color:var(--el-accent)!important;
-}
-.atrak-store-tier[data-element] .atrak-membership-card-main h3,
-.atrak-store-tier[data-element] .atrak-membership-brand strong,
-.atrak-store-tier[data-element] .atrak-membership-features-title{
- color:var(--el-ink)!important;
-}
-.atrak-store-tier[data-element] .atrak-membership-features li:before{
- background:var(--el-accent)!important;border-color:var(--el-accent)!important;opacity:1!important;
-}
-/* External student catalogue: explicit ink and contrast on every text role */
+/* External student portal: preserve existing plan content, payment state and disabled/enabled behavior. */
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(h1,h2,h3,h4,strong,b,p,span,small,li,i){
- color:var(--el-ink)!important;text-shadow:none!important;opacity:1!important;
+ opacity:1!important;text-shadow:none!important;
 }
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(.atrak-ext-tier-index,.atrak-ext-tier-subtitle,
- .atrak-ext-tier-price small,.atrak-ext-tier-price span,.atrak-ext-tier-features li,
- .atrak-ext-tier-action-wrap small){
- color:var(--el-muted)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(.atrak-ext-tier-badge,.atrak-ext-tier-name>span,
- .atrak-ext-tier-price b,.atrak-ext-tier-features li i,.atrak-ext-tier-action-wrap button){
- color:var(--el-accent)!important;
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-index{color:var(--el-muted)!important;letter-spacing:1px}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-badge{
+ color:var(--el-accent)!important;background:rgba(255,255,255,.56)!important;
+ border:1px solid var(--el-line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
 }
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-name h3,
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-features-title{
- color:var(--el-ink)!important;
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-features-title{color:var(--el-ink)!important}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-name>span,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-price b{color:var(--el-accent)!important}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-subtitle,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-price small,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-price span,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-features li,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap small{color:var(--el-muted)!important}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-price,
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-divider{border-color:var(--el-line)!important;background-color:var(--el-line)!important}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-features li i{
+ color:var(--el-accent)!important;background:rgba(255,255,255,.58)!important;
+ border:1px solid var(--el-line)!important;
 }
-/* Keep disabled payment action legible in both modes */
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap button{
- border-color:color-mix(in srgb,var(--el-accent) 42%,white)!important;
- background:linear-gradient(135deg,rgba(255,255,255,.88),var(--el-glow))!important;
+ color:#fff!important;background:linear-gradient(135deg,var(--el-accent),var(--el-accent-deep))!important;
+ border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 7px 16px rgba(30,42,58,.16),inset 0 1px 0 rgba(255,255,255,.22)!important;
  opacity:1!important;
 }
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap button:disabled{
+ color:#fff!important;filter:saturate(.72);opacity:.78!important;cursor:not-allowed!important;
+}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap button:focus-visible{
+ outline:3px solid var(--el-accent)!important;outline-offset:3px!important;
+}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap small.is-ready{color:#246B4A!important}
+
+/* Day/night palettes are switched only by the site's existing theme attributes. */
 [data-theme="dark"] .atrak-store-tier[data-element],
 #atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme]{
- background-blend-mode:normal,soft-light,screen,soft-light,normal!important;
+ --el-top:var(--el-night-top)!important;--el-mid:var(--el-night-mid)!important;--el-base:var(--el-night-base)!important;
+ --el-accent:var(--el-night-accent)!important;--el-accent-deep:var(--el-night-deep)!important;
+ --el-ink:var(--el-night-ink)!important;--el-muted:var(--el-night-muted)!important;
+ --el-line:var(--el-night-line)!important;--el-glow:var(--el-night-glow)!important;
+ background-blend-mode:soft-light,screen,normal!important;
+ box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.2)!important;
 }
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(h1,h2,h3,h4,strong,b,p,span,small,li,i){
- color:var(--el-ink)!important;opacity:1!important;
+#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-badge,
+#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-features li i{
+ color:var(--el-accent)!important;background:rgba(255,255,255,.09)!important;border-color:var(--el-line)!important;
 }
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(.atrak-ext-tier-index,.atrak-ext-tier-subtitle,.atrak-ext-tier-price small,.atrak-ext-tier-price span,.atrak-ext-tier-features li,.atrak-ext-tier-action-wrap small){
- color:var(--el-muted)!important;
+#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap button{
+ color:#1c1427!important;background:linear-gradient(135deg,var(--el-accent),var(--el-accent-deep))!important;
+ border-color:rgba(255,255,255,.25)!important;
 }
-#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] :is(.atrak-ext-tier-badge,.atrak-ext-tier-name>span,.atrak-ext-tier-price b,.atrak-ext-tier-features li i,.atrak-ext-tier-action-wrap button){
- color:var(--el-accent)!important;
+#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap button:disabled{
+ color:#fff!important;opacity:.74!important;
 }
-@media(prefers-reduced-motion:reduce){.atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{transition:none!important}}
+#atrakExternalStudentPortal[data-ext-theme="dark"] #atrakExtMain .atrak-ext-tier-card[data-plan-theme] .atrak-ext-tier-action-wrap small.is-ready{color:#9AE2BD!important}
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-brand strong,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-card-main h3,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-features-title{color:var(--el-ink)!important}
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-brand span,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-overline,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-store-tier-description,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-features li,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-price-label,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-price-period{color:var(--el-muted)!important}
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-plan,
+[data-theme="dark"] .atrak-store-tier[data-element] .atrak-membership-price-copy strong{color:var(--el-accent)!important}
+
+/* Responsive sizing and reduced-motion accessibility are retained. */
+@media(max-width:560px){
+ .atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{border-radius:17px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .atrak-store-tier[data-element],#atrakExtMain .atrak-ext-tier-card[data-plan-theme]{transition:none!important;transform:none!important}
+}
