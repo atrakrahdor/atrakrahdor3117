@@ -383,8 +383,16 @@
   }
   async function sendSupportMessage(text, clientId) {
     if (state.supportBusy) return;
-    if (!state.supportConversation) await openConversation('support', false);
     var message = String(text || '').trim();
+    if (!state.supportConversation) {
+      try { await openConversation('support', false); }
+      catch (openError) {
+        setNotice(el('chatModal'), openError.message || 'گفت‌وگوی پشتیبانی در دسترس نیست.', true);
+        var restoreInput = el('chatInput');
+        if (restoreInput && !restoreInput.value) restoreInput.value = message;
+        return;
+      }
+    }
     if (!message) return;
     if (message.length > MAX_TEXT) {
       setNotice(el('chatModal'), 'پیام بیش از ۲۰۰۰ نویسه است.', true); return;
