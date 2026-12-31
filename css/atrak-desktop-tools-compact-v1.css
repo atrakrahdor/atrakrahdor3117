@@ -1,0 +1,201 @@
+/* Atrak desktop floating tools — compact layout.
+   Desktop only: mobile dock and mobile touch targets remain unchanged. */
+
+@media (min-width: 761px) {
+  /* Right-side service cluster: AI, consultation and support. */
+  html body #atrakServicesToolFrame {
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 64px !important;
+    height: 174px !important;
+    padding: 10px 6px 8px !important;
+    border-radius: 17px !important;
+  }
+
+  html body #atrakAiRoot .atrak-ai-launcher,
+  html body .chat-toggle-floating,
+  html body .consultation-toggle-floating {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 6px 16px rgba(65, 34, 76, .19) !important;
+  }
+
+  html body #atrakAiRoot .atrak-ai-launcher {
+    right: 22px !important;
+    bottom: 22px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  html body #atrakAiRoot .atrak-ai-launcher .atrak-ai-launcher-icon {
+    width: 27px !important;
+    min-width: 27px !important;
+    max-width: 27px !important;
+    height: 27px !important;
+    min-height: 27px !important;
+    max-height: 27px !important;
+    flex-basis: 27px !important;
+    font-size: 9px !important;
+  }
+
+  html body .consultation-toggle-floating {
+    right: 22px !important;
+    bottom: 76px !important;
+    border-radius: 14px !important;
+  }
+
+  html body .chat-toggle-floating {
+    right: 22px !important;
+    bottom: 130px !important;
+    border-radius: 14px !important;
+  }
+
+  html body .chat-toggle-floating svg,
+  html body .consultation-toggle-floating svg {
+    width: 21px !important;
+    height: 21px !important;
+    max-width: 21px !important;
+    max-height: 21px !important;
+  }
+
+  /* Tooltip labels remain readable, but no longer dominate the viewport. */
+  html body .consultation-toggle-floating::before,
+  html body .chat-toggle-floating::before {
+    right: calc(100% + 8px) !important;
+    padding: 5px 8px !important;
+    border-radius: 8px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    font-weight: 650 !important;
+    box-shadow: 0 3px 10px rgba(50, 25, 58, .11) !important;
+  }
+
+  html body #atrakAiRoot .atrak-ai-launcher::after {
+    right: calc(100% + 8px) !important;
+    padding: 5px 8px !important;
+    border-radius: 8px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(50, 25, 58, .11) !important;
+  }
+
+  /* Left utility cluster: calendar and age calculator. */
+  html body #atrakUtilitiesToolFrame {
+    left: 12px !important;
+    bottom: 12px !important;
+    width: 130px !important;
+    height: 64px !important;
+    padding: 7px 6px 6px !important;
+    border-radius: 16px !important;
+  }
+
+  html body #atrakCalendarLauncher,
+  html body #atrakAgeLauncher {
+    bottom: 22px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 15px rgba(65, 34, 76, .17) !important;
+  }
+
+  html body #atrakCalendarLauncher { left: 18px !important; }
+  html body #atrakAgeLauncher { left: 70px !important; }
+
+  html body #atrakCalendarLauncher svg,
+  html body #atrakAgeLauncher svg {
+    width: 20px !important;
+    height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
+  }
+
+  /* Student tools: calculator, math center and virtual lab. */
+  html body #atrakStudentToolFrame {
+    left: 12px !important;
+    bottom: 78px !important;
+    width: 166px !important;
+    height: 68px !important;
+    padding: 19px 8px 6px !important;
+    border-radius: 17px !important;
+  }
+
+  html body #atrakStudentToolFrame .atrak-student-tool-frame-label {
+    top: 4px !important;
+    right: 10px !important;
+    font-size: 8px !important;
+    line-height: 1.4 !important;
+  }
+
+  html body .atrak-desktop-tools-frame-label {
+    font-size: 7px !important;
+    line-height: 1.35 !important;
+  }
+
+  html body #atrakEngineeringCalculatorLauncher,
+  html body #atrakMathCenterLauncher,
+  html body #atrakVirtualLabLauncher {
+    bottom: 90px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 15px rgba(65, 34, 76, .17) !important;
+  }
+
+  html body #atrakEngineeringCalculatorLauncher { left: 18px !important; }
+  html body #atrakMathCenterLauncher { left: 70px !important; }
+  html body #atrakVirtualLabLauncher { left: 122px !important; }
+
+  html body #atrakEngineeringCalculatorLauncher svg,
+  html body #atrakMathCenterLauncher svg,
+  html body #atrakVirtualLabLauncher svg {
+    width: 22px !important;
+    height: 22px !important;
+    max-width: 22px !important;
+    max-height: 22px !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 980px) {
+  html body #atrakServicesToolFrame {
+    width: 60px !important;
+    height: 164px !important;
+  }
+
+  html body #atrakStudentToolFrame {
+    width: 158px !important;
+  }
+
+  html body #atrakUtilitiesToolFrame {
+    width: 124px !important;
+  }
+
+  html body #atrakVirtualLabLauncher { left: 114px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 761px) {
+  html body #atrakAiRoot .atrak-ai-launcher,
+  html body .chat-toggle-floating,
+  html body .consultation-toggle-floating,
+  html body #atrakCalendarLauncher,
+  html body #atrakAgeLauncher,
+  html body #atrakEngineeringCalculatorLauncher,
+  html body #atrakMathCenterLauncher,
+  html body #atrakVirtualLabLauncher {
+    transition: none !important;
+    animation: none !important;
+  }
+}
