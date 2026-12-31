@@ -1,0 +1,48 @@
+/* Atrak News — 16:10 editorial fallback art with the official school mark. */
+html body #mainAppContent .atrak-news-branded-fallback {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  background: #fbf1f8 !important;
+}
+html body #mainAppContent .atrak-news-branded-fallback .atrak-news-fallback-logo {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 6 !important;
+  display: block !important;
+  width: clamp(34px, 18%, 108px) !important;
+  max-width: 58% !important;
+  max-height: 54% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: translate(-50%, -50%) !important;
+  padding: 8px !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 18px !important;
+  background: rgba(255,255,255,.84) !important;
+  box-shadow: 0 8px 24px rgba(90,42,103,.12) !important;
+  pointer-events: none !important;
+}
+html body #mainAppContent .atrak-home-news-media {
+  position: relative !important;
+  width: 100% !important;
+  height: 190px !important;
+  overflow: hidden !important;
+  background: #fbf1f8 !important;
+}
+html body #mainAppContent .atrak-home-news-media > img:not(.atrak-news-fallback-logo) {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+@media (max-width: 760px) {
+  html body #mainAppContent .atrak-home-news-media { height: 155px !important; }
+}
+@media (max-width: 470px) {
+  html body #mainAppContent .atrak-home-news-media { height: 190px !important; }
+}
