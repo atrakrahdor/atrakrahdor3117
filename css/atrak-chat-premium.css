@@ -1188,3 +1188,36 @@ html body .atrak-chat-history-content .msg-bubble.atrak-chat-line {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Atrak signature details and full-width consultation status row. */
+html body #chatModal .chat-header-info::before {
+  content: "ATRAK  /  SUPPORT" !important;
+  display: block !important;
+  margin: 0 0 3px !important;
+  color: rgba(255,255,255,.76) !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1.2 !important;
+  direction: ltr !important;
+  text-align: right !important;
+}
+html body #consultationModal .form-chat-header > span::after {
+  content: "ATRAK  /  ADVISORY" !important;
+  display: block !important;
+  margin-top: 2px !important;
+  color: rgba(255,255,255,.76) !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.2px !important;
+  line-height: 1.2 !important;
+  direction: ltr !important;
+  text-align: right !important;
+}
+html body #consultationModal #form-chat-controls > div {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
