@@ -3295,6 +3295,7 @@ function updateBreadcrumbs() {
 
             const labels = {
                 'home': 'صفحه اصلی',
+                'site-guide': 'راهنمای سایت',
                 'school': 'مدرسه آموزش از راه دور اترک',
                 'contact-us': 'تماس با ما',
                 'report-problem': 'گزارش مشکل فنی',
@@ -7977,6 +7978,16 @@ honors: `
             <div class="atrak-hero-scroll-hint" aria-hidden="true"><span></span> برای ادامه، یک‌بار اسکرول کنید</div>
         </section>
 
+        <section class="atrak-guide-home-entry" aria-label="راهنمای استفاده از وب‌سایت اترک">
+          <div class="atrak-guide-home-entry-icon" aria-hidden="true">?</div>
+          <div class="atrak-guide-home-entry-copy">
+            <span>ATRAK GUIDE</span>
+            <h2>برای آشنایی با امکانات سایت، راهنمای اترک را ببینید</h2>
+            <p>روش استفاده از بخش‌های آموزشی، داشبورد، منابع، ابزارها و خدمات پشتیبانی را قدم‌به‌قدم بخوانید.</p>
+          </div>
+          <button type="button" onclick="navigateTo('site-guide')">ورود به راهنمای سایت <b aria-hidden="true">←</b></button>
+        </section>
+
         <section class="glass-card fade-in-up atrak-home-intro">
             <div class="grid-2col">
                 <div>
@@ -10441,6 +10452,212 @@ if (!Array.isArray(window.__ATRAK_VIEWS_MODULE_PARTS)) {
 })();
 
 const views = Object.assign({}, ...window.__ATRAK_VIEWS_MODULE_PARTS);
+
+views['site-guide'] = `
+<section class="atrak-site-guide" dir="rtl" aria-labelledby="atrakSiteGuideTitle">
+  <header class="atrak-guide-hero">
+    <div class="atrak-guide-hero-copy">
+      <span class="atrak-guide-kicker">ATRAK • USER GUIDE</span>
+      <h1 id="atrakSiteGuideTitle">راهنمای جامع وب‌سایت اترک</h1>
+      <p>در این راهنما با بخش‌های عمومی، امکانات آموزشی، ابزارهای کمکی، حساب دانش‌آموزی و مسیرهای ارتباط با مدرسه آشنا می‌شوید. برای هر بخش، کاربرد و روش دسترسی توضیح داده شده است.</p>
+      <div class="atrak-guide-hero-meta">
+        <span><i></i> راهنمای گام‌به‌گام</span>
+        <span><i></i> مناسب موبایل و رایانه</span>
+        <span><i></i> ویژه دانش‌آموزان و خانواده‌ها</span>
+      </div>
+    </div>
+    <div class="atrak-guide-hero-mark" aria-hidden="true">
+      <span class="atrak-guide-orbit orbit-one"></span>
+      <span class="atrak-guide-orbit orbit-two"></span>
+      <span class="atrak-guide-book-mark">?</span>
+    </div>
+  </header>
+
+  <div class="atrak-guide-layout">
+    <aside class="atrak-guide-index" aria-label="فهرست راهنمای سایت">
+      <div class="atrak-guide-index-title"><span>فهرست راهنما</span><small>پرش به بخش دلخواه</small></div>
+      <a href="#guide-start">شروع سریع</a>
+      <a href="#guide-header">سربرگ و منوها</a>
+      <a href="#guide-home">صفحه اصلی</a>
+      <a href="#guide-education">مقاطع و مسیرهای تحصیلی</a>
+      <a href="#guide-lms">سامانه دانش‌آموزی و LMS</a>
+      <a href="#guide-resources">منابع و محتوای درسی</a>
+      <a href="#guide-exams">آزمون و تمرین</a>
+      <a href="#guide-tools">ابزارهای هوشمند و آزمایشگاه</a>
+      <a href="#guide-news">اخبار، اطلاعیه‌ها و وضعیت مدرسه</a>
+      <a href="#guide-store">اشتراک‌ها و حساب کاربری</a>
+      <a href="#guide-communication">مشاوره و پشتیبانی</a>
+      <a href="#guide-other">سایر صفحات و امکانات</a>
+      <a href="#guide-admin">امکانات مدیریت</a>
+    </aside>
+
+    <div class="atrak-guide-content">
+      <section class="atrak-guide-start" id="guide-start">
+        <div class="atrak-guide-section-heading">
+          <span class="atrak-guide-number">۰۰</span>
+          <div><span class="atrak-guide-eyebrow">از کجا شروع کنم؟</span><h2>سه مسیر اصلی استفاده از اترک</h2></div>
+        </div>
+        <div class="atrak-guide-start-grid">
+          <article><span class="atrak-guide-start-step">۱</span><h3>آشنایی و انتخاب مسیر</h3><p>از صفحه اصلی وارد «مقاطع تحصیلی» شوید، پایه و در صورت نیاز رشته را انتخاب کنید و اطلاعات مربوط به مسیر آموزشی را بخوانید.</p><button type="button" onclick="navigateTo('maghta')">رفتن به مقاطع <b>←</b></button></article>
+          <article><span class="atrak-guide-start-step">۲</span><h3>ورود به فضای دانش‌آموزی</h3><p>از دکمه «داشبورد» در سربرگ وارد حساب دانش‌آموزی شوید. بعضی محتوای اختصاصی فقط پس از ورود و تأیید دسترسی نمایش داده می‌شود.</p><button type="button" onclick="promptStudentLogin()">ورود دانش‌آموز <b>←</b></button></article>
+          <article><span class="atrak-guide-start-step">۳</span><h3>یادگیری و دریافت کمک</h3><p>برای مطالعه از LMS و منابع آموزشی استفاده کنید؛ اگر در ورود، محتوا یا عملکرد سایت مشکل داشتید، به مرکز پشتیبانی بروید.</p><button type="button" onclick="navigateTo('support-center')">مرکز پشتیبانی <b>←</b></button></article>
+        </div>
+        <p class="atrak-guide-note"><strong>نکته:</strong> برخی امکانات به ورود دانش‌آموز، سطح دسترسی حساب، ثبت محتوا توسط مدرسه یا فعال بودن سرویس مربوط وابسته‌اند. اگر صفحه‌ای محتوایی نشان نمی‌دهد، ممکن است هنوز محتوای آن بخش برای پایه یا حساب شما منتشر نشده باشد.</p>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-header">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۱</span><div><span class="atrak-guide-eyebrow">راه‌یابی در سایت</span><h2>سربرگ، منوی اصلی و نوار مسیر</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>نشان و نام مدرسه</h3><p>در بالای سایت، لوگو و نام مدرسه اترک قرار دارد و به شما کمک می‌کند مطمئن شوید در وب‌سایت مدرسه هستید.</p></article>
+          <article><h3>راه‌های تماس و شبکه‌های اجتماعی</h3><p>پیوندهای شبکه‌های اجتماعی و شماره‌های تماس مدرسه در سربرگ قرار گرفته‌اند. برای تماس تلفنی می‌توانید روی شماره موردنظر بزنید.</p></article>
+          <article><h3>تغییر پوسته روشن و تاریک</h3><p>با دکمه خورشید/ماه می‌توانید ظاهر سایت را بین حالت روشن و تاریک تغییر دهید. انتخاب پوسته برای مرورهای بعدی نیز در مرورگر نگهداری می‌شود.</p></article>
+          <article><h3>ورود مدیریت و داشبورد دانش‌آموزی</h3><p>آیکون قفل برای ورود مدیریت و دکمه «داشبورد» برای ورود دانش‌آموز است. این دو مسیر مجزا هستند و دسترسی مدیریت برای کاربران عادی نمایش داده نمی‌شود.</p></article>
+          <article><h3>منوی اصلی و منوی موبایل</h3><p>منوی زیر سربرگ به بخش‌هایی مثل صفحه اصلی، مقاطع، خدمات، اخبار، تماس با ما، آموزش از راه دور و سؤالات متداول دسترسی می‌دهد. در گوشی، منو از طریق دکمه سه‌خط باز می‌شود.</p></article>
+          <article><h3>جست‌وجو در سایت</h3><p>از کادر جست‌وجوی بالای محتوا برای پیدا کردن صفحات و بخش‌های عمومی استفاده کنید. عبارت کوتاه و مشخص معمولاً نتیجه مناسب‌تری می‌دهد.</p></article>
+          <article><h3>مسیر صفحه و دکمه‌های قبلی/بعدی</h3><p>نوار مسیر نام صفحه فعلی و مسیر رسیدن به آن را نشان می‌دهد. دکمه‌های پیکان برای رفتن به صفحه قبلی یا بعدی در تاریخچه مرور سایت هستند.</p></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-home">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۲</span><div><span class="atrak-guide-eyebrow">نقطه شروع</span><h2>صفحه اصلی و معرفی اترک</h2></div></div>
+        <p class="atrak-guide-lead">صفحه اصلی نمای کلی مدرسه و راه‌های اصلی دسترسی را در اختیار شما قرار می‌دهد.</p>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>بخش معرفی آغازین</h3><p>در ابتدای صفحه، عنوان مدرسه، توضیح کوتاه و دکمه‌های ورود به مسیر تحصیلی، آشنایی با مدرسه، فروشگاه اشتراک‌ها و پشتیبانی دیده می‌شود.</p></article>
+          <article><h3>آمار و شاخص‌های آموزشی</h3><p>کارت‌های آماری، نمایی خلاصه از پیوندهای منابع، ویدئوها، ساختار محتوایی، کتاب‌ها و پایه‌های معرفی‌شده در سایت ارائه می‌کنند. این اعداد را به‌عنوان شاخص نمایشی سایت بخوانید؛ برای جزئیات هر محتوا وارد همان بخش شوید.</p></article>
+          <article><h3>معرفی مدرسه</h3><p>در بخش معرفی، درباره مدرسه آموزش از راه دور اترک، رویکرد آموزشی و سامانه یادگیری توضیح داده شده و پیوند آشنایی بیشتر با مدرسه قرار دارد.</p><button type="button" onclick="navigateTo('school')">معرفی مدرسه <b>←</b></button></article>
+          <article><h3>کارت‌های خدمات صفحه اصلی</h3><p>کارت‌های مقاطع، آموزش مجازی، نظارت آموزشی، پشتیبان آموزشی، منابع و صدور مدرک، میان‌بر ورود به صفحات توضیحی هر خدمت هستند.</p><button type="button" onclick="navigateTo('services')">مشاهده خدمات <b>←</b></button></article>
+          <article><h3>مزایای آموزش از راه دور</h3><p>این قسمت درباره انعطاف در زمان و مکان یادگیری، دسترسی آسان و مسیر آموزشی توضیح می‌دهد.</p></article>
+          <article><h3>پیش‌نمایش خبرها</h3><p>خبرهای منتخب مدرسه در صفحه اصلی نمایش داده می‌شوند. برای دیدن فهرست کامل، از دکمه «مشاهده همه خبرها» استفاده کنید.</p><button type="button" onclick="navigateTo('news-archive')">آرشیو اخبار <b>←</b></button></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-education">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۳</span><div><span class="atrak-guide-eyebrow">مسیر تحصیلی</span><h2>مقاطع، پایه‌ها و رشته‌ها</h2></div></div>
+        <p class="atrak-guide-lead">برای رسیدن به محتوای متناسب با خود، ابتدا پایه و در متوسطه دوم رشته تحصیلی را انتخاب کنید.</p>
+        <div class="atrak-guide-steps">
+          <div><b>۱</b><div><h3>ورود به صفحه مقاطع</h3><p>از منوی «مقاطع» یا دکمه «انتخاب مسیر تحصیلی» وارد صفحه انتخاب شوید.</p></div></div>
+          <div><b>۲</b><div><h3>انتخاب متوسطه اول یا دوم</h3><p>متوسطه اول شامل پایه‌های هفتم، هشتم و نهم است. متوسطه دوم پایه‌های دهم، یازدهم و دوازدهم را در بر می‌گیرد.</p></div></div>
+          <div><b>۳</b><div><h3>انتخاب پایه و رشته</h3><p>در متوسطه دوم، مسیرهای ریاضی، تجربی و انسانی و نیز مسیر کاردانش در بخش‌های مربوط معرفی شده‌اند. گزینه متناسب با وضعیت تحصیلی خود را باز کنید.</p></div></div>
+          <div><b>۴</b><div><h3>رفتن به درس‌ها و محتوا</h3><p>پس از انتخاب مسیر، به فهرست درس‌ها یا بخش آموزشی مربوط وارد شوید. دسترسی به بعضی درس‌ها و محتوای اختصاصی نیازمند حساب دانش‌آموزی است.</p></div></div>
+        </div>
+        <div class="atrak-guide-actions"><button type="button" onclick="navigateTo('maghta')">ورود به مقاطع تحصیلی <b>←</b></button><button type="button" class="secondary" onclick="navigateTo('online-school')">مدرسه آنلاین <b>←</b></button></div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-lms">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۴</span><div><span class="atrak-guide-eyebrow">فضای اختصاصی دانش‌آموز</span><h2>داشبورد دانش‌آموزی و سامانه LMS</h2></div></div>
+        <div class="atrak-guide-callout"><strong>برای چه کاری است؟</strong><p>داشبورد و سامانه یادگیری، مسیر ورود به محتوای آموزشی اختصاصی و اطلاعات حساب دانش‌آموز را فراهم می‌کنند. ورود به داشبورد با ورود مدیریت متفاوت است.</p></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>ورود یا ساخت حساب دانش‌آموز</h3><p>از دکمه «داشبورد» در سربرگ استفاده کنید. اطلاعات حساب را مطابق راهنمای فرم وارد کنید و از رمز عبور خود محافظت کنید.</p><button type="button" onclick="promptStudentLogin()">ورود به حساب دانش‌آموز <b>←</b></button></article>
+          <article><h3>درگاه محتوای دانش‌آموزی</h3><p>پس از ورود، درگاه آموزشی متناسب با دسترسی حساب باز می‌شود. اگر دسترسی یک بخش برای شما فعال نیست، وضعیت حساب یا تأیید مدرسه را بررسی کنید.</p></article>
+          <article><h3>دروس نظری و کاردانش</h3><p>محتوا بر اساس مسیر تحصیلی و پایه دسته‌بندی می‌شود؛ از مسیر دروس نظری یا کاردانش وارد گروه درست شوید.</p></article>
+          <article><h3>صفحه درس</h3><p>در صفحه هر درس، مواردی که مدرسه برای آن درس بارگذاری کرده است نمایش داده می‌شود؛ مانند محتوای آموزشی، ویدئو، جزوه، منابع یا پرسش‌ها. موارد موجود ممکن است بین درس‌ها متفاوت باشد.</p></article>
+          <article><h3>کتابخانه درسی</h3><p>کتابخانه درس‌ها را بر اساس پایه و موضوع مرتب می‌کند. از فهرست درس‌ها، درس موردنظر را انتخاب کنید و از محتوای منتشرشده همان درس استفاده کنید.</p></article>
+          <article><h3>پخش ویدئو</h3><p>برای دیدن ویدئو روی کارت یا پیوند ویدیویی همان درس بزنید. در صورت نمایش خطای پخش، اتصال اینترنت و در دسترس بودن پیوند را بررسی و در صورت تداوم مشکل گزارش ثبت کنید.</p></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-resources">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۵</span><div><span class="atrak-guide-eyebrow">مطالعه و مرور</span><h2>منابع آموزشی و کتابخانه</h2></div></div>
+        <p class="atrak-guide-lead">بخش منابع برای دسترسی منظم به منابع کمک‌آموزشی و محتوای منتشرشده در سایت طراحی شده است.</p>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>منابع آموزشی</h3><p>از صفحه منابع، مجموعه پیوندها و منابع مرتبط با یادگیری را مرور کنید. برای باز شدن برخی منابع، ممکن است به اینترنت یا وب‌سایت مقصد نیاز باشد.</p><button type="button" onclick="navigateTo('resources')">ورود به منابع آموزشی <b>←</b></button></article>
+          <article><h3>کتاب‌ها و محتوای درس</h3><p>برای محتوای مربوط به کتاب درسی، ابتدا پایه و درس درست را انتخاب کنید. محتوای هر درس از مسیر همان درس قابل دسترسی است.</p></article>
+          <article><h3>مطالعه با اینترنت ضعیف</h3><p>صفحه «مطالعه با اینترنت کم‌سرعت» راهنمای استفاده از منابع و کاهش دشواری دسترسی در شرایط اتصال محدود را ارائه می‌کند. حجم و امکان پخش هر فایل به منبع آن بستگی دارد.</p><button type="button" onclick="navigateTo('study-with-low-internet')">راهنمای اینترنت ضعیف <b>←</b></button></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-exams">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۶</span><div><span class="atrak-guide-eyebrow">سنجش و تمرین</span><h2>مرکز آزمون و ابزارهای پرسش</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>مرکز آزمون</h3><p>از ابزارهای آزمون برای تمرین و ارزیابی در بخش‌هایی که برای پایه یا حساب شما فعال شده‌اند استفاده کنید. دستورالعمل هر آزمون را پیش از شروع بخوانید.</p><button type="button" onclick="navigateTo('exam-center')">ورود به مرکز آزمون <b>←</b></button></article>
+          <article><h3>آزمون‌ساز و مدیریت پرسش</h3><p>امکانات ساخت و مدیریت پرسش برای کاربران دارای دسترسی مدیریتی یا آموزشی در نظر گرفته شده است. از فرم‌های مربوط برای انتخاب درس، دسته پرسش و ذخیره تغییرات استفاده می‌شود.</p></article>
+          <article><h3>بانک پرسش‌ها</h3><p>پرسش‌ها ممکن است بر اساس درس و دسته‌هایی مانند پرسش‌های متن کتاب یا نوبت‌های امتحانی مرتب شوند. فقط پرسش‌های ثبت‌شده و منتشرشده در سامانه نمایش داده می‌شوند.</p></article>
+        </div>
+        <p class="atrak-guide-note">اگر یک آزمون یا درس برای شما نمایش داده نمی‌شود، ابتدا پایه، رشته و وضعیت ورود حساب را بررسی کنید؛ سپس در صورت نیاز از مرکز پشتیبانی کمک بگیرید.</p>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-tools">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۷</span><div><span class="atrak-guide-eyebrow">امکانات کمکی</span><h2>ابزارهای هوشمند، محاسباتی و سه‌بعدی</h2></div></div>
+        <p class="atrak-guide-lead">ابزارهای کمکی برای استفاده سریع در کنار مطالعه طراحی شده‌اند و لزوماً جایگزین محتوای آموزشی یا راهنمای معلم نیستند.</p>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>دستیار هوش مصنوعی</h3><p>برای پرسیدن سؤال یا دریافت راهنمایی آموزشی از دستیار هوشمند استفاده کنید. پاسخ هوش مصنوعی را با کتاب درسی و منابع معتبر تطبیق دهید؛ در مسائل مهم آموزشی، نظر دبیر یا مدرسه اولویت دارد.</p></article>
+          <article><h3>تقویم</h3><p>تقویم برای مشاهده تاریخ‌ها و برنامه‌ریزی روزانه در نظر گرفته شده است. تاریخ و مناسبت‌ها را به‌عنوان راهنمای کمکی ببینید و زمان‌بندی رسمی مدرسه را از اطلاعیه‌های مدرسه بررسی کنید.</p></article>
+          <article><h3>ماشین‌حساب مهندسی</h3><p>برای محاسبات عددی و عبارت‌های ریاضی از ماشین‌حساب مهندسی استفاده کنید. ورودی را بررسی کنید و نتیجه را با روش حل درس تطبیق دهید.</p></article>
+          <article><h3>جعبه‌ابزار ریاضی</h3><p>ابزارهای ریاضی برای انجام محاسبات و کمک به بررسی مسئله در نظر گرفته شده‌اند. از آن‌ها برای کنترل پاسخ استفاده کنید و مراحل استدلال را نیز یاد بگیرید.</p></article>
+          <article><h3>محاسبه‌گر سن</h3><p>با واردکردن تاریخ تولد، سن تقویمی را محاسبه کنید. تاریخ را با دقت وارد کنید و اطلاعات شخصی را در دستگاه یا حسابی که دیگران به آن دسترسی دارند بی‌دلیل ذخیره نکنید.</p></article>
+          <article><h3>آزمایشگاه مجازی سه‌بعدی</h3><p>آزمایشگاه مجازی امکان مشاهده و تعامل با برخی مدل‌ها و محیط‌های آموزشی سه‌بعدی را فراهم می‌کند. برای حرکت در محیط از کنترل‌های روی صفحه و راهنمای همان آزمایشگاه استفاده کنید.</p></article>
+          <article><h3>مرکز ریاضی</h3><p>مرکز ریاضی ابزارها و محتوای مرتبط با یادگیری ریاضی را یک‌جا ارائه می‌کند. از بخش مناسب موضوع خود وارد شوید.</p></article>
+          <article><h3>مسیریابی تا مدرسه</h3><p>ابزار مسیریابی برای باز کردن مسیر مدرسه در نقشه طراحی شده است. برای دریافت مسیر، اجازه موقعیت مکانی را فقط در صورت تمایل بدهید؛ موقعیت برای ساخت مسیر به سرویس نقشه ارسال می‌شود.</p></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-news">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۸</span><div><span class="atrak-guide-eyebrow">اطلاع‌رسانی مدرسه</span><h2>اخبار، اعلان‌ها، اطلاعیه‌ها و وضعیت مدرسه</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>آخرین اخبار</h3><p>پیش‌نمایش خبرها در صفحه اصلی نمایش داده می‌شود. برای دیدن آرشیو و بازکردن متن کامل هر خبر، وارد آرشیو اخبار شوید.</p><button type="button" onclick="navigateTo('news-archive')">آرشیو اخبار <b>←</b></button></article>
+          <article><h3>اطلاعیه‌ها و اعلان‌ها</h3><p>اطلاعیه‌های مدرسه ممکن است به شکل کارت یا اعلان در سایت نمایش داده شوند. اعلان‌های منتشرشده را باز کنید و متن و زمان آن را کامل بخوانید.</p></article>
+          <article><h3>وضعیت باز یا تعطیل بودن مدرسه</h3><p>دکمه کوچک وضعیت مدرسه در هدر بالا، آخرین وضعیت اعلام‌شده از سوی مدیریت را نشان می‌دهد. رنگ سبز به معنی «مدرسه باز است» و رنگ صورتی به معنی «مدرسه تعطیل است» است. اگر وضعیت اعلام نشده باشد، دکمه همین موضوع را نمایش می‌دهد.</p></article>
+          <article><h3>خبرهای پیشنهادی و تحریریه هوشمند</h3><p>در پنل مدیریت اخبار، خبرهای دریافت‌شده یا پیشنهادی قابل بررسی هستند. پیشنهادها قبل از انتشار باید توسط مدیریت بازبینی و تأیید شوند؛ وجود این ابزار به معنی تأیید خودکار همه خبرها نیست.</p></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-store">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۰۹</span><div><span class="atrak-guide-eyebrow">حساب و عضویت</span><h2>فروشگاه اشتراک‌ها و حساب کاربری</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>فروشگاه اشتراک‌ها</h3><p>فروشگاه، رده‌های اشتراک اترک را با نام‌های الهام‌گرفته از عناصر جدول تناوبی مانند هیدروژن، کربن، نئون، طلا و اورانیوم نمایش می‌دهد. توضیحات هر رده را با دقت بخوانید و امکانات و شرایط همان طرح را مبنای انتخاب قرار دهید.</p><button type="button" onclick="navigateTo('store')">ورود به فروشگاه <b>←</b></button></article>
+          <article><h3>انتخاب پایه و مدت اشتراک</h3><p>در فروشگاه ابتدا پایه تحصیلی را انتخاب کنید و سپس دوره‌های در دسترس را بررسی کنید. مبلغ و مشخصات نهایی را پیش از ثبت درخواست کنترل کنید.</p></article>
+          <article><h3>کد تخفیف</h3><p>اگر در فرم خرید یا درخواست، کادر کد تخفیف وجود دارد، کد معتبر را همان‌جا وارد کنید و نتیجه اعمال آن را پیش از ادامه بررسی کنید.</p></article>
+          <article><h3>درگاه دانش‌آموزان خارج از LMS</h3><p>درگاه دانش‌آموزی بیرونی، بخش‌هایی برای مشاهده یا پیگیری اطلاعات حساب و درخواست‌های مرتبط با اشتراک دارد. وضعیت و جزئیات هر درخواست از همان صفحه پیگیری می‌شود.</p></article>
+        </div>
+        <p class="atrak-guide-note">جزئیات قیمت، شرایط ارائه خدمات و فعال بودن روش پرداخت را از اطلاعاتی که در زمان ثبت درخواست نمایش داده می‌شود بررسی کنید؛ در صورت ابهام، پیش از پرداخت از مدرسه استعلام بگیرید.</p>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-communication">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۱۰</span><div><span class="atrak-guide-eyebrow">ارتباط با مدرسه</span><h2>مشاوره، پشتیبانی و ثبت مشکل</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>مشاوره و پشتیبان آموزشی</h3><p>برای پرسش درباره مسیر تحصیلی، برنامه‌ریزی و راهنمایی آموزشی وارد بخش مشاوره شوید و موضوع خود را توضیح دهید.</p><button type="button" onclick="navigateTo('support')">مشاوره و پشتیبانی آموزشی <b>←</b></button></article>
+          <article><h3>مرکز ارتباط با اترک</h3><p>این بخش مسیرهای ارتباطی و گفت‌وگو با مدرسه را یک‌جا جمع می‌کند. برای پیگیری درخواست، موضوع را روشن و همراه با اطلاعات لازم بنویسید.</p><button type="button" onclick="navigateTo('support-center')">مرکز ارتباط با اترک <b>←</b></button></article>
+          <article><h3>گفت‌وگوی پشتیبانی و مشاوره</h3><p>در صورت نمایش فرم گفت‌وگو، نوع درخواست را درست انتخاب کنید؛ پیام پشتیبانی فنی را از سؤال مشاوره آموزشی جدا بنویسید تا پیگیری دقیق‌تر باشد.</p></article>
+          <article><h3>گزارش مشکل فنی</h3><p>اگر صفحه باز نمی‌شود، دکمه کار نمی‌کند یا خطایی می‌بینید، از فرم گزارش مشکل استفاده کنید. نام صفحه، کاری که انجام می‌دادید و متن خطا را بنویسید و کد پیگیری را نگه دارید.</p><button type="button" onclick="navigateTo('report-problem')">ثبت و پیگیری مشکل فنی <b>←</b></button></article>
+          <article><h3>تماس با ما</h3><p>برای آدرس، شماره‌های تماس و راه‌های رسمی ارتباط، صفحه تماس با ما را باز کنید.</p><button type="button" onclick="navigateTo('contact-us')">اطلاعات تماس <b>←</b></button></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-other">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۱۱</span><div><span class="atrak-guide-eyebrow">اطلاعات تکمیلی</span><h2>سایر صفحات و امکانات سایت</h2></div></div>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>سؤالات متداول</h3><p>پاسخ پرسش‌های پرتکرار درباره مدرسه و شیوه استفاده از خدمات در این صفحه قرار دارد. قبل از ارسال سؤال، این قسمت را بررسی کنید.</p><button type="button" onclick="navigateTo('faq')">مشاهده سؤالات متداول <b>←</b></button></article>
+          <article><h3>افتخارآفرینان</h3><p>بخش افتخارآفرینان برای معرفی موفقیت‌ها و دستاوردهای ثبت‌شده دانش‌آموزان مدرسه است.</p><button type="button" onclick="navigateTo('honors')">دیدن افتخارآفرینان <b>←</b></button></article>
+          <article><h3>مدرسه آنلاین و تاریخچه آموزش از راه دور</h3><p>صفحات معرفی مدرسه آنلاین و تاریخچه، برای آشنایی با مفهوم و پیشینه آموزش از راه دور در نظر گرفته شده‌اند.</p><button type="button" onclick="navigateTo('online-school')">آشنایی با مدرسه آنلاین <b>←</b></button></article>
+          <article><h3>نظارت مستمر آموزشی</h3><p>این صفحه درباره پیگیری فرایند آموزشی و همراهی در مسیر یادگیری توضیح می‌دهد.</p><button type="button" onclick="navigateTo('monitoring')">نظارت آموزشی <b>←</b></button></article>
+          <article><h3>صدور مدرک</h3><p>برای آشنایی با اطلاعات و مسیر مربوط به صدور مدرک، صفحه اختصاصی آن را مطالعه کنید و شرایط رسمی را از مدرسه تأیید بگیرید.</p><button type="button" onclick="navigateTo('certificate')">اطلاعات صدور مدرک <b>←</b></button></article>
+          <article><h3>اطلاعات حقوقی و حریم خصوصی</h3><p>در پایین سایت، صفحات شرایط استفاده، حریم خصوصی، شرایط ثبت‌نام، حقوق محتوای آموزشی و اطلاعات اعتبار و نظارت قرار دارند. پیش از استفاده از سرویس‌ها، بخش مرتبط را مطالعه کنید.</p></article>
+        </div>
+      </section>
+
+      <section class="atrak-guide-section" id="guide-admin">
+        <div class="atrak-guide-section-heading"><span class="atrak-guide-number">۱۲</span><div><span class="atrak-guide-eyebrow">ویژه مسئولان مجاز</span><h2>امکانات مدیریت سایت</h2></div></div>
+        <p class="atrak-guide-lead">این امکانات فقط برای حساب مدیریت تأییدشده هستند و همه کاربران نباید به ابزارهای مدیریتی دسترسی داشته باشند.</p>
+        <div class="atrak-guide-feature-grid">
+          <article><h3>ورود امن مدیریت</h3><p>از آیکون قفل در سربرگ وارد صفحه ورود مدیریت شوید. پس از ورود، ابزارهای مدیریتی متناسب با سطح دسترسی نمایش داده می‌شوند.</p></article>
+          <article><h3>ویرایش متن‌ها و ظاهر محتوا</h3><p>در حالت مدیریت، برخی متن‌ها، عنوان‌ها، آیکون‌ها و تصاویر بخش‌های قابل ویرایش را می‌توان از ابزارهای مدیریت تغییر داد. تغییرات را پس از ذخیره، دوباره در حالت عادی بررسی کنید.</p></article>
+          <article><h3>وضعیت باز یا تعطیل بودن مدرسه</h3><p>مدیر می‌تواند از همان دکمه وضعیت در هدر، منوی کوچک آن را باز کند و «مدرسه باز است» یا «مدرسه تعطیل است» را انتخاب کند. وضعیت ذخیره‌شده برای همه بازدیدکنندگان نمایش داده می‌شود.</p></article>
+          <article><h3>مدیریت خبرها</h3><p>مدیر خبرها را ایجاد، ویرایش، بازبینی و منتشر می‌کند. پیشنهادهای سامانه هوشمند باید پیش از انتشار بررسی شوند؛ خبر منتشرنشده برای عموم نمایش داده نمی‌شود.</p></article>
+          <article><h3>اعلان‌ها و اطلاعیه‌ها</h3><p>ابزارهای مدیریت اعلان برای ساخت و انتشار پیام‌های عمومی یا هدفمند در محدوده دسترسی تعریف‌شده به کار می‌روند. پیش از انتشار، عنوان، متن و مخاطبان را بررسی کنید.</p></article>
+          <article><h3>محتوای آموزشی و پرسش‌ها</h3><p>ابزارهای آموزشی مدیریت برای تنظیم و نگهداری محتوای درس، منابع و پرسش‌ها استفاده می‌شوند. تغییرات را در درس و پایه درست ثبت کنید تا محتوای دانش‌آموزان دیگر جابه‌جا نشود.</p></article>
+        </div>
+        <p class="atrak-guide-note"><strong>امنیت:</strong> رمز عبور و نشست مدیریت را در اختیار دیگران قرار ندهید. برای آزمودن تغییرات مدیریتی از حساب دانش‌آموز یا مرورگر عمومی استفاده نکنید.</p>
+      </section>
+
+      <section class="atrak-guide-final">
+        <div><span class="atrak-guide-eyebrow">هنوز سؤالی داری؟</span><h2>از راه درست به اترک وصل شو</h2><p>اگر پاسخ خود را در این راهنما پیدا نکردید، از مرکز ارتباط با اترک یا صفحه تماس با ما استفاده کنید.</p></div>
+        <div class="atrak-guide-final-actions"><button type="button" onclick="navigateTo('support-center')">مرکز ارتباط <b>←</b></button><button type="button" class="secondary" onclick="navigateTo('home')">بازگشت به صفحه اصلی</button></div>
+      </section>
+    </div>
+  </div>
+</section>
+`;
+
 views.store = `
 <section class="atrak-store-page" dir="rtl" aria-labelledby="atrakStoreTitle">
   <header class="atrak-store-hero">
@@ -10697,7 +10914,8 @@ delete window.__ATRAK_VIEWS_MODULE_PARTS;
 (function buildAtrakPublicAIIndex() {
     'use strict';
     const labels = {
-        home: 'صفحهٔ اصلی', school: 'معرفی مدرسهٔ اترک', faq: 'سؤالات متداول',
+        home: 'صفحهٔ اصلی',
+        'site-guide': 'راهنمای جامع استفاده از وب‌سایت اترک', school: 'معرفی مدرسهٔ اترک', faq: 'سؤالات متداول',
         'contact-us': 'تماس با ما و اطلاعات ارتباطی', 'online-school': 'مدرسهٔ آنلاین',
         'distance-history': 'تاریخچهٔ آموزش از راه دور', 'virtual-edu': 'آموزش مجازی',
         monitoring: 'نظارت مستمر آموزشی', support: 'مشاوره و پشتیبانی و پشتیبانی آموزشی',
