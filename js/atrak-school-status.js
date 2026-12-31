@@ -10,12 +10,11 @@
     failed: false,
     saving: false,
     admin: false,
+    menuOpen: false,
     feedback: ''
   };
   var root = null;
   var client = null;
-  var pollTimer = null;
-  var adminTimer = null;
   var loadInFlight = false;
 
   function config() {
@@ -31,12 +30,6 @@
       return typeof window.atrakIsAdminNow === 'function' &&
         window.atrakIsAdminNow() === true;
     } catch (e) { return false; }
-  }
-
-  function safeText(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
-    });
   }
 
   function dateLabel(value) {
@@ -55,113 +48,98 @@
 
   function build() {
     if (root) return root;
-    root = document.createElement('section');
+
+    root = document.createElement('div');
     root.id = ROOT_ID;
-    root.setAttribute('aria-label', 'وضعیت باز یا تعطیل بودن مدرسه');
+    root.className = 'atrak-school-status';
     root.innerHTML =
-      '<div class="atrak-school-status-card">' +
-        '<div class="atrak-school-status-head">' +
-          '<div class="atrak-school-status-copy">' +
-            '<span class="atrak-school-status-emblem" aria-hidden="true">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-                '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>' +
-                '<path d="M9 10h.01M15 10h.01M12 8v.01"/>' +
-              '</svg>' +
-            '</span>' +
-            '<div>' +
-              '<p class="atrak-school-status-eyebrow">اطلاعیهٔ رسمی مدرسه اترک</p>' +
-              '<h2 class="atrak-school-status-title" id="atrakSchoolStatusTitle">در حال دریافت وضعیت مدرسه…</h2>' +
-              '<p class="atrak-school-status-description" id="atrakSchoolStatusDescription">وضعیت فعالیت مدرسه توسط مدیریت اعلام می‌شود.</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="atrak-school-status-badge is-unknown" id="atrakSchoolStatusBadge" role="status" aria-live="polite">' +
-            '<span class="atrak-school-status-dot"></span><span id="atrakSchoolStatusBadgeText">در حال بررسی</span>' +
-          '</div>' +
-        '</div>' +
-        '<div class="atrak-school-status-admin" id="atrakSchoolStatusAdmin" hidden>' +
-          '<div class="atrak-school-status-admin-copy">' +
-            '<strong>مدیریت وضعیت مدرسه</strong>' +
-            '<small>با انتخاب هر دکمه، وضعیت برای همهٔ بازدیدکنندگان به‌روزرسانی می‌شود.</small>' +
-          '</div>' +
-          '<div class="atrak-school-status-actions">' +
-            '<button type="button" class="atrak-school-status-action is-open" data-school-status="open">مدرسه باز است</button>' +
-            '<button type="button" class="atrak-school-status-action is-closed" data-school-status="closed">مدرسه تعطیل است</button>' +
-          '</div>' +
-          '<div class="atrak-school-status-feedback" id="atrakSchoolStatusFeedback" aria-live="polite"></div>' +
-        '</div>' +
-        '<div class="atrak-school-status-foot">' +
-          '<span>وضعیت اعلام‌شده از سوی مدیریت مدرسه</span>' +
-          '<span id="atrakSchoolStatusUpdated">زمان آخرین تغییر ثبت نشده است</span>' +
-        '</div>' +
+      '<button type="button" class="atrak-school-status-trigger is-unknown" id="atrakSchoolStatusTrigger" aria-haspopup="true" aria-expanded="false" title="وضعیت اعلام‌شدهٔ مدرسه">' +
+        '<span class="atrak-school-status-dot" aria-hidden="true"></span>' +
+        '<span id="atrakSchoolStatusTriggerText">وضعیت مدرسه</span>' +
+      '</button>' +
+      '<div class="atrak-school-status-menu" id="atrakSchoolStatusMenu" hidden role="group" aria-label="تغییر وضعیت مدرسه">' +
+        '<div class="atrak-school-status-menu-title">تغییر وضعیت مدرسه</div>' +
+        '<button type="button" class="atrak-school-status-option is-open" data-school-status="open">مدرسه باز است</button>' +
+        '<button type="button" class="atrak-school-status-option is-closed" data-school-status="closed">مدرسه تعطیل است</button>' +
+        '<div class="atrak-school-status-feedback" id="atrakSchoolStatusFeedback" aria-live="polite"></div>' +
       '</div>';
 
     root.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-school-status]');
-      if (!button) return;
-      var nextStatus = button.getAttribute('data-school-status');
+      var trigger = event.target.closest('#atrakSchoolStatusTrigger');
+      if (trigger) {
+        if (state.admin) {
+          state.menuOpen = !state.menuOpen;
+          render();
+        }
+        return;
+      }
+
+      var option = event.target.closest('[data-school-status]');
+      if (!option) return;
+      var nextStatus = option.getAttribute('data-school-status');
       if (nextStatus === 'open' || nextStatus === 'closed') {
         saveStatus(nextStatus);
       }
     });
 
-    var main = document.getElementById('mainAppContent');
-    if (main && main.parentNode) main.parentNode.insertBefore(root, main);
-    else document.body.appendChild(root);
+    document.addEventListener('click', function (event) {
+      if (root && !root.contains(event.target) && state.menuOpen) {
+        state.menuOpen = false;
+        render();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && state.menuOpen) {
+        state.menuOpen = false;
+        render();
+      }
+    });
+
+    var headerSlot = document.querySelector('.top-navbar .nav-right');
+    if (headerSlot) {
+      headerSlot.appendChild(root);
+    } else {
+      var header = document.querySelector('.top-navbar');
+      if (header) header.appendChild(root);
+      else document.body.appendChild(root);
+    }
 
     return root;
   }
 
   function render() {
     if (!root) return;
-    var title = root.querySelector('#atrakSchoolStatusTitle');
-    var description = root.querySelector('#atrakSchoolStatusDescription');
-    var badge = root.querySelector('#atrakSchoolStatusBadge');
-    var badgeText = root.querySelector('#atrakSchoolStatusBadgeText');
-    var updated = root.querySelector('#atrakSchoolStatusUpdated');
-    var adminPanel = root.querySelector('#atrakSchoolStatusAdmin');
+    var trigger = root.querySelector('#atrakSchoolStatusTrigger');
+    var triggerText = root.querySelector('#atrakSchoolStatusTriggerText');
+    var menu = root.querySelector('#atrakSchoolStatusMenu');
     var feedback = root.querySelector('#atrakSchoolStatusFeedback');
 
-    var info = {
-      open: {
-        title: 'مدرسه باز است',
-        badge: 'باز است',
-        desc: 'مدرسه طبق آخرین اعلام مدیریت، آمادهٔ مراجعهٔ حضوری است.',
-        cls: 'is-open'
-      },
-      closed: {
-        title: 'مدرسه تعطیل است',
-        badge: 'تعطیل است',
-        desc: 'طبق آخرین اعلام مدیریت، مدرسه در حال حاضر تعطیل است.',
-        cls: 'is-closed'
-      },
+    var labels = {
+      open: { text: 'مدرسه باز است', cls: 'is-open' },
+      closed: { text: 'مدرسه تعطیل است', cls: 'is-closed' },
       unknown: {
-        title: state.failed ? 'وضعیت مدرسه دریافت نشد' : 'وضعیت مدرسه هنوز اعلام نشده است',
-        badge: state.failed ? 'اتصال ناموفق' : 'اعلام‌نشده',
-        desc: state.failed
-          ? 'برای مشاهدهٔ وضعیت دقیق، اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کنید.'
-          : 'به‌محض ثبت وضعیت توسط مدیریت، همین‌جا برای همه نمایش داده می‌شود.',
+        text: state.failed ? 'وضعیت نامشخص' : 'وضعیت اعلام‌نشده',
         cls: 'is-unknown'
       }
-    }[state.status] || {
-      title: 'وضعیت مدرسه هنوز اعلام نشده است',
-      badge: 'اعلام‌نشده',
-      desc: 'به‌محض ثبت وضعیت توسط مدیریت، همین‌جا برای همه نمایش داده می‌شود.',
-      cls: 'is-unknown'
     };
+    var info = labels[state.status] || labels.unknown;
 
-    title.textContent = state.loaded || state.failed ? info.title : 'در حال دریافت وضعیت مدرسه…';
-    description.textContent = info.desc;
-    badge.className = 'atrak-school-status-badge ' + info.cls;
-    badgeText.textContent = state.loaded || state.failed ? info.badge : 'در حال بررسی';
-    updated.textContent = dateLabel(state.updatedAt);
-    adminPanel.hidden = !state.admin;
+    trigger.className = 'atrak-school-status-trigger ' + info.cls;
+    triggerText.textContent = state.loaded || state.failed ? info.text : 'در حال بررسی…';
+    trigger.title = dateLabel(state.updatedAt);
+    trigger.setAttribute('aria-label', info.text + (state.updatedAt ? '؛ ' + dateLabel(state.updatedAt) : ''));
+    trigger.setAttribute('aria-expanded', state.admin && state.menuOpen ? 'true' : 'false');
+    menu.hidden = !state.admin || !state.menuOpen;
     feedback.textContent = state.feedback || '';
+
     root.querySelectorAll('[data-school-status]').forEach(function (button) {
       var current = button.getAttribute('data-school-status');
       button.disabled = state.saving;
       button.classList.toggle('is-current', current === state.status);
-      if (state.saving) button.textContent = current === 'open' ? 'در حال ثبت…' : 'در حال ثبت…';
-      else button.textContent = current === 'open' ? 'مدرسه باز است' : 'مدرسه تعطیل است';
+      button.textContent = state.saving
+        ? 'در حال ثبت…'
+        : (current === 'open' ? 'مدرسه باز است' : 'مدرسه تعطیل است');
     });
   }
 
@@ -174,6 +152,7 @@
       render();
       return;
     }
+
     loadInFlight = true;
     try {
       var response = await fetch(
@@ -209,7 +188,7 @@
     if (!isAdmin() || state.saving) return;
     var cfg = config();
     if (!cfg.url || !cfg.key) {
-      state.feedback = 'تنظیمات اتصال سامانه در دسترس نیست.';
+      state.feedback = 'اتصال سامانه در دسترس نیست.';
       render();
       return;
     }
@@ -220,13 +199,13 @@
     }
 
     state.saving = true;
-    state.feedback = 'در حال ثبت وضعیت برای همهٔ دانش‌آموزان…';
+    state.feedback = 'در حال ثبت وضعیت…';
     render();
 
     try {
       var headers = window.getSupabaseWriteHeaders() || {};
+      if (!headers.Authorization) throw new Error('نشست مدیریت معتبر نیست؛ دوباره وارد حساب مدیریت شوید.');
       headers.apikey = cfg.key;
-      headers.Authorization = headers.Authorization || '';
       headers['Content-Type'] = 'application/json';
       headers.Prefer = 'return=representation';
 
@@ -251,18 +230,17 @@
 
       var rows = [];
       try { rows = raw ? JSON.parse(raw) : []; } catch (e) {}
-      if (Array.isArray(rows) && rows[0]) {
+      if (!Array.isArray(rows) || !rows.length) {
+        await loadStatus();
+        if (state.status !== nextStatus) throw new Error('سرور تغییر وضعیت را تأیید نکرد.');
+      } else {
         state.status = rows[0].status || nextStatus;
         state.updatedAt = rows[0].updated_at || null;
-      } else {
-        state.status = nextStatus;
-        await loadStatus();
+        state.loaded = true;
+        state.failed = false;
       }
-      state.failed = false;
-      state.loaded = true;
-      state.feedback = nextStatus === 'open'
-        ? 'وضعیت «مدرسه باز است» برای همه ثبت شد.'
-        : 'وضعیت «مدرسه تعطیل است» برای همه ثبت شد.';
+      state.feedback = 'وضعیت برای همهٔ بازدیدکنندگان ثبت شد.';
+      state.menuOpen = false;
     } catch (error) {
       state.feedback = error && error.message ? error.message : 'ثبت وضعیت با خطا روبه‌رو شد.';
       console.error('ثبت وضعیت مدرسه اترک ناموفق بود:', error);
@@ -276,6 +254,7 @@
     var current = isAdmin();
     if (current !== state.admin) {
       state.admin = current;
+      if (!current) state.menuOpen = false;
       render();
     }
   }
@@ -308,11 +287,7 @@
         }, function () {
           loadStatus();
         })
-        .subscribe(function (status) {
-          if (status !== 'SUBSCRIBED') {
-            console.info('وضعیت لحظه‌ای مدرسه فعال نشد؛ دریافت دوره‌ای ادامه دارد.');
-          }
-        });
+        .subscribe();
     } catch (error) {
       console.warn('Realtime وضعیت مدرسه فعال نشد:', error);
     }
@@ -326,13 +301,16 @@
     loadStatus();
     startRealtime();
     wrapAdminToggle();
-    adminTimer = window.setInterval(function () {
+
+    window.setInterval(function () {
       wrapAdminToggle();
       syncAdminMode();
-    }, 1800);
-    pollTimer = window.setInterval(function () {
       if (document.visibilityState !== 'hidden') loadStatus();
     }, 60000);
+
+    window.setInterval(function () {
+      syncAdminMode();
+    }, 1200);
   }
 
   if (document.readyState === 'loading') {
