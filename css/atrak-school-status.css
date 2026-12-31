@@ -1,0 +1,212 @@
+/* Atrak school status — public status strip, responsive and theme-aware */
+#atrakSchoolStatusRoot {
+  direction: rtl;
+  width: min(1180px, calc(100% - 40px));
+  margin: 18px auto 8px;
+  position: relative;
+  z-index: 3;
+  font-family: var(--font-family, 'Vazirmatn', Tahoma, sans-serif);
+}
+#atrakSchoolStatusRoot,
+#atrakSchoolStatusRoot * { box-sizing: border-box; }
+.atrak-school-status-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px 15px;
+  border: 1px solid rgba(220, 53, 138, .16);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 5% 0%, rgba(230, 80, 163, .10), transparent 34%),
+    linear-gradient(112deg, rgba(255,255,255,.97), rgba(255,244,250,.96) 58%, rgba(250,244,255,.97));
+  box-shadow: 0 10px 28px rgba(124, 47, 103, .075);
+  color: #3d1741;
+}
+.atrak-school-status-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, #e83e91, #9860d8);
+}
+.atrak-school-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.atrak-school-status-copy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.atrak-school-status-emblem {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: #b43b94;
+  background: linear-gradient(145deg, rgba(236,72,153,.13), rgba(153,94,211,.12));
+  border: 1px solid rgba(190,83,164,.13);
+}
+.atrak-school-status-emblem svg { width: 25px; height: 25px; }
+.atrak-school-status-eyebrow {
+  margin: 0 0 2px;
+  color: #a04b8c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.atrak-school-status-title {
+  margin: 0;
+  color: #3d1741;
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.55;
+  font-weight: 900;
+}
+.atrak-school-status-description {
+  margin: 3px 0 0;
+  color: #755b79;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.atrak-school-status-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.atrak-school-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px currentColor;
+  opacity: .9;
+}
+.atrak-school-status-badge.is-open {
+  color: #19764d;
+  background: #e9f8ef;
+  border-color: #c9ecd7;
+}
+.atrak-school-status-badge.is-open .atrak-school-status-dot { box-shadow: 0 0 0 4px rgba(25,118,77,.12); }
+.atrak-school-status-badge.is-closed {
+  color: #a72d68;
+  background: #fff0f6;
+  border-color: #f3cddd;
+}
+.atrak-school-status-badge.is-closed .atrak-school-status-dot { box-shadow: 0 0 0 4px rgba(167,45,104,.12); }
+.atrak-school-status-badge.is-unknown {
+  color: #745b80;
+  background: #f4eff7;
+  border-color: #e6dceb;
+}
+.atrak-school-status-badge.is-unknown .atrak-school-status-dot { box-shadow: 0 0 0 4px rgba(116,91,128,.12); }
+.atrak-school-status-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 13px 14px;
+  border: 1px dashed rgba(181,77,153,.28);
+  border-radius: 15px;
+  background: rgba(255,255,255,.53);
+}
+.atrak-school-status-admin[hidden] { display: none !important; }
+.atrak-school-status-admin-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.atrak-school-status-admin-copy strong { color: #542253; font-size: 12px; }
+.atrak-school-status-admin-copy small { color: #896d8d; font-size: 10px; }
+.atrak-school-status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.atrak-school-status-action {
+  min-height: 39px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+}
+.atrak-school-status-action:hover:not(:disabled) { transform: translateY(-1px); }
+.atrak-school-status-action:focus-visible { outline: 3px solid rgba(196,72,157,.28); outline-offset: 2px; }
+.atrak-school-status-action:disabled { opacity: .55; cursor: wait; }
+.atrak-school-status-action.is-open {
+  color: #fff;
+  background: linear-gradient(110deg, #239965, #187a65);
+  box-shadow: 0 5px 12px rgba(30,137,95,.14);
+}
+.atrak-school-status-action.is-closed {
+  color: #fff;
+  background: linear-gradient(110deg, #cf4789, #a53e9c);
+  box-shadow: 0 5px 12px rgba(177,62,137,.13);
+}
+.atrak-school-status-action.is-current { box-shadow: inset 0 0 0 2px rgba(255,255,255,.72), 0 0 0 2px rgba(120,70,130,.16); }
+.atrak-school-status-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  color: #927b96;
+  font-size: 10px;
+}
+.atrak-school-status-feedback {
+  min-height: 18px;
+  color: #9a3f78;
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-theme="dark"] .atrak-school-status-card {
+  color: #f8e9f5;
+  border-color: rgba(224,105,190,.23);
+  background:
+    radial-gradient(circle at 5% 0%, rgba(215,67,159,.16), transparent 36%),
+    linear-gradient(112deg, rgba(42,14,46,.98), rgba(49,17,54,.97) 58%, rgba(38,20,55,.98));
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
+}
+[data-theme="dark"] .atrak-school-status-title { color: #fff0fb; }
+[data-theme="dark"] .atrak-school-status-eyebrow { color: #e99bd4; }
+[data-theme="dark"] .atrak-school-status-description,
+[data-theme="dark"] .atrak-school-status-foot { color: #c7a9c9; }
+[data-theme="dark"] .atrak-school-status-admin {
+  background: rgba(255,255,255,.035);
+  border-color: rgba(224,105,190,.25);
+}
+[data-theme="dark"] .atrak-school-status-admin-copy strong { color: #f9e8f7; }
+[data-theme="dark"] .atrak-school-status-admin-copy small { color: #c9a9ca; }
+[data-theme="dark"] .atrak-school-status-badge.is-open { color: #a6edc5; background: rgba(25,118,77,.18); border-color: rgba(91,198,138,.25); }
+[data-theme="dark"] .atrak-school-status-badge.is-closed { color: #ffb8d5; background: rgba(167,45,104,.18); border-color: rgba(227,104,162,.25); }
+[data-theme="dark"] .atrak-school-status-badge.is-unknown { color: #d6c1dd; background: rgba(116,91,128,.2); border-color: rgba(189,161,201,.22); }
+@media (max-width: 640px) {
+  #atrakSchoolStatusRoot { width: calc(100% - 26px); margin: 13px auto 6px; }
+  .atrak-school-status-card { padding: 15px 14px 12px; border-radius: 18px; }
+  .atrak-school-status-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .atrak-school-status-copy { gap: 11px; }
+  .atrak-school-status-emblem { width: 42px; height: 42px; flex-basis: 42px; border-radius: 13px; }
+  .atrak-school-status-emblem svg { width: 22px; height: 22px; }
+  .atrak-school-status-badge { min-height: 36px; font-size: 12px; padding: 6px 12px; }
+  .atrak-school-status-admin { align-items: stretch; flex-direction: column; padding: 11px; }
+  .atrak-school-status-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .atrak-school-status-action { padding: 9px 8px; min-height: 42px; }
+  .atrak-school-status-foot { align-items: flex-start; flex-direction: column; gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atrak-school-status-action { transition: none; }
+}
