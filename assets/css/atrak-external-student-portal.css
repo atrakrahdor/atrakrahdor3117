@@ -4183,212 +4183,90 @@ html body #mainAppContent:has(.asl2-shell) > .asl2-shell,
  .atrak-store-page .atrak-store-checkout-button{transition:none}
 }
 
-
-
-
-/* Atrak subscription cards — natural material finish / 2026-12-31 */
-:root{
-  --atrak-card-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.11'/%3E%3C/svg%3E");
-}
-
-/* PUBLIC STORE — subtle stone, satin metal, crystal and champagne finishes */
-html body .atrak-store-page .atrak-store-tier[data-element="hydrogen"]{
-  --lux-top:#dcebf1;--lux-mid:#bfd5df;--lux-base:#9ebdca;
-  --lux-glow-a:rgba(255,255,255,.38);--lux-glow-b:rgba(89,143,165,.16);
-  --lux-border:rgba(75,119,139,.31);--lux-border-hi:rgba(65,119,145,.58);
-  --card-accent:#38677d;--card-symbol:rgba(52,105,130,.075);
-  --card-fg:#244553;--card-muted:rgba(37,71,86,.82);--card-line:rgba(48,91,109,.19);
-  --card-pill:rgba(255,255,255,.22);
-}
-html body .atrak-store-page .atrak-store-tier[data-element="carbon"]{
-  --lux-top:#e6e9eb;--lux-mid:#cdd4d8;--lux-base:#b5c0c6;
-  --lux-glow-a:rgba(255,255,255,.42);--lux-glow-b:rgba(95,110,121,.13);
-  --lux-border:rgba(91,108,119,.28);--lux-border-hi:rgba(85,107,122,.55);
-  --card-accent:#536674;--card-symbol:rgba(70,89,103,.075);
-  --card-fg:#354650;--card-muted:rgba(54,71,82,.82);--card-line:rgba(65,83,95,.18);
-  --card-pill:rgba(255,255,255,.27);
-}
-html body .atrak-store-page .atrak-store-tier[data-element="neon"]{
-  --lux-top:#eee5f2;--lux-mid:#d5c4e1;--lux-base:#bca7cc;
-  --lux-glow-a:rgba(255,255,255,.42);--lux-glow-b:rgba(121,86,151,.15);
-  --lux-border:rgba(111,80,139,.29);--lux-border-hi:rgba(116,78,151,.56);
-  --card-accent:#74518d;--card-symbol:rgba(106,73,135,.075);
-  --card-fg:#4b3859;--card-muted:rgba(76,57,91,.83);--card-line:rgba(91,67,111,.18);
-  --card-pill:rgba(255,255,255,.25);
-}
-html body .atrak-store-page .atrak-store-tier[data-element="gold"]{
-  --lux-top:#f3e6c9;--lux-mid:#e2cca0;--lux-base:#c9ad78;
-  --lux-glow-a:rgba(255,250,232,.48);--lux-glow-b:rgba(157,117,56,.16);
-  --lux-border:rgba(139,105,49,.34);--lux-border-hi:rgba(153,113,45,.60);
-  --card-accent:#805d2c;--card-symbol:rgba(128,92,40,.08);
-  --card-fg:#574329;--card-muted:rgba(89,67,40,.84);--card-line:rgba(111,83,43,.19);
-  --card-pill:rgba(255,255,255,.24);
-}
-html body .atrak-store-page .atrak-store-tier[data-element="uranium"]{
-  --lux-top:#e1eee4;--lux-mid:#c3d9ca;--lux-base:#a4c2ae;
-  --lux-glow-a:rgba(255,255,255,.42);--lux-glow-b:rgba(76,128,95,.16);
-  --lux-border:rgba(67,113,82,.31);--lux-border-hi:rgba(61,126,83,.58);
-  --card-accent:#3e7150;--card-symbol:rgba(52,111,72,.075);
-  --card-fg:#2f4f3b;--card-muted:rgba(47,79,59,.84);--card-line:rgba(54,94,68,.19);
-  --card-pill:rgba(255,255,255,.24);
-}
-html body .atrak-store-page .atrak-store-tier{
-  box-shadow:0 13px 30px rgba(32,48,60,.12),inset 0 1px 0 rgba(255,255,255,.48)!important;
-}
-html body .atrak-store-page .atrak-store-tier h3{
-  text-shadow:0 1px 0 rgba(255,255,255,.28)!important;
-}
-html body .atrak-store-page .atrak-store-tier:hover{
-  box-shadow:0 17px 34px rgba(32,48,60,.16),inset 0 1px 0 rgba(255,255,255,.62)!important;
-}
-
-/* STUDENT PORTAL — matching mineral and brushed-metal palette */
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{
-  --tier-accent:#38677d!important;--tier-soft:rgba(91,145,169,.17)!important;
-  background-color:#bfd5df!important;
-  background-image:var(--atrak-card-grain),radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.48),transparent 58%),linear-gradient(145deg,#dcebf1 0%,#bfd5df 53%,#9ebdca 100%)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"]{
-  --tier-accent:#536674!important;--tier-soft:rgba(103,123,137,.15)!important;
-  background-color:#cdd4d8!important;
-  background-image:var(--atrak-card-grain),radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.52),transparent 58%),linear-gradient(145deg,#e6e9eb 0%,#cdd4d8 53%,#b5c0c6 100%)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"]{
-  --tier-accent:#74518d!important;--tier-soft:rgba(137,105,164,.16)!important;
-  background-color:#d5c4e1!important;
-  background-image:var(--atrak-card-grain),radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.52),transparent 58%),linear-gradient(145deg,#eee5f2 0%,#d5c4e1 53%,#bca7cc 100%)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"]{
-  --tier-accent:#805d2c!important;--tier-soft:rgba(166,129,70,.16)!important;
-  background-color:#e2cca0!important;
-  background-image:var(--atrak-card-grain),radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.56),transparent 58%),linear-gradient(145deg,#f3e6c9 0%,#e2cca0 53%,#c9ad78 100%)!important;
-}
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{
-  --tier-accent:#3e7150!important;--tier-soft:rgba(92,145,108,.16)!important;
-  background-color:#c3d9ca!important;
-  background-image:var(--atrak-card-grain),radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.50),transparent 58%),linear-gradient(145deg,#e1eee4 0%,#c3d9ca 53%,#a4c2ae 100%)!important;
-}
-#atrakExtMain .atrak-ext-tier-card{
-  color:#354650!important;
-  border-color:color-mix(in srgb,var(--tier-accent) 35%,white)!important;
-  box-shadow:0 13px 30px rgba(32,48,60,.12),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(55,72,84,.06)!important;
-}
-#atrakExtMain .atrak-ext-tier-card:hover{
-  box-shadow:0 17px 34px rgba(32,48,60,.16),inset 0 1px 0 rgba(255,255,255,.82)!important;
-}
-#atrakExtMain .atrak-ext-tier-card.is-featured{
-  border-color:color-mix(in srgb,var(--tier-accent) 48%,white)!important;
-  box-shadow:0 15px 32px rgba(32,48,60,.14),inset 0 1px 0 rgba(255,255,255,.82)!important;
-}
-#atrakExtMain .atrak-ext-tier-card-atoms{opacity:.075!important;filter:none!important}
-#atrakExtMain .atrak-ext-tier-index{color:#687989!important}
-#atrakExtMain .atrak-ext-tier-badge{
-  color:var(--tier-accent)!important;
-  border-color:color-mix(in srgb,var(--tier-accent) 28%,white)!important;
-  background:rgba(255,255,255,.43)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.76)!important;
-}
-#atrakExtMain .atrak-ext-tier-name h3{color:#304452!important;text-shadow:0 1px 0 rgba(255,255,255,.28)!important}
-#atrakExtMain .atrak-ext-tier-name>span{color:var(--tier-accent)!important}
-#atrakExtMain .atrak-ext-tier-subtitle{color:#5e7180!important}
-#atrakExtMain .atrak-ext-tier-price{border-color:rgba(62,83,98,.17)!important}
-#atrakExtMain .atrak-ext-tier-price small,
-#atrakExtMain .atrak-ext-tier-price span{color:#71818d!important}
-#atrakExtMain .atrak-ext-tier-price b{color:var(--tier-accent)!important;text-shadow:none!important}
-#atrakExtMain .atrak-ext-tier-divider{background:rgba(62,83,98,.16)!important}
-#atrakExtMain .atrak-ext-tier-features-title{color:#425969!important}
-#atrakExtMain .atrak-ext-tier-features li{color:#536977!important}
-#atrakExtMain .atrak-ext-tier-features li i{
-  background:rgba(255,255,255,.50)!important;color:var(--tier-accent)!important;
-  border:1px solid color-mix(in srgb,var(--tier-accent) 14%,white)!important;
-}
-#atrakExtMain .atrak-ext-tier-action-wrap button{
-  color:var(--tier-accent)!important;
-  border-color:color-mix(in srgb,var(--tier-accent) 38%,white)!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.72),var(--tier-soft))!important;
-  box-shadow:0 4px 12px rgba(47,65,79,.07),inset 0 1px 0 rgba(255,255,255,.82)!important;
-}
-#atrakExtMain .atrak-ext-tier-action-wrap small{color:#6d808e!important}
-#atrakExtMain .atrak-ext-tier-action-wrap small.is-ready{color:#347553!important}
-
-
-/* ATRAK MATERIAL CARDS — FINAL CASCADE V2 / 2026-12-31
-   Applies directly to both the public storefront and the student plan catalog.
-   This final cascade deliberately replaces legacy dark surfaces and textures. */
+/* ATRAK PREMIUM ELEMENT COLLECTION — ART DIRECTION V3 / 2026-12-31
+   Editorial art direction: restrained mineral materials, precise typography,
+   soft metallic edges and one coherent premium membership family. */
 
 :root{
-  --atrak-material-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
+  --atrak-element-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.10'/%3E%3C/svg%3E");
 }
 
-/* PUBLIC STORE — exact element identity, lighter premium material finishes */
-html body .atrak-store-page .atrak-store-tier[data-element="hydrogen"]{
-  --lux-top:#F4FBFD!important;--lux-mid:#DCEFF4!important;--lux-base:#BFDDE7!important;
-  --lux-glow-a:rgba(255,255,255,.74)!important;--lux-glow-b:rgba(74,151,177,.20)!important;
-  --lux-border:rgba(65,130,151,.34)!important;--lux-border-hi:rgba(55,121,147,.62)!important;
-  --card-accent:#326F86!important;--card-symbol:rgba(47,117,144,.10)!important;
-  --card-fg:#254957!important;--card-muted:rgba(44,78,91,.82)!important;--card-line:rgba(50,111,134,.20)!important;
-  --atrak-material-lines:linear-gradient(125deg,rgba(255,255,255,.26),transparent 42%,rgba(53,132,155,.055))!important;
-}
+/* Five material identities — not five unrelated bright colors. */
 html body .atrak-store-page .atrak-store-tier[data-element="carbon"]{
-  --lux-top:#F0F3F5!important;--lux-mid:#D9E0E4!important;--lux-base:#BCC8CF!important;
-  --lux-glow-a:rgba(255,255,255,.72)!important;--lux-glow-b:rgba(82,105,119,.17)!important;
-  --lux-border:rgba(83,107,121,.34)!important;--lux-border-hi:rgba(70,96,113,.62)!important;
-  --card-accent:#526A78!important;--card-symbol:rgba(65,88,103,.10)!important;
-  --card-fg:#334650!important;--card-muted:rgba(53,73,83,.84)!important;--card-line:rgba(72,96,110,.20)!important;
-  --atrak-material-lines:repeating-linear-gradient(116deg,rgba(255,255,255,.19) 0 1px,rgba(62,82,94,.025) 1px 5px)!important;
+  --lux-top:#F1F3F3!important;--lux-mid:#DDE3E4!important;--lux-base:#C5D0D2!important;
+  --lux-glow-a:rgba(255,255,255,.76)!important;--lux-glow-b:rgba(92,119,129,.13)!important;
+  --lux-border:rgba(98,121,130,.30)!important;--lux-border-hi:rgba(75,101,112,.55)!important;
+  --card-accent:#526D78!important;--card-symbol:rgba(67,91,101,.075)!important;
+  --card-fg:#2F454D!important;--card-muted:#61757B!important;--card-line:rgba(72,99,109,.18)!important;
+  --atrak-element-sheen:linear-gradient(118deg,rgba(255,255,255,.30),transparent 35%,rgba(83,111,121,.035) 72%,transparent)!important;
+}
+html body .atrak-store-page .atrak-store-tier[data-element="hydrogen"]{
+  --lux-top:#F0F8FC!important;--lux-mid:#D9EAF2!important;--lux-base:#BFD9E6!important;
+  --lux-glow-a:rgba(255,255,255,.80)!important;--lux-glow-b:rgba(69,139,171,.15)!important;
+  --lux-border:rgba(83,139,165,.32)!important;--lux-border-hi:rgba(57,119,150,.58)!important;
+  --card-accent:#397A99!important;--card-symbol:rgba(55,122,154,.075)!important;
+  --card-fg:#294B5B!important;--card-muted:#5D7885!important;--card-line:rgba(63,125,153,.18)!important;
+  --atrak-element-sheen:linear-gradient(132deg,rgba(255,255,255,.34),transparent 38%,rgba(54,139,169,.045) 78%,transparent)!important;
 }
 html body .atrak-store-page .atrak-store-tier[data-element="neon"]{
-  --lux-top:#EBFCF9!important;--lux-mid:#C9F0EA!important;--lux-base:#96DAD3!important;
-  --lux-glow-a:rgba(255,255,255,.70)!important;--lux-glow-b:rgba(19,145,143,.20)!important;
-  --lux-border:rgba(30,132,133,.35)!important;--lux-border-hi:rgba(15,119,126,.64)!important;
-  --card-accent:#087F83!important;--card-symbol:rgba(8,120,126,.105)!important;
-  --card-fg:#244F50!important;--card-muted:rgba(39,82,81,.84)!important;--card-line:rgba(12,120,124,.20)!important;
-  --atrak-material-lines:repeating-linear-gradient(90deg,rgba(5,118,124,.045) 0 1px,transparent 1px 16px),repeating-linear-gradient(0deg,rgba(5,118,124,.035) 0 1px,transparent 1px 16px)!important;
+  --lux-top:#FFF5F1!important;--lux-mid:#F4DDD6!important;--lux-base:#E8C3B9!important;
+  --lux-glow-a:rgba(255,255,255,.78)!important;--lux-glow-b:rgba(183,94,85,.14)!important;
+  --lux-border:rgba(168,104,94,.32)!important;--lux-border-hi:rgba(151,81,74,.58)!important;
+  --card-accent:#A95750!important;--card-symbol:rgba(158,76,69,.075)!important;
+  --card-fg:#593C3A!important;--card-muted:#80615D!important;--card-line:rgba(157,86,78,.18)!important;
+  --atrak-element-sheen:linear-gradient(120deg,rgba(255,255,255,.32),transparent 40%,rgba(179,81,73,.04) 78%,transparent)!important;
 }
 html body .atrak-store-page .atrak-store-tier[data-element="gold"]{
-  --lux-top:#FFF8E9!important;--lux-mid:#F0DDB5!important;--lux-base:#D9BD83!important;
-  --lux-glow-a:rgba(255,255,255,.76)!important;--lux-glow-b:rgba(163,121,47,.19)!important;
-  --lux-border:rgba(142,105,42,.38)!important;--lux-border-hi:rgba(132,94,34,.68)!important;
-  --card-accent:#8B672E!important;--card-symbol:rgba(130,93,38,.105)!important;
-  --card-fg:#5C482A!important;--card-muted:rgba(91,70,39,.85)!important;--card-line:rgba(132,98,43,.21)!important;
-  --atrak-material-lines:repeating-linear-gradient(108deg,rgba(255,255,255,.22) 0 1px,rgba(137,100,42,.025) 1px 6px)!important;
+  --lux-top:#FFF8E9!important;--lux-mid:#F0E1BE!important;--lux-base:#DDC796!important;
+  --lux-glow-a:rgba(255,255,255,.82)!important;--lux-glow-b:rgba(157,117,53,.16)!important;
+  --lux-border:rgba(151,119,61,.36)!important;--lux-border-hi:rgba(135,99,42,.62)!important;
+  --card-accent:#8A682F!important;--card-symbol:rgba(136,101,43,.08)!important;
+  --card-fg:#58472C!important;--card-muted:#806D4D!important;--card-line:rgba(142,108,51,.20)!important;
+  --atrak-element-sheen:linear-gradient(116deg,rgba(255,255,255,.38),transparent 34%,rgba(164,122,49,.045) 76%,transparent)!important;
 }
 html body .atrak-store-page .atrak-store-tier[data-element="uranium"]{
-  --lux-top:#F0F7EC!important;--lux-mid:#D1E4C9!important;--lux-base:#A7C99F!important;
-  --lux-glow-a:rgba(255,255,255,.72)!important;--lux-glow-b:rgba(73,132,73,.20)!important;
-  --lux-border:rgba(73,119,68,.35)!important;--lux-border-hi:rgba(59,108,59,.65)!important;
-  --card-accent:#47764A!important;--card-symbol:rgba(58,111,62,.105)!important;
-  --card-fg:#304F36!important;--card-muted:rgba(49,80,55,.84)!important;--card-line:rgba(63,112,65,.20)!important;
-  --atrak-material-lines:linear-gradient(135deg,transparent 0 42%,rgba(59,112,61,.07) 43%,transparent 45% 100%),linear-gradient(35deg,rgba(255,255,255,.20),transparent 48%)!important;
+  --lux-top:#F1F6EC!important;--lux-mid:#DCE8D1!important;--lux-base:#C1D3B0!important;
+  --lux-glow-a:rgba(255,255,255,.80)!important;--lux-glow-b:rgba(79,122,73,.17)!important;
+  --lux-border:rgba(84,125,77,.36)!important;--lux-border-hi:rgba(60,105,63,.64)!important;
+  --card-accent:#4D754C!important;--card-symbol:rgba(65,109,66,.085)!important;
+  --card-fg:#354C36!important;--card-muted:#61775F!important;--card-line:rgba(76,119,73,.20)!important;
+  --atrak-element-sheen:linear-gradient(128deg,rgba(255,255,255,.36),transparent 40%,rgba(72,115,66,.055) 76%,transparent)!important;
 }
 
+/* Store cards: soft mineral body, calm highlights, no heavy dark overlays. */
 html body .atrak-store-page .atrak-store-tier{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
   background-color:var(--lux-base)!important;
-  background-image:var(--atrak-material-grain),
-    radial-gradient(ellipse 120% 82% at 8% 0%,var(--lux-glow-a),transparent 58%),
-    radial-gradient(ellipse 88% 72% at 100% 100%,var(--lux-glow-b),transparent 66%),
-    var(--atrak-material-lines),
-    linear-gradient(145deg,var(--lux-top) 0%,var(--lux-mid) 53%,var(--lux-base) 100%)!important;
-  background-size:180px 180px,145% 125%,125% 120%,100% 100%,100% 100%!important;
+  background-image:var(--atrak-element-grain),
+    radial-gradient(ellipse 115% 82% at 6% 0%,var(--lux-glow-a),transparent 61%),
+    radial-gradient(ellipse 85% 70% at 100% 100%,var(--lux-glow-b),transparent 68%),
+    var(--atrak-element-sheen),
+    linear-gradient(148deg,var(--lux-top) 0%,var(--lux-mid) 54%,var(--lux-base) 100%)!important;
+  background-size:160px 160px,145% 130%,125% 120%,100% 100%,100% 100%!important;
   background-position:0 0,left top,right bottom,center,center!important;
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat!important;
   background-blend-mode:soft-light,screen,soft-light,soft-light,normal!important;
-  border-color:var(--lux-border)!important;
-  border-radius:22px!important;
-  box-shadow:0 15px 34px rgba(42,61,73,.15),inset 0 1px 0 rgba(255,255,255,.82),inset 0 -16px 28px rgba(50,70,82,.075)!important;
-  color:var(--card-fg)!important;
+  border:1px solid var(--lux-border)!important;border-radius:20px!important;
+  box-shadow:0 12px 28px rgba(47,65,72,.105),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(69,91,98,.055)!important;
+  color:var(--card-fg)!important;filter:none!important;
 }
 html body .atrak-store-page .atrak-store-tier:hover{
   border-color:var(--lux-border-hi)!important;
-  box-shadow:0 21px 42px rgba(42,61,73,.19),inset 0 1px 0 rgba(255,255,255,.90),inset 0 -16px 28px rgba(50,70,82,.07)!important;
-  filter:saturate(1.045) brightness(1.015)!important;
+  box-shadow:0 17px 34px rgba(47,65,72,.14),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(69,91,98,.05)!important;
+  filter:none!important;
 }
-html body .atrak-store-page .atrak-store-tier::before{
-  content:""!important;display:block!important;position:absolute!important;z-index:2!important;
-  top:0!important;right:22px!important;left:22px!important;height:3px!important;
-  border-radius:0 0 8px 8px!important;
+html body .atrak-store-page .atrak-store-tier:before{
+  content:""!important;display:block!important;position:absolute!important;
+  top:0!important;right:24px!important;left:24px!important;height:2px!important;
+  border:0!important;border-radius:0 0 8px 8px!important;
   background:linear-gradient(90deg,transparent,var(--card-accent),transparent)!important;
-  opacity:.78!important;pointer-events:none!important;
+  opacity:.70!important;pointer-events:none!important;
+}
+html body .atrak-store-page .atrak-store-tier:after{
+  color:var(--card-symbol)!important;opacity:1!important;
+  font-size:clamp(88px,8vw,116px)!important;
+  left:12px!important;bottom:12px!important;
+  text-shadow:none!important;filter:none!important;
 }
 html body .atrak-store-page .atrak-store-tier .atrak-membership-card-head,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-card-index,
@@ -4396,7 +4274,9 @@ html body .atrak-store-page .atrak-store-tier .atrak-membership-card-main,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-features,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-price,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-card-foot{
-  color:var(--card-fg)!important;
+  position:relative!important;z-index:1!important;
+  background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;
 }
 html body .atrak-store-page .atrak-store-tier .atrak-membership-brand strong,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-plan,
@@ -4423,96 +4303,106 @@ html body .atrak-store-page .atrak-store-tier .atrak-membership-features,
 html body .atrak-store-page .atrak-store-tier .atrak-membership-price{
   border-color:var(--card-line)!important;
 }
-html body .atrak-store-page .atrak-store-tier .atrak-membership-features li::before{
+html body .atrak-store-page .atrak-store-tier .atrak-membership-features li:before{
   background:var(--card-accent)!important;border-color:var(--card-accent)!important;
 }
-html body .atrak-store-page .atrak-store-tier .atrak-membership-price strong{
-  text-shadow:0 1px 0 rgba(255,255,255,.24)!important;
+html body .atrak-store-page .atrak-store-tier .atrak-store-checkout-row{
+  border-color:var(--card-line)!important;
 }
-html body .atrak-store-page .atrak-store-tier::after{
-  color:var(--card-symbol)!important;
+html body .atrak-store-page .atrak-store-tier .atrak-store-checkout-button{
+  background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.42))!important;
+  color:var(--card-accent)!important;border-color:var(--lux-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 4px 12px rgba(49,68,75,.055)!important;
+}
+html body .atrak-store-page .atrak-store-tier .atrak-store-checkout-button b{
+  background:rgba(255,255,255,.62)!important;color:var(--card-accent)!important;
+  border-color:var(--lux-border)!important;
 }
 
-/* STUDENT PLAN CATALOG — same material identity, tuned for compact cards */
-#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{
-  --tier-accent:#326F86!important;--tier-soft:rgba(50,111,134,.13)!important;
-  --atrak-plan-top:#F4FBFD;--atrak-plan-mid:#DCEFF4;--atrak-plan-base:#BFDDE7;
-  --atrak-plan-lines:linear-gradient(125deg,rgba(255,255,255,.26),transparent 42%,rgba(53,132,155,.055));
-}
+/* External membership catalog — shares the same design language. */
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme="carbon"]{
-  --tier-accent:#526A78!important;--tier-soft:rgba(82,106,120,.13)!important;
-  --atrak-plan-top:#F0F3F5;--atrak-plan-mid:#D9E0E4;--atrak-plan-base:#BCC8CF;
-  --atrak-plan-lines:repeating-linear-gradient(116deg,rgba(255,255,255,.19) 0 1px,rgba(62,82,94,.025) 1px 5px);
+  --tier-accent:#526D78!important;--tier-soft:rgba(82,109,120,.12)!important;
+  --atrak-plan-top:#F1F3F3;--atrak-plan-mid:#DDE3E4;--atrak-plan-base:#C5D0D2;
+  --atrak-plan-sheen:linear-gradient(118deg,rgba(255,255,255,.30),transparent 35%,rgba(83,111,121,.035) 72%,transparent);
+}
+#atrakExtMain .atrak-ext-tier-card[data-plan-theme="hydrogen"]{
+  --tier-accent:#397A99!important;--tier-soft:rgba(57,122,153,.12)!important;
+  --atrak-plan-top:#F0F8FC;--atrak-plan-mid:#D9EAF2;--atrak-plan-base:#BFD9E6;
+  --atrak-plan-sheen:linear-gradient(132deg,rgba(255,255,255,.34),transparent 38%,rgba(54,139,169,.045) 78%,transparent);
 }
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme="neon"]{
-  --tier-accent:#087F83!important;--tier-soft:rgba(8,127,131,.13)!important;
-  --atrak-plan-top:#EBFCF9;--atrak-plan-mid:#C9F0EA;--atrak-plan-base:#96DAD3;
-  --atrak-plan-lines:repeating-linear-gradient(90deg,rgba(5,118,124,.045) 0 1px,transparent 1px 16px),repeating-linear-gradient(0deg,rgba(5,118,124,.035) 0 1px,transparent 1px 16px);
+  --tier-accent:#A95750!important;--tier-soft:rgba(169,87,80,.12)!important;
+  --atrak-plan-top:#FFF5F1;--atrak-plan-mid:#F4DDD6;--atrak-plan-base:#E8C3B9;
+  --atrak-plan-sheen:linear-gradient(120deg,rgba(255,255,255,.32),transparent 40%,rgba(179,81,73,.04) 78%,transparent);
 }
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme="gold"]{
-  --tier-accent:#8B672E!important;--tier-soft:rgba(139,103,46,.13)!important;
-  --atrak-plan-top:#FFF8E9;--atrak-plan-mid:#F0DDB5;--atrak-plan-base:#D9BD83;
-  --atrak-plan-lines:repeating-linear-gradient(108deg,rgba(255,255,255,.22) 0 1px,rgba(137,100,42,.025) 1px 6px);
+  --tier-accent:#8A682F!important;--tier-soft:rgba(138,104,47,.12)!important;
+  --atrak-plan-top:#FFF8E9;--atrak-plan-mid:#F0E1BE;--atrak-plan-base:#DDC796;
+  --atrak-plan-sheen:linear-gradient(116deg,rgba(255,255,255,.38),transparent 34%,rgba(164,122,49,.045) 76%,transparent);
 }
 #atrakExtMain .atrak-ext-tier-card[data-plan-theme="uranium"]{
-  --tier-accent:#47764A!important;--tier-soft:rgba(71,118,74,.13)!important;
-  --atrak-plan-top:#F0F7EC;--atrak-plan-mid:#D1E4C9;--atrak-plan-base:#A7C99F;
-  --atrak-plan-lines:linear-gradient(135deg,transparent 0 42%,rgba(59,112,61,.07) 43%,transparent 45% 100%);
+  --tier-accent:#4D754C!important;--tier-soft:rgba(77,117,76,.13)!important;
+  --atrak-plan-top:#F1F6EC;--atrak-plan-mid:#DCE8D1;--atrak-plan-base:#C1D3B0;
+  --atrak-plan-sheen:linear-gradient(128deg,rgba(255,255,255,.36),transparent 40%,rgba(72,115,66,.055) 76%,transparent);
 }
 #atrakExtMain .atrak-ext-tier-card{
-  background-color:var(--atrak-plan-base,#DCE8EA)!important;
-  background-image:var(--atrak-material-grain),
-    radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.72),transparent 58%),
-    radial-gradient(ellipse at 100% 100%,var(--tier-soft),transparent 66%),
-    var(--atrak-plan-lines,linear-gradient(135deg,rgba(255,255,255,.16),transparent)),
-    linear-gradient(145deg,var(--atrak-plan-top,#F1F5F6) 0%,var(--atrak-plan-mid,#DCE8EA) 53%,var(--atrak-plan-base,#BFD0D5) 100%)!important;
-  background-size:180px 180px,145% 125%,125% 120%,100% 100%,100% 100%!important;
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background-color:var(--atrak-plan-base,#DDE5E6)!important;
+  background-image:var(--atrak-element-grain),
+    radial-gradient(ellipse 115% 82% at 6% 0%,rgba(255,255,255,.76),transparent 61%),
+    radial-gradient(ellipse 85% 70% at 100% 100%,var(--tier-soft),transparent 68%),
+    var(--atrak-plan-sheen,linear-gradient(118deg,rgba(255,255,255,.28),transparent 60%)),
+    linear-gradient(148deg,var(--atrak-plan-top,#F1F3F3) 0%,var(--atrak-plan-mid,#DDE3E4) 54%,var(--atrak-plan-base,#C5D0D2) 100%)!important;
+  background-size:160px 160px,145% 130%,125% 120%,100% 100%,100% 100%!important;
   background-position:0 0,left top,right bottom,center,center!important;
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat!important;
   background-blend-mode:soft-light,screen,soft-light,soft-light,normal!important;
-  color:#344B54!important;
-  border-color:color-mix(in srgb,var(--tier-accent) 34%,white)!important;
-  box-shadow:0 14px 32px rgba(42,61,73,.15),inset 0 1px 0 rgba(255,255,255,.84),inset 0 -14px 28px rgba(50,70,82,.07)!important;
+  color:#344B52!important;border-color:color-mix(in srgb,var(--tier-accent) 31%,white)!important;
+  box-shadow:0 12px 28px rgba(47,65,72,.105),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(69,91,98,.055)!important;
 }
 #atrakExtMain .atrak-ext-tier-card:hover{
-  box-shadow:0 20px 40px rgba(42,61,73,.19),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -14px 28px rgba(50,70,82,.065)!important;
+  box-shadow:0 17px 34px rgba(47,65,72,.14),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(69,91,98,.05)!important;
 }
 #atrakExtMain .atrak-ext-tier-card.is-featured{
-  border-color:color-mix(in srgb,var(--tier-accent) 50%,white)!important;
-  box-shadow:0 16px 36px rgba(42,61,73,.17),inset 0 1px 0 rgba(255,255,255,.90)!important;
+  border-color:color-mix(in srgb,var(--tier-accent) 48%,white)!important;
+  box-shadow:0 14px 31px rgba(47,65,72,.12),inset 0 1px 0 rgba(255,255,255,.92)!important;
+}
+#atrakExtMain .atrak-ext-tier-card:after{
+  border-color:color-mix(in srgb,var(--tier-accent) 12%,transparent)!important;
+  box-shadow:0 0 0 15px color-mix(in srgb,var(--tier-accent) 4%,transparent),0 0 0 31px color-mix(in srgb,var(--tier-accent) 2.5%,transparent)!important;
 }
 #atrakExtMain .atrak-ext-tier-card-atoms{
-  color:var(--tier-accent)!important;opacity:.085!important;filter:none!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.22)!important;
+  color:var(--tier-accent)!important;opacity:.065!important;filter:none!important;
+  text-shadow:none!important;
 }
-#atrakExtMain .atrak-ext-tier-index{color:rgba(52,75,84,.62)!important}
+#atrakExtMain .atrak-ext-tier-index{color:rgba(49,70,77,.57)!important}
 #atrakExtMain .atrak-ext-tier-badge{
   color:var(--tier-accent)!important;background:rgba(255,255,255,.48)!important;
   border-color:color-mix(in srgb,var(--tier-accent) 25%,white)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.86)!important;
 }
-#atrakExtMain .atrak-ext-tier-name h3{color:#304650!important;text-shadow:none!important}
+#atrakExtMain .atrak-ext-tier-name h3{color:#30474E!important;text-shadow:none!important}
 #atrakExtMain .atrak-ext-tier-name>span{color:var(--tier-accent)!important}
-#atrakExtMain .atrak-ext-tier-subtitle{color:#536D76!important}
-#atrakExtMain .atrak-ext-tier-price{border-color:rgba(52,86,96,.18)!important}
+#atrakExtMain .atrak-ext-tier-subtitle{color:#5B7077!important}
+#atrakExtMain .atrak-ext-tier-price{border-color:rgba(55,83,91,.16)!important}
 #atrakExtMain .atrak-ext-tier-price small,
-#atrakExtMain .atrak-ext-tier-price span{color:#607984!important}
+#atrakExtMain .atrak-ext-tier-price span{color:#687D83!important}
 #atrakExtMain .atrak-ext-tier-price b{color:var(--tier-accent)!important;text-shadow:none!important}
-#atrakExtMain .atrak-ext-tier-divider{background:rgba(52,86,96,.17)!important}
-#atrakExtMain .atrak-ext-tier-features-title{color:#3B5963!important}
-#atrakExtMain .atrak-ext-tier-features li{color:#4F6972!important}
+#atrakExtMain .atrak-ext-tier-divider{background:rgba(55,83,91,.15)!important}
+#atrakExtMain .atrak-ext-tier-features-title{color:#405B62!important}
+#atrakExtMain .atrak-ext-tier-features li{color:#536B72!important}
 #atrakExtMain .atrak-ext-tier-features li i{
-  background:rgba(255,255,255,.54)!important;color:var(--tier-accent)!important;
-  border:1px solid color-mix(in srgb,var(--tier-accent) 17%,white)!important;
+  background:rgba(255,255,255,.56)!important;color:var(--tier-accent)!important;
+  border:1px solid color-mix(in srgb,var(--tier-accent) 16%,white)!important;
 }
 #atrakExtMain .atrak-ext-tier-action-wrap button{
   color:var(--tier-accent)!important;
-  border-color:color-mix(in srgb,var(--tier-accent) 40%,white)!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.78),var(--tier-soft))!important;
-  box-shadow:0 5px 13px rgba(47,65,79,.08),inset 0 1px 0 rgba(255,255,255,.88)!important;
+  border-color:color-mix(in srgb,var(--tier-accent) 35%,white)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.84),var(--tier-soft))!important;
+  box-shadow:0 4px 11px rgba(47,65,72,.06),inset 0 1px 0 rgba(255,255,255,.90)!important;
 }
-#atrakExtMain .atrak-ext-tier-action-wrap small{color:#637B85!important}
-#atrakExtMain .atrak-ext-tier-action-wrap small.is-ready{color:#347553!important}
+#atrakExtMain .atrak-ext-tier-action-wrap small{color:#687D83!important}
+#atrakExtMain .atrak-ext-tier-action-wrap small.is-ready{color:#3C7653!important}
 
 @media(max-width:560px){
   html body .atrak-store-page .atrak-store-tier{border-radius:17px!important}
