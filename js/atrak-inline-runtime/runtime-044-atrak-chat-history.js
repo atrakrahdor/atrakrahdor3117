@@ -564,14 +564,58 @@
     return oldFetch.apply(this, arguments);
   };
 
+  function closeChatSurfaces(keep) {
+    if (keep !== 'support') {
+      var support = el('chatModal');
+      if (support) {
+        support.style.display = 'none';
+        support.classList.remove('atrak-mobile-fullscreen-active');
+        support.setAttribute('aria-hidden', 'true');
+      }
+    }
+    if (keep !== 'consultation') {
+      var consultation = el('consultationModal');
+      if (consultation) {
+        consultation.classList.remove('active', 'atrak-mobile-fullscreen-active');
+        consultation.style.removeProperty('display');
+        consultation.setAttribute('aria-hidden', 'true');
+      }
+    }
+    if (keep !== 'ai') {
+      var ai = el('atrakAiPanel');
+      if (ai && ai.classList.contains('is-open')) {
+        var close = el('atrakAiClose');
+        if (close) close.click();
+      }
+    }
+  }
+
+  function bindExclusiveChatLaunchers() {
+    if (document.documentElement.dataset.atrakExclusiveChatLaunchers === '1') return;
+    document.documentElement.dataset.atrakExclusiveChatLaunchers = '1';
+    document.addEventListener('click', function (event) {
+      var target = event.target && event.target.closest
+        ? event.target.closest('#atrakAiLauncher')
+        : null;
+      if (!target) return;
+      var panel = el('atrakAiPanel');
+      var alreadyOpen = !!(panel && panel.classList.contains('is-open'));
+      if (!alreadyOpen) closeChatSurfaces('ai');
+    }, true);
+  }
+
   function wrapToggle(name, channel) {
     var old = window[name];
     if (typeof old !== 'function' || old.__atrakV44Wrapped) return;
     var wrapped = function () {
+      var modal = el(channel === 'support' ? 'chatModal' : 'consultationModal');
+      var wasOpen = !!(modal && isPanelOpen(modal));
+      // Only one conversation surface may be visible at a time on desktop or mobile.
+      if (!wasOpen) closeChatSurfaces(channel);
       var result = old.apply(this, arguments);
       window.setTimeout(function () {
-        var modal = el(channel === 'support' ? 'chatModal' : 'consultationModal');
-        if (modal && isPanelOpen(modal)) {
+        var current = el(channel === 'support' ? 'chatModal' : 'consultationModal');
+        if (current && isPanelOpen(current)) {
           if (channel === 'support') initializeSupport();
           else initializeConsultation();
         }
@@ -585,6 +629,7 @@
   function initAll() {
     initializeSupport();
     initializeConsultation();
+    bindExclusiveChatLaunchers();
     wrapToggle('toggleChatModal', 'support');
     wrapToggle('toggleConsultationModal', 'consultation');
     if (typeof window.startNewAtrakConsultationRequest === 'function' && !window.startNewAtrakConsultationRequest.__atrakV44Wrapped) {
