@@ -209,6 +209,7 @@
     var status = document.createElement('span');
     var statusText = message.delivery_status === 'pending' ? 'در انتظار ارسال' :
       message.delivery_status === 'failed' ? 'ارسال ناموفق' :
+      message.delivery_status === 'archived' ? 'ذخیره‌شده' :
       message.delivery_status === 'received' ? 'دریافت‌شده' :
       message.sender === 'student' ? 'ارسال‌شده' : '';
     status.textContent = statusText;
