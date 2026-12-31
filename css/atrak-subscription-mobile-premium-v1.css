@@ -1,0 +1,43 @@
+/* Atrak premium subscription cards — mobile-first polish */
+.atrak-home-store-entry{
+  position:relative!important; isolation:isolate; overflow:visible!important;
+  border-radius:24px!important; border:1px solid rgba(148,163,184,.26)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,248,252,.91))!important;
+  box-shadow:0 14px 34px rgba(15,23,42,.09)!important;
+  transition:transform .25s ease,box-shadow .25s ease!important;
+}
+.atrak-home-store-entry:hover{transform:translateY(-4px);box-shadow:0 20px 42px rgba(15,23,42,.14)!important}
+.atrak-home-store-entry[data-atrak-tier="neon"]{
+  border-color:rgba(0,190,220,.58)!important;
+  background:linear-gradient(145deg,#f1fdff 0%,#e3f8ff 48%,#f8fdff 100%)!important;
+  box-shadow:0 12px 34px rgba(0,177,211,.13)!important;
+}
+.atrak-home-store-entry[data-atrak-tier="neon"] .atrak-home-store-art{
+  filter:drop-shadow(0 8px 16px rgba(0,185,220,.22));
+}
+.atrak-home-store-entry :is(h2,h3,.store-title,.title){letter-spacing:-.025em}
+@media(max-width:700px){
+  #mainAppContent .atrak-home-store-stage{width:100%!important;max-width:100%!important;margin:0 auto 18px!important}
+  #mainAppContent .atrak-home-store-entry{
+    width:100%!important;max-width:none!important;min-width:0!important;
+    box-sizing:border-box!important;border-radius:22px!important;
+    padding:clamp(15px,4.3vw,20px)!important;
+    display:flex!important;flex-direction:column!important;gap:12px!important;
+    margin:0!important;transform:none!important;
+    box-shadow:0 8px 24px rgba(15,23,42,.075)!important;
+  }
+  #mainAppContent .atrak-home-store-entry[data-atrak-tier="neon"]{
+    background:linear-gradient(150deg,#effcff 0%,#e0f7ff 52%,#f8fdff 100%)!important;
+    border:1px solid rgba(0,180,215,.45)!important;
+  }
+  #mainAppContent .atrak-home-store-entry .atrak-home-store-art{
+    max-width:min(100%,300px)!important;width:100%!important;
+    height:auto!important;object-fit:contain!important;margin-inline:auto!important;
+  }
+  #mainAppContent .atrak-home-store-entry :is(button,a){
+    min-height:46px!important;max-width:100%!important;border-radius:14px!important;
+    box-sizing:border-box!important;
+  }
+  #mainAppContent .atrak-home-store-entry :is(p,span,div){overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.atrak-home-store-entry{transition:none!important}}
