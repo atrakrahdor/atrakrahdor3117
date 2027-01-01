@@ -1111,3 +1111,104 @@ html[data-theme="dark"] body .atrak-site-guide .atrak-guide-steps > div::after {
     display: none !important;
   }
 }
+
+
+/* Final polish: keep large guide panels calm and reserve GPU hints for interaction. */
+#mainAppContent .atrak-site-guide .atrak-guide-section,
+#mainAppContent .atrak-site-guide .atrak-guide-start,
+#mainAppContent .atrak-site-guide .atrak-guide-final {
+  position: relative !important;
+  border: 1px solid transparent !important;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(225,108,181,.075),transparent 38%) padding-box,
+    linear-gradient(145deg,rgba(255,255,255,.97),rgba(251,247,255,.94)) padding-box,
+    linear-gradient(125deg,rgba(214,117,184,.43),rgba(255,255,255,.92),rgba(144,113,211,.32),rgba(214,117,184,.43)) border-box !important;
+  background-clip: padding-box,padding-box,border-box !important;
+  box-shadow: 0 12px 30px rgba(72,37,84,.065),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.1) !important;
+  backdrop-filter: blur(16px) saturate(1.1) !important;
+}
+#mainAppContent .atrak-site-guide .atrak-guide-section,
+#mainAppContent .atrak-site-guide .atrak-guide-start {
+  transition: border-color .28s ease,box-shadow .28s ease,background .28s ease !important;
+}
+#mainAppContent .atrak-site-guide .atrak-guide-section:hover,
+#mainAppContent .atrak-site-guide .atrak-guide-start:hover {
+  border-color: rgba(203,112,179,.45) !important;
+  box-shadow: 0 16px 36px rgba(84,40,96,.09),inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#mainAppContent .atrak-site-guide .atrak-guide-section-heading .atrak-guide-number {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  box-shadow: 0 6px 16px rgba(161,70,150,.10),inset 0 1px 0 rgba(255,255,255,.9) !important;
+  filter: url(#atrakGuideAccentGlow);
+}
+#mainAppContent .atrak-site-guide .atrak-guide-section-heading .atrak-guide-number::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: -5px !important;
+  border-radius: 17px !important;
+  background: radial-gradient(circle,rgba(212,83,165,.13),transparent 68%) !important;
+  filter: url(#atrakGuideAccentGlow) !important;
+  pointer-events: none !important;
+}
+#mainAppContent .atrak-site-guide .atrak-guide-feature-grid > article,
+#mainAppContent .atrak-site-guide .atrak-guide-start-grid > article,
+#mainAppContent .atrak-site-guide .atrak-guide-steps > div,
+#mainAppContent .atrak-guide-toc .atrak-guide-toc-card {
+  will-change: auto !important;
+}
+#mainAppContent .atrak-site-guide .atrak-guide-feature-grid > article:hover,
+#mainAppContent .atrak-site-guide .atrak-guide-feature-grid > article:focus-within,
+#mainAppContent .atrak-site-guide .atrak-guide-start-grid > article:hover,
+#mainAppContent .atrak-site-guide .atrak-guide-start-grid > article:focus-within,
+#mainAppContent .atrak-site-guide .atrak-guide-steps > div:hover,
+#mainAppContent .atrak-site-guide .atrak-guide-steps > div:focus-within,
+#mainAppContent .atrak-guide-toc .atrak-guide-toc-card:hover,
+#mainAppContent .atrak-guide-toc .atrak-guide-toc-card:focus-visible,
+#mainAppContent .atrak-site-guide [data-guide-pointer-active="true"] {
+  will-change: transform !important;
+}
+
+/* Refined contrast and animated border hues on dark-theme shortcut cards. */
+html[data-theme="dark"] body #mainAppContent .atrak-guide-toc .atrak-guide-toc-card,
+body[data-theme="dark"] #mainAppContent .atrak-guide-toc .atrak-guide-toc-card {
+  background:
+    radial-gradient(260px circle at var(--pointer-x,50%) var(--pointer-y,50%),rgba(224,109,187,.15),transparent 62%) padding-box,
+    linear-gradient(145deg,rgba(65,42,76,.97),rgba(43,34,60,.96)) padding-box,
+    conic-gradient(from var(--atrak-guide-border-angle),rgba(223,129,190,.5),rgba(119,105,186,.38),rgba(245,169,211,.5),rgba(223,129,190,.5)) border-box !important;
+  background-clip: padding-box,padding-box,border-box !important;
+}
+html[data-theme="dark"] body #mainAppContent .atrak-site-guide .atrak-guide-section,
+html[data-theme="dark"] body #mainAppContent .atrak-site-guide .atrak-guide-start,
+html[data-theme="dark"] body #mainAppContent .atrak-site-guide .atrak-guide-final {
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(220,111,186,.10),transparent 38%) padding-box,
+    linear-gradient(145deg,rgba(44,25,53,.98),rgba(36,29,51,.97)) padding-box,
+    linear-gradient(125deg,rgba(222,133,197,.40),rgba(98,86,154,.45),rgba(222,133,197,.40)) border-box !important;
+  box-shadow: 0 15px 36px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+@media (max-width: 700px) {
+  #mainAppContent .atrak-site-guide .atrak-guide-section,
+  #mainAppContent .atrak-site-guide .atrak-guide-start,
+  #mainAppContent .atrak-site-guide .atrak-guide-final {
+    -webkit-backdrop-filter: blur(9px) saturate(1.05) !important;
+    backdrop-filter: blur(9px) saturate(1.05) !important;
+  }
+}
+@media (forced-colors: active) {
+  #mainAppContent .atrak-site-guide .atrak-guide-feature-grid > article,
+  #mainAppContent .atrak-site-guide .atrak-guide-start-grid > article,
+  #mainAppContent .atrak-site-guide .atrak-guide-steps > div,
+  #mainAppContent .atrak-guide-toc .atrak-guide-toc-card,
+  #mainAppContent .atrak-site-guide .atrak-guide-section,
+  #mainAppContent .atrak-site-guide .atrak-guide-start {
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+}
