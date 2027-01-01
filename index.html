@@ -5665,7 +5665,7 @@ html body #mainAppContent #atrakHero .atrak-emblem-ring.ring-b{inset:-19.8px!imp
 }
 </style>
 
-<style id="atrak-h3-after-hero-opening-v28-20270101">
+<style id="atrak-h3-after-hero-opening-v29-20270101">
 /* Override the legacy high-specificity rule which set #pageNavigationBar::before
    to content:none/display:none and left the old rectangular parent surface visible. */
 
@@ -5718,26 +5718,26 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready.atrak-h3-stuck.atrak-has-s
   pointer-events:none!important;
   box-sizing:border-box!important;
   left:50%!important;
-  top:calc(50% - 17px)!important;
-  bottom:calc(50% - 17px)!important;
-  width:34px!important;
+  top:calc(50% - 17px);
+  bottom:calc(50% - 17px);
+  width:34px;
   height:auto!important;
   transform:translateX(-50%)!important;
   overflow:hidden!important;
   border:1px solid rgba(153,184,239,.30)!important;
-  border-radius:50%!important;
+  border-radius:50%;
   opacity:.98!important;
-  background:
+  background-image:
     linear-gradient(108deg,transparent 38%,rgba(194,215,255,.22) 50%,transparent 62%),
     radial-gradient(ellipse at 50% 50%,rgba(129,166,255,.22) 0%,rgba(93,128,207,.11) 36%,rgba(32,48,82,.04) 72%,transparent 100%),
     linear-gradient(112deg,rgba(16,28,52,.48),rgba(30,45,77,.36) 48%,rgba(16,28,52,.46))!important;
   background-size:240% 100%,100% 100%,100% 100%!important;
-  background-position:200% 50%,50% 50%,50% 50%!important;
+  background-position:200% 50%,50% 50%,50% 50%;
   background-repeat:no-repeat!important;
-  box-shadow:0 0 22px rgba(111,151,255,.20),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  box-shadow:0 0 22px rgba(111,151,255,.20),inset 0 1px 0 rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(17px) saturate(132%)!important;
   backdrop-filter:blur(17px) saturate(132%)!important;
-  animation:atrakH3DiscToRoundedPanelV28 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
+  animation:atrakH3DiscToRoundedPanelV29 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
   will-change:top,bottom,width,border-radius,background-position,box-shadow,filter!important;
 }
 html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar::before,
@@ -5746,7 +5746,7 @@ html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready.atrak-
 html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready.atrak-has-scrolled > #mainAppContent > #pageNavigationBar::before,
 html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready.atrak-h3-stuck.atrak-has-scrolled > #mainAppContent > #pageNavigationBar::before{
   border-color:rgba(105,125,177,.25)!important;
-  background:
+  background-image:
     linear-gradient(108deg,transparent 38%,rgba(255,255,255,.72) 50%,transparent 62%),
     radial-gradient(ellipse at 50% 50%,rgba(113,143,216,.17) 0%,rgba(139,148,207,.085) 40%,transparent 100%),
     linear-gradient(112deg,rgba(255,255,255,.80),rgba(238,242,253,.70) 48%,rgba(255,255,255,.80))!important;
@@ -5755,7 +5755,7 @@ html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready.atrak-
 
 /* Disc hold: first 1.5 seconds are fixed; this 1-second animation then morphs
    the actual glass surface and the same border from a circle into a rounded panel. */
-@keyframes atrakH3DiscToRoundedPanelV28{
+@keyframes atrakH3DiscToRoundedPanelV29{
   0%{
     top:calc(50% - 17px);
     bottom:calc(50% - 17px);
@@ -5809,36 +5809,36 @@ html body:has(#atrakHero) #mainAppContent #pageNavigationBar > .atrak-history-ar
 html body:has(#atrakHero) #mainAppContent #pageNavigationBar > .compact-nav-left{
   position:relative!important;
   z-index:1!important;
-  opacity:0!important;
+  opacity:0;
   visibility:visible!important;
-  filter:blur(5px)!important;
-  transform:translate3d(0,7px,0) scale(.988)!important;
+  filter:blur(5px);
+  transform:translate3d(0,7px,0) scale(.988);
 }
 html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .nav-history-controls,
 html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .atrak-history-area,
 html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .compact-nav-left{
-  animation:atrakH3ContentsAppearV28 1s cubic-bezier(.2,.78,.22,1) 1.5s both!important;
+  animation:atrakH3ContentsAppearV29 1s cubic-bezier(.2,.78,.22,1) 1.5s both!important;
 }
-@keyframes atrakH3ContentsAppearV28{
-  0%,38%{opacity:0!important;filter:blur(5px)!important;transform:translate3d(0,7px,0) scale(.988)!important}
-  68%{opacity:.46!important;filter:blur(2px)!important;transform:translate3d(0,2px,0) scale(.997)!important}
-  100%{opacity:1!important;filter:blur(0)!important;transform:translate3d(0,0,0) scale(1)!important}
+@keyframes atrakH3ContentsAppearV29{
+  0%,38%{opacity:0;filter:blur(5px);transform:translate3d(0,7px,0) scale(.988)}
+  68%{opacity:.46;filter:blur(2px);transform:translate3d(0,2px,0) scale(.997)}
+  100%{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar::before{
-    animation:atrakH3ReducedSurfaceV28 .18s ease-out both!important;
+    animation:atrakH3ReducedSurfaceV29 .18s ease-out both!important;
   }
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .nav-history-controls,
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .atrak-history-area,
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar > .compact-nav-left{
-    animation:atrakH3ReducedContentV28 .18s ease-out both!important;
+    animation:atrakH3ReducedContentV29 .18s ease-out both!important;
   }
 }
-@keyframes atrakH3ReducedSurfaceV28{
+@keyframes atrakH3ReducedSurfaceV29{
   from{top:calc(50% - 17px);bottom:calc(50% - 17px);width:34px;border-radius:50%}
   to{top:0;bottom:0;width:100%;border-radius:20px}
 }
-@keyframes atrakH3ReducedContentV28{
+@keyframes atrakH3ReducedContentV29{
   from{opacity:0;filter:blur(2px)}
   to{opacity:1;filter:blur(0)}
 }
