@@ -60,55 +60,55 @@
       } else {
         center.x = W * .30; center.y = H * .47;
       }
-      var mobile = W < 650;
-      var edge = Math.max(12, Math.min(28, W * .018));
-      /* Unequal radii keep the galaxy centered on the emblem while fitting the hero frame. */
-      center.leftRx = Math.max(18, center.x - edge) / 1.62;
-      center.rightRx = Math.max(18, W - center.x - edge) / 1.62;
-      center.topRy = Math.max(16, center.y - edge) / (mobile ? .88 : .94);
-      center.bottomRy = Math.max(16, H - center.y - edge) / (mobile ? .88 : .94);
-      center.rx = Math.max(center.leftRx, center.rightRx);
-      center.ry = Math.max(center.topRy, center.bottomRy);
+      var edge = Math.max(16, Math.min(30, W * .018));
+      var freeX = Math.max(30, Math.min(center.x - edge, W - center.x - edge));
+      var freeY = Math.max(24, Math.min(center.y - edge, H - center.y - edge));
+      /* A symmetric, tilted galactic disk around the emblem; never stretch it into an egg. */
+      center.rx = Math.max(90, Math.min(freeX * .94, (freeY / .49) * .94));
+      center.ry = center.rx * .49;
     }
 
     function buildField() {
       particles = []; dust = []; distant = []; flares = [];
       var mobile = W < 650;
       var cores = navigator.hardwareConcurrency || 4;
-      var count = mobile ? 1100 : (W < 1050 ? 2900 : (cores <= 4 ? 3800 : 4800));
+      var count = mobile ? 1200 : (W < 1050 ? 3000 : (cores <= 4 ? 3900 : 4800));
       var arms = 4;
+      var armCounts = [0,0,0,0];
       for (var i = 0; i < count; i++) {
-        var isCore = i < count * .19;
-        var arm = Math.floor(rand() * arms);
+        var isCore = i < count * .17;
+        var arm = i % arms;
+        var randomRadius = rand();
         var radius = isCore
-          ? .012 + Math.pow(rand(), 1.72) * .245
-          : .055 + Math.pow(rand(), .88) * 1.10;
+          ? .014 + Math.pow(randomRadius, 1.88) * .205
+          : .075 + Math.pow(randomRadius, .78) * .985;
+        var baseAngle = arm * Math.PI * 2 / arms;
+        var spiralTurns = Math.log((radius + .075) / .075) / .345;
+        var interArm = !isCore && rand() < .065;
+        var armScatter = isCore ? .0 : (.018 + radius * .035 + (interArm ? .065 : 0));
         var theta = isCore
           ? rand() * Math.PI * 2
-          : arm * Math.PI * 2 / arms + radius * 6.45 + gauss(rand) * (.018 + radius * .026);
-        var diffuse = !isCore && i > count * .965;
-        var spread = isCore
-          ? .012 + radius * .025
-          : (diffuse ? (lightMode ? .085 : .12) : (.006 + radius * (lightMode ? .025 : .038)));
+          : baseAngle + spiralTurns + gauss(rand) * armScatter;
+        radius = Math.max(.008, radius + (isCore ? 0 : gauss(rand) * (.006 + radius * .018)));
+        var spread = isCore ? .012 + radius * .022 : .006 + radius * .018;
         var color = Math.floor(rand() * palette.length);
         var special = rand();
+        armCounts[arm]++;
         particles.push({
           r: radius, a: theta, arm: arm,
           x: Math.cos(theta) * radius,
-          y: Math.sin(theta) * radius * (isCore ? .34 : (.35 + rand() * .08)) + gauss(rand) * spread,
-          z: gauss(rand) * (isCore ? .035 : (.045 + radius * .105)) + (diffuse ? gauss(rand) * .075 : 0),
+          y: Math.sin(theta) * radius + gauss(rand) * spread,
+          z: gauss(rand) * (isCore ? .028 : (.038 + radius * .085)),
           size: lightMode
-            ? (diffuse ? .32 + Math.pow(rand(), 2) * .82 : .52 + Math.pow(rand(), 1.7) * 1.75)
-            : (diffuse ? .38 + Math.pow(rand(), 2) * 1.15 : .42 + Math.pow(rand(), 1.75) * 2.05),
-          alpha: lightMode
-            ? (diffuse ? .10 + rand() * .18 : .48 + rand() * .45)
-            : (diffuse ? .20 + rand() * .28 : .42 + rand() * .54),
+            ? (isCore ? .55 + Math.pow(rand(),1.65)*1.65 : .48 + Math.pow(rand(),1.7)*1.85)
+            : (isCore ? .62 + Math.pow(rand(),1.65)*1.85 : .48 + Math.pow(rand(),1.7)*2.0),
+          alpha: lightMode ? (isCore ? .52 + rand()*.40 : .46 + rand()*.48) : (isCore ? .54 + rand()*.42 : .48 + rand()*.50),
           color: color, phase: rand() * Math.PI * 2,
           twinkle: .45 + rand() * 2.1,
           speed: .035 + (1 - radius / 1.2) * .095,
-          direction: rand() > .5 ? 1 : -1,
+          direction: 1,
           glow: special > .965, flare: special > .992,
-          diffuse: diffuse, seed: rand() * 6.28, core: isCore
+          diffuse: interArm, seed: rand() * 6.28, core: isCore
         });
       }
       var dustCount = lightMode ? (mobile ? 14 : 30) : (mobile ? 58 : 126);
@@ -131,40 +131,28 @@
       }
     }
 
-    /* A broad, directional gravitational field: no cursor halo or circular pointer marker. */
+    /* A directional, line-shaped gravitational wave following the pointer's travel vector. */
     function warpPoint(point, depth) {
-      if (pointer.power < .006) return point;
-      var mx = pointer.x * W, my = pointer.y * H;
-      var dx = point.x - mx, dy = point.y - my;
-      var distance = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(230, Math.min(640, Math.max(W * .22, H * .48)));
-      var ratio = distance / radius;
-      if (ratio >= 1.55) return point;
-
-      var t = Math.max(0, 1 - ratio / 1.55);
-      var falloff = t * t * (3 - 2 * t);
-      var safeDistance = Math.max(1, distance);
-      var nx = dx / safeDistance, ny = dy / safeDistance;
-      var directionX = pointer.dirX, directionY = pointer.dirY;
-      var depthGain = Math.max(.72, Math.min(1.32, .92 + ((depth || 0) * .12)));
-      var force = falloff * pointer.power * depthGain;
-      var radial = force * (22 + pointer.motion * 48);
-      var cross = directionX * ny - directionY * nx;
-      var turn = cross < 0 ? -1 : 1;
-      var curl = force * pointer.motion * 38 * turn;
-
-      /* Stars are gently pushed aside, then swept into a soft spiral wake. */
-      var along = dx * directionX + dy * directionY;
-      var side = -dx * directionY + dy * directionX;
-      var wake = Math.exp(
-        -Math.pow((along + radius * .20) / (radius * .58), 2)
-        -Math.pow(side / (radius * .34), 2)
-      ) * pointer.motion * pointer.power;
-      var plume = wake * 25;
-
-      point.x += nx * radial - ny * curl - directionX * plume - directionY * wake * 9;
-      point.y += ny * radial + nx * curl - directionY * plume + directionX * wake * 9;
-      /* No particle is allowed to drift outside the actual hero canvas. */
+      if (pointer.power < .006 || pointer.motion < .015) return point;
+      var dx = point.x - pointer.x * W;
+      var dy = point.y - pointer.y * H;
+      var along = dx * pointer.dirX + dy * pointer.dirY;
+      var side = -dx * pointer.dirY + dy * pointer.dirX;
+      var lineWidth = Math.max(13, Math.min(34, W * .018));
+      var lineLength = Math.max(190, Math.min(440, W * .34));
+      var across = Math.exp(-Math.pow(side / lineWidth, 2) * 1.45);
+      var alongFade = Math.exp(-Math.pow((along + lineLength * .14) / (lineLength * .58), 2));
+      var front = Math.exp(-Math.pow((along - lineLength * .12) / (lineLength * .22), 2));
+      var lineForce = across * alongFade * pointer.motion * pointer.power;
+      var waveForce = front * Math.exp(-Math.pow(side / (lineWidth * 2.25), 2)) * pointer.motion * pointer.power;
+      var depthGain = Math.max(.78, Math.min(1.24, .94 + ((depth || 0) * .10)));
+      var normalX = -pointer.dirY;
+      var normalY = pointer.dirX;
+      var bend = Math.tanh(side / (lineWidth * .82)) * lineForce * 32 * depthGain;
+      var ripple = Math.sin(side / lineWidth * 1.15) * waveForce * 10 * depthGain;
+      var drift = lineForce * 5.5 * depthGain;
+      point.x += normalX * (bend + ripple) + pointer.dirX * drift;
+      point.y += normalY * (bend + ripple) + pointer.dirY * drift;
       point.x = Math.max(5, Math.min(W - 5, point.x));
       point.y = Math.max(5, Math.min(H - 5, point.y));
       return point;
@@ -194,10 +182,8 @@
       var cp = Math.cos(pointer.pitch), sp = Math.sin(pointer.pitch);
       var Y = y*cp - Z*sp; Z = y*sp + Z*cp;
       var perspective = 1 / Math.max(.62, 1 + Z*.24);
-      var radiusX = X < 0 ? center.leftRx : center.rightRx;
-      var radiusY = Y < 0 ? center.topRy : center.bottomRy;
-      var px = center.x + X * radiusX * perspective + pointer.yaw * 10 * (1-Z);
-      var py = center.y + Y * radiusY * perspective + pointer.pitch * 7 * (1-Z);
+      var px = center.x + X * center.rx * perspective + pointer.yaw * 8 * (1-Z);
+      var py = center.y + Y * center.ry * perspective + pointer.pitch * 6 * (1-Z);
       px = Math.max(5, Math.min(W - 5, px));
       py = Math.max(5, Math.min(H - 5, py));
       return warpPoint({x:px,y:py,z:Z,scale:perspective}, Z);
@@ -294,7 +280,7 @@
       particles.forEach(function(part){
         var a=part.a+spin*part.direction*(.22+part.r*.58);
         var x=Math.cos(a)*part.r;
-        var y=Math.sin(a)*part.r*.42+part.y*.22;
+        var y=Math.sin(a)*part.r+part.y*.16;
         var z=part.z+Math.sin(time*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
         var tw=.58+.42*Math.sin(time*(.00065+part.twinkle*.00025)+part.phase);
@@ -353,7 +339,7 @@
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?5.2:2.35);
-      var recentMotion=(time-pointer.lastMoveAt)<160?pointer.tmotion:0;
+      var recentMotion=(time-pointer.lastMoveAt)<260?pointer.tmotion:0;
       pointer.motion=smooth(pointer.motion,recentMotion,dt,5.4);
       pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,7.2);
       pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,7.2);
@@ -399,7 +385,7 @@
           pointer.tdirX=dx/distance;
           pointer.tdirY=dy/distance;
           var speed=distance/elapsed;
-          pointer.tmotion=Math.min(1,Math.pow(speed/1.15,.72));
+          pointer.tmotion=Math.min(1,Math.pow(speed/.78,.66));
         }
       }
       pointer.lastClientX=e.clientX; pointer.lastClientY=e.clientY; pointer.lastMoveAt=now;
