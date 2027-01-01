@@ -2030,6 +2030,19 @@ body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakMobileToolsDock{
 body:has(#atrakHero).atrak-home-hero-tools-ready #atrakMobileToolsDock{
   transform:translate3d(-50%,0,0) scale(1)!important;
 }
+
+/* Restore intentional hover lift after the entrance transition. */
+body:has(#atrakHero).atrak-home-hero-tools-ready .chat-toggle-floating:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready .consultation-toggle-floating:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAiRoot .atrak-ai-launcher:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakCalendarLauncher:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAgeLauncher:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakEngineeringCalculatorLauncher:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakMathCenterLauncher:hover,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakVirtualLabLauncher:hover{
+  transform:translate3d(0,-4px,0) scale(1.045)!important;
+  filter:brightness(1.06) saturate(1.08)!important;
+}
 </style>
 
 <style id="atrak-immersive-home-shell-20270101">
