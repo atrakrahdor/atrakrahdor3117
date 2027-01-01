@@ -1555,6 +1555,78 @@ html[data-theme="light"] body:has(#atrakHero) #atrakHero .premium-stat{
  body:has(#atrakHero)>.top-navbar .nav-social-link,
  body:has(#atrakHero)>#atrakSecondNavbar .atrak-second-nav-item{transition:none!important}
 }
+
+/* Home-only cleanup: remove the redundant third rail and tame the quality chip. */
+html body:has(#atrakHero) #pageNavigationBar{
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+html body:has(#atrakHero) #atrakHero .atrak-quality-note{
+  display:inline-flex!important;
+  position:relative!important;
+  inset:auto!important;
+  align-self:flex-start!important;
+  flex:0 1 auto!important;
+  width:max-content!important;
+  max-width:min(100%,560px)!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0 0 16px 0!important;
+  padding:7px 11px!important;
+  gap:8px!important;
+  border-radius:999px!important;
+  border:1px solid rgba(157,177,255,.17)!important;
+  background:rgba(144,164,255,.075)!important;
+  color:rgba(229,236,255,.84)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.055)!important;
+  font-size:clamp(10px,.78vw,12px)!important;
+  font-weight:650!important;
+  line-height:1.55!important;
+  white-space:normal!important;
+  text-align:right!important;
+  overflow-wrap:anywhere!important;
+  transform:none!important;
+}
+html body:has(#atrakHero) #atrakHero .atrak-quality-note strong{
+  color:#c9d5ff!important;
+  font-weight:850!important;
+}
+html body:has(#atrakHero) #atrakHero .atrak-quality-note svg{
+  display:block!important;
+  width:23px!important;
+  height:20px!important;
+  flex:0 0 23px!important;
+}
+html body:has(#atrakHero) #atrakHero .atrak-hero-copy{
+  min-width:0!important;
+  max-width:760px!important;
+}
+html body:has(#atrakHero) #atrakHero #atrakHeroTitle{
+  text-wrap:balance!important;
+  max-width:760px!important;
+  margin-top:0!important;
+}
+html body:has(#atrakHero) #atrakHero .atrak-hero-lead{
+  max-width:620px!important;
+}
+@media(max-width:700px){
+  html body:has(#atrakHero) #atrakHero .atrak-quality-note{
+    align-self:center!important;
+    max-width:min(100%,520px)!important;
+    margin:0 auto 12px!important;
+    border-radius:13px!important;
+    font-size:10px!important;
+  }
+}
+
 </style>
 
 <script id="atrak-international-shell-runtime">
@@ -1576,7 +1648,8 @@ html[data-theme="light"] body:has(#atrakHero) #atrakHero .premium-stat{
     });
     var hero=document.querySelector('body > #mainAppContent #atrakHero');
     if(hero){
-      var stack=[topNav,secondNav,pageNav].reduce(function(total,el){
+      if(pageNav)pageNav.style.setProperty('display','none','important');
+      var stack=[topNav,secondNav].reduce(function(total,el){
         return total+(el?el.getBoundingClientRect().height:0);
       },0);
       document.documentElement.style.setProperty('--atrak-header-stack',Math.ceil(stack)+'px');
@@ -1587,6 +1660,7 @@ html[data-theme="light"] body:has(#atrakHero) #atrakHero .premium-stat{
       hero.style.setProperty('box-sizing','border-box','important');
       hero.style.setProperty('overflow','hidden','important');
     }else{
+      if(pageNav)pageNav.style.removeProperty('display');
       document.documentElement.style.setProperty('--atrak-header-stack','0px');
     }
   }
