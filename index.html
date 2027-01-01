@@ -4889,6 +4889,7 @@ function capture(){
   if(!header)return false;
   refs.header=header;
   refs.social=header.querySelector('.nav-right');
+  refs.navLeft=header.querySelector('.nav-left');
   refs.theme=header.querySelector('.theme-toggle-btn');
   refs.admin=header.querySelector('.admin-quick-btn');
  }
@@ -4968,7 +4969,7 @@ function makeDock(hero){
   dock=document.createElement('section');
   dock.className='atrak-posthero-icon-rail';
   dock.id='atrakPostHeroIconRail';
-  dock.setAttribute('aria-label','شبکه‌های اجتماعی، تغییر پوسته و ورود مدیریت اترک');
+  dock.setAttribute('aria-label','شبکه‌های اجتماعی اترک');
   dock.setAttribute('dir','rtl');
   dock.setAttribute('aria-hidden','true');
   try{dock.inert=true;}catch(e){}
@@ -5042,8 +5043,8 @@ function mount(hero){
  if(refs.header)refs.header.style.removeProperty('display');
  var d=makeDock(hero);
  move('social',refs.social,d.querySelector('.atrak-posthero-social-mount'));
- move('theme',refs.theme,d.querySelector('.atrak-posthero-tools-mount'));
- move('admin',refs.admin,d.querySelector('.atrak-posthero-tools-mount'));
+ move('theme',refs.theme,refs.navLeft);
+ move('admin',refs.admin,refs.navLeft);
  watchStack(stack);
  fitHero(hero,stack);
 }
@@ -6347,18 +6348,77 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak
 </style>
 
 
-<style id="atrak-home-guide-gap-compact-v1-20270101">
-/* Slightly shorten the desktop hero so the guide and following sections sit closer,
-   while preserving the hero's content layout and all navigation spacing. */
-@media (min-width:761px){
+<style id="atrak-home-guide-gap-and-header-controls-v2-20270101">
+/* Keep the homepage hero visually strong, but remove excessive empty viewport
+   below its content. Natural height can still grow when the content needs it. */
+@media(min-width:761px){
   html body:has(#atrakHero)>#mainAppContent #atrakHero{
-    min-height:max(calc(100svh - 44px),716px)!important;
+    min-height:max(calc(100svh - 340px),620px)!important;
   }
 }
-@media (max-height:760px) and (min-width:761px){
+@media(max-height:760px) and (min-width:761px){
   html body:has(#atrakHero)>#mainAppContent #atrakHero{
-    min-height:716px!important;
+    min-height:620px!important;
   }
+}
+
+/* Restore the original theme and admin actions inside the first header. */
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .theme-toggle-btn,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .admin-quick-btn{
+  display:inline-flex!important;
+  flex:0 0 38px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  margin:0!important;
+  padding:8px!important;
+  border:1px solid rgba(198,211,255,.14)!important;
+  border-radius:50%!important;
+  color:rgba(237,242,255,.92)!important;
+  background:rgba(255,255,255,.055)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06)!important;
+  cursor:pointer!important;
+  transition:transform .22s ease,background .22s ease,border-color .22s ease!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .theme-toggle-btn svg,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .admin-quick-btn svg{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .theme-toggle-btn:hover,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .admin-quick-btn:hover{
+  transform:translateY(-2px)!important;
+  border-color:rgba(173,194,245,.38)!important;
+  background:rgba(145,166,218,.14)!important;
+}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .theme-toggle-btn,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar .admin-quick-btn{
+  color:#49638e!important;
+  border-color:rgba(109,137,190,.20)!important;
+  background:rgba(255,255,255,.68)!important;
+  box-shadow:0 5px 15px rgba(68,91,144,.08),inset 0 1px 0 #fff!important;
+}
+
+/* The post-hero dock now contains social links only; center the group cleanly. */
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-inner{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-social{
+  width:100%!important;
+  align-items:center!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator,
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
+  display:none!important;
 }
 </style>
 
