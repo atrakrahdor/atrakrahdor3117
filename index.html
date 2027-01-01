@@ -2512,718 +2512,118 @@ html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-ic
 
 
 
-/* =========================================================
-   ATRAk HERO HEADER INTEGRATION + POST-HERO ICON PORTAL
-   Existing controls are moved (not cloned) by the paired runtime.
-   ========================================================= */
-html body:has(#atrakHero)>header.top-navbar{
-  display:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero{
-  display:flex!important;flex-direction:column!important;
-  justify-content:flex-start!important;align-items:stretch!important;
-  position:relative!important;isolation:isolate!important;
-  box-sizing:border-box!important;
-  width:100vw!important;max-width:none!important;min-width:0!important;
-  min-height:100svh!important;height:auto!important;max-height:none!important;
-  margin-top:0!important;margin-bottom:0!important;
-  margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
-  padding:0!important;border:0!important;border-radius:0!important;
-  overflow:hidden!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-ambient{
-  position:absolute!important;inset:0!important;z-index:0!important;
-  width:100%!important;height:100%!important;pointer-events:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-galaxy-canvas{
-  position:absolute!important;inset:0!important;z-index:0!important;
-  display:block!important;width:100%!important;height:100%!important;
-  max-width:none!important;pointer-events:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-top-stack{
-  position:relative!important;z-index:20!important;
-  display:flex!important;flex-direction:column!important;
-  width:100%!important;max-width:none!important;flex:0 0 auto!important;
-  margin:0!important;padding:0!important;
-  background:linear-gradient(180deg,rgba(5,10,24,.35),rgba(5,10,24,.08))!important;
-  border-bottom:1px solid rgba(191,207,255,.08)!important;
-  backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-brand-row{
-  box-sizing:border-box!important;position:relative!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(250px,auto) minmax(0,1fr)!important;
-  grid-template-areas:"contact brand account"!important;
-  align-items:center!important;gap:clamp(12px,2vw,28px)!important;
-  width:100%!important;min-height:84px!important;
-  padding:10px clamp(18px,3.4vw,56px)!important;
-  direction:rtl!important;
-  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand{
-  grid-area:brand!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;min-width:0!important;width:100%!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-container{
-  display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;gap:3px!important;
-  width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
-  text-align:center!important;background:transparent!important;border:0!important;box-shadow:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-title{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  flex-flow:row nowrap!important;gap:9px!important;margin:0!important;
-  color:#f4f6ff!important;font-size:clamp(14px,1.22vw,19px)!important;
-  font-weight:850!important;line-height:1.35!important;
-  white-space:normal!important;text-align:center!important;text-shadow:0 2px 20px rgba(0,0,0,.22)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .school-logo{
-  display:block!important;flex:0 0 clamp(42px,4vw,56px)!important;
-  width:clamp(42px,4vw,56px)!important;height:clamp(42px,4vw,56px)!important;
-  max-width:56px!important;max-height:56px!important;margin:0!important;
-  object-fit:contain!important;border-radius:50%!important;
-  filter:drop-shadow(0 4px 12px rgba(0,0,0,.15))!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-sub{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  gap:6px!important;margin:2px 0 0!important;padding:0!important;
-  color:rgba(220,229,255,.72)!important;font-size:clamp(9px,.75vw,11px)!important;
-  line-height:1.5!important;font-weight:550!important;text-align:center!important;
-  white-space:normal!important;background:transparent!important;border:0!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact{
-  grid-area:contact!important;display:flex!important;align-items:center!important;
-  justify-content:flex-start!important;min-width:0!important;width:100%!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact .phone-contact{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  flex-flow:row nowrap!important;gap:9px!important;
-  width:max-content!important;max-width:100%!important;min-width:0!important;
-  margin:0!important;padding:8px 12px!important;border-radius:999px!important;
-  color:#edf2ff!important;background:rgba(255,255,255,.055)!important;
-  border:1px solid rgba(205,216,255,.13)!important;
-  box-shadow:inset 0 1px rgba(255,255,255,.06)!important;
-  font-size:clamp(10px,.82vw,12px)!important;font-weight:750!important;
-  white-space:nowrap!important;direction:ltr!important;
-  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact .header-phone-link{
-  color:inherit!important;text-decoration:none!important;white-space:nowrap!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account{
-  grid-area:account!important;display:flex!important;align-items:center!important;
-  justify-content:flex-end!important;gap:9px!important;min-width:0!important;width:100%!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .student-login-btn{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  gap:7px!important;min-width:0!important;max-width:180px!important;
-  min-height:38px!important;height:auto!important;margin:0!important;padding:8px 14px!important;
-  color:#eaf0ff!important;background:rgba(255,255,255,.065)!important;
-  border:1px solid rgba(204,216,255,.16)!important;border-radius:999px!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.06)!important;
-  font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
-  transition:transform .25s ease,background .25s ease,border-color .25s ease!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .student-login-btn:hover{
-  transform:translateY(-2px)!important;background:rgba(145,164,255,.16)!important;
-  border-color:rgba(190,205,255,.36)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .atrak-mobile-menu-toggle{
-  display:none!important;position:relative!important;inset:auto!important;transform:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar{
-  display:block!important;position:relative!important;inset:auto!important;top:auto!important;
-  z-index:2!important;box-sizing:border-box!important;
-  width:100%!important;max-width:1600px!important;min-width:0!important;
-  min-height:46px!important;height:auto!important;max-height:none!important;
-  margin:0 auto!important;padding:0 clamp(12px,2.8vw,42px)!important;
-  overflow:visible!important;border:0!important;border-top:1px solid rgba(190,204,255,.065)!important;
-  border-bottom:1px solid rgba(190,204,255,.065)!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-navbar-inner{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;max-width:1500px!important;min-height:46px!important;height:auto!important;
-  margin:0 auto!important;padding:3px 4px!important;gap:clamp(3px,.65vw,10px)!important;
-  overflow:visible!important;flex-flow:row nowrap!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-nav-item{
-  color:rgba(235,240,255,.91)!important;background:transparent!important;
-  border:1px solid transparent!important;border-radius:999px!important;
-  padding:7px clamp(9px,1.05vw,16px)!important;
-  font-size:clamp(11px,.87vw,14px)!important;font-weight:750!important;
-  white-space:nowrap!important;
-  transition:color .22s ease,background .22s ease,border-color .22s ease,transform .22s ease!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-nav-item:hover,
-html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-dropdown.open>.atrak-second-nav-item{
-  color:#fff!important;background:rgba(148,163,255,.12)!important;
-  border-color:rgba(190,204,255,.16)!important;transform:translateY(-1px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar{
-  display:grid!important;position:relative!important;inset:auto!important;top:auto!important;
-  z-index:2!important;box-sizing:border-box!important;
-  grid-template-columns:auto minmax(0,1fr) auto auto!important;
-  grid-template-areas:"history crumbs advisor actions"!important;
-  align-items:center!important;gap:clamp(5px,.8vw,12px)!important;
-  width:100%!important;max-width:1500px!important;min-width:0!important;
-  min-height:46px!important;height:auto!important;max-height:none!important;
-  margin:0 auto!important;padding:5px clamp(8px,1vw,16px)!important;
-  border:0!important;border-bottom:1px solid rgba(190,204,255,.055)!important;
-  border-radius:0!important;background:rgba(255,255,255,.018)!important;
-  color:rgba(226,233,255,.78)!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  overflow:visible!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .breadcrumbs,
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .breadcrumb-item,
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .compact-school-title{
-  color:rgba(226,233,255,.74)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .nav-arrow-btn,
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .compact-theme-toggle,
-html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .site-search-button{
-  color:#e8edff!important;background:rgba(255,255,255,.045)!important;
-  border:1px solid rgba(198,211,255,.13)!important;box-shadow:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{
-  position:relative!important;z-index:3!important;
-  display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(240px,.92fr)!important;
-  align-items:center!important;gap:clamp(22px,4vw,68px)!important;
-  flex:1 1 auto!important;width:min(100% - 40px,1500px)!important;
-  max-width:1500px!important;min-height:clamp(330px,46vh,510px)!important;
-  margin:0 auto!important;padding:clamp(20px,3vh,38px) 0 0!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-copy{
-  position:relative!important;z-index:4!important;min-width:0!important;max-width:780px!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-visual{
-  position:relative!important;z-index:2!important;
-  width:100%!important;height:clamp(250px,39vh,430px)!important;
-  min-height:230px!important;max-height:440px!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-stats.atrak-stats-premium{
-  position:relative!important;z-index:4!important;
-  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  width:min(100% - 40px,1500px)!important;max-width:1500px!important;
-  margin:clamp(18px,2.3vh,28px) auto 0!important;
-  gap:clamp(7px,.9vw,14px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .premium-stat{
-  min-width:0!important;min-height:clamp(72px,9vh,96px)!important;
-  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
-  border-color:rgba(202,213,255,.14)!important;
-  box-shadow:0 12px 32px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.07)!important;
-  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-scroll-hint{
-  position:relative!important;z-index:4!important;
-  margin:10px auto 15px!important;color:rgba(224,231,255,.62)!important;
-}
 
-/* The five controls leave the hero as an animated, separate portal dock. */
+/* Final composition refinements: phone placement and dock geometry. */
+html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account{
+  flex-flow:row nowrap!important;justify-content:flex-start!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group{position:relative!important;}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-social-mount,
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools-mount{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(9px,1.25vw,17px)!important;
+}
 html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
-  position:relative!important;isolation:isolate!important;
-  display:block!important;box-sizing:border-box!important;
-  width:100vw!important;max-width:none!important;min-width:0!important;
-  margin:0 0 26px calc(50% - 50vw)!important;
-  padding:34px clamp(14px,3vw,44px) 30px!important;
-  overflow:hidden!important;
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(99,119,212,.16),transparent 53%),
-    linear-gradient(180deg,#090f20 0%,#080d1a 100%)!important;
-  border-top:1px solid rgba(178,194,255,.13)!important;
-  border-bottom:1px solid rgba(178,194,255,.055)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail::before{
-  content:""!important;position:absolute!important;z-index:0!important;
-  top:-1px!important;left:-24%!important;width:24%!important;height:2px!important;
-  pointer-events:none!important;
-  background:linear-gradient(90deg,transparent,rgba(199,210,255,.95),rgba(210,119,255,.9),transparent)!important;
-  box-shadow:0 0 14px rgba(144,164,255,.85),0 0 28px rgba(177,115,255,.42)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible::before{
-  animation:atrakPortalBeam 1.35s cubic-bezier(.2,.65,.3,1) both!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-inner{
-  position:relative!important;z-index:1!important;
-  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(100px,.38fr) minmax(0,1fr)!important;
-  align-items:center!important;gap:clamp(12px,2vw,30px)!important;
-  width:min(100%,980px)!important;max-width:980px!important;margin:0 auto!important;
-  direction:rtl!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  gap:clamp(9px,1.2vw,16px)!important;min-width:0!important;
-  min-height:78px!important;padding:12px clamp(14px,2vw,24px)!important;
-  border:1px solid rgba(190,204,255,.13)!important;border-radius:24px!important;
-  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
-  box-shadow:0 14px 38px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.065)!important;
-  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group-label{
-  position:absolute!important;transform:translateY(-43px)!important;
-  color:rgba(199,211,255,.54)!important;font-size:9px!important;
-  font-weight:850!important;letter-spacing:1.7px!important;
-  white-space:nowrap!important;pointer-events:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-right{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  flex-flow:row nowrap!important;gap:clamp(9px,1.25vw,17px)!important;
-  width:auto!important;min-width:0!important;margin:0!important;padding:0!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn{
-  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;flex:0 0 48px!important;width:48px!important;min-width:48px!important;
-  max-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  margin:0!important;padding:0!important;border-radius:17px!important;
-  color:#eaf0ff!important;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035))!important;
-  border:1px solid rgba(199,212,255,.19)!important;
-  box-shadow:0 7px 18px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.11)!important;
-  cursor:pointer!important;overflow:visible!important;
-  transition:transform .34s cubic-bezier(.2,.8,.2,1),background .3s ease,border-color .3s ease,box-shadow .3s ease!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link::before,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn::before,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn::before{
-  content:""!important;position:absolute!important;inset:-5px!important;border-radius:21px!important;
-  border:1px solid rgba(161,179,255,.0)!important;opacity:0!important;
-  transform:scale(.82)!important;transition:opacity .32s ease,transform .32s ease,border-color .32s ease!important;
-  pointer-events:none!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link:hover,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn:hover,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn:hover{
-  transform:translateY(-6px) scale(1.055)!important;
-  color:#fff!important;background:linear-gradient(145deg,rgba(139,157,255,.25),rgba(181,113,255,.13))!important;
-  border-color:rgba(204,215,255,.46)!important;
-  box-shadow:0 14px 30px rgba(45,64,143,.28),0 0 24px rgba(142,127,255,.17),inset 0 1px rgba(255,255,255,.18)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link:hover::before,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn:hover::before,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn:hover::before{
-  opacity:1!important;transform:scale(1)!important;border-color:rgba(174,190,255,.3)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link svg,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn svg,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn svg{
-  position:relative!important;z-index:1!important;width:20px!important;height:20px!important;
-  max-width:22px!important;max-height:22px!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link:nth-child(2){transition-delay:35ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link:nth-child(3){transition-delay:70ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator{
-  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  flex-direction:column!important;gap:8px!important;min-width:0!important;height:76px!important;
-  color:rgba(200,212,255,.55)!important;font-size:8px!important;font-weight:850!important;
-  letter-spacing:1.65px!important;white-space:nowrap!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator::before,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator::after{
-  content:""!important;display:block!important;width:1px!important;height:17px!important;
-  background:linear-gradient(180deg,transparent,rgba(178,194,255,.62),transparent)!important;
-  box-shadow:0 0 10px rgba(146,168,255,.55)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator span{
-  color:#b9c8ff!important;text-shadow:0 0 14px rgba(151,169,255,.45)!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-group{
-  animation:atrakDockGroupReveal .82s cubic-bezier(.18,.72,.22,1) both!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-social .nav-social-link,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-tools .theme-toggle-btn,
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-tools .admin-quick-btn{
-  animation:atrakDockIconArrival .88s cubic-bezier(.16,.78,.18,1) both!important;
-}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-social .nav-social-link:nth-child(1){animation-delay:110ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-social .nav-social-link:nth-child(2){animation-delay:210ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-social .nav-social-link:nth-child(3){animation-delay:310ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-tools .theme-toggle-btn{animation-delay:240ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-tools .admin-quick-btn{animation-delay:360ms!important}
-html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-separator{
-  animation:atrakDockSeparatorReveal .7s .12s cubic-bezier(.2,.7,.2,1) both!important;
-}
-@keyframes atrakPortalBeam{
-  0%{left:-24%;opacity:0}
-  12%{opacity:1}
-  100%{left:100%;opacity:0}
-}
-@keyframes atrakDockGroupReveal{
-  0%{opacity:0;transform:translateY(-16px) scale(.96);filter:blur(8px)}
-  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
-}
-@keyframes atrakDockIconArrival{
-  0%{opacity:0;transform:translateY(-24px) scale(.58) rotate(-13deg);filter:blur(7px)}
-  68%{opacity:1;transform:translateY(4px) scale(1.08) rotate(2deg);filter:blur(0)}
-  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
-}
-@keyframes atrakDockSeparatorReveal{
-  0%{opacity:0;transform:scaleY(.25);filter:blur(5px)}
-  100%{opacity:1;transform:scaleY(1);filter:blur(0)}
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-top-stack{
-  background:linear-gradient(180deg,rgba(239,243,255,.34),rgba(239,243,255,.10))!important;
-  border-color:rgba(100,117,173,.13)!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-title{
-  color:#303b5c!important;text-shadow:none!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-sub{
-  color:#606d8e!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact .phone-contact,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .student-login-btn{
-  color:#4b5879!important;background:rgba(255,255,255,.40)!important;
-  border-color:rgba(107,123,177,.20)!important;box-shadow:0 5px 18px rgba(71,84,138,.07)!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-nav-item,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .breadcrumbs,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .breadcrumb-item{
-  color:#505f83!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .nav-arrow-btn,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .compact-theme-toggle,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar .site-search-button{
-  color:#52618a!important;background:rgba(255,255,255,.34)!important;border-color:rgba(105,120,175,.18)!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
-  background:radial-gradient(ellipse at 50% 0%,rgba(117,135,211,.13),transparent 53%),linear-gradient(180deg,#e9edf9 0%,#f2f4fb 100%)!important;
-  border-color:rgba(111,127,181,.18)!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-group{
-  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.48))!important;
-  border-color:rgba(115,128,183,.20)!important;box-shadow:0 14px 36px rgba(73,88,145,.10),inset 0 1px #fff!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-group-label,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator{
-  color:rgba(75,91,137,.64)!important;
-}
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn,
-html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn{
-  color:#4b5b86!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,237,251,.82))!important;
-  border-color:rgba(112,128,188,.24)!important;box-shadow:0 7px 18px rgba(73,88,145,.11),inset 0 1px #fff!important;
-}
-@media(max-width:1100px){
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-stats.atrak-stats-premium{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  }
+  margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
 }
 @media(max-width:760px){
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-brand-row{
-    grid-template-columns:minmax(0,1fr) auto!important;
-    grid-template-areas:"brand account" "contact contact"!important;
-    gap:7px 10px!important;min-height:0!important;padding:9px 10px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand{
-    justify-content:flex-start!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-container{
-    align-items:flex-start!important;text-align:right!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-title{
-    justify-content:flex-start!important;flex-wrap:nowrap!important;
-    font-size:clamp(12px,3.1vw,16px)!important;text-align:right!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .brand-sub{
-    justify-content:flex-start!important;text-align:right!important;font-size:9px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-brand .school-logo{
-    width:40px!important;height:40px!important;flex-basis:40px!important;
-  }
   html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account{
-    justify-content:flex-end!important;gap:6px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .student-login-btn{
-    min-height:35px!important;padding:6px 9px!important;font-size:10px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-account .atrak-mobile-menu-toggle{
-    display:inline-flex!important;position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-    transform:none!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
-    border-radius:12px!important;color:#eef2ff!important;background:rgba(255,255,255,.07)!important;
-    border:1px solid rgba(204,216,255,.17)!important;box-shadow:none!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact{
-    justify-content:center!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-header-contact .phone-contact{
-    width:100%!important;max-width:440px!important;padding:6px 9px!important;
-    font-size:10px!important;gap:7px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar{
-    min-height:39px!important;padding:0 5px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-navbar-inner{
-    justify-content:flex-start!important;min-height:39px!important;
-    overflow-x:auto!important;scrollbar-width:none!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #atrakSecondNavbar .atrak-second-nav-item{
-    padding:6px 8px!important;font-size:10px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar{
-    grid-template-columns:48px minmax(0,1fr) 92px!important;
-    grid-template-rows:40px!important;gap:4px!important;
-    min-height:46px!important;padding:3px 5px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar>.nav-history-controls{
-    grid-column:1!important;grid-row:1!important;width:48px!important;min-width:48px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar>.atrak-history-area{
-    grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;height:36px!important;min-height:36px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar>.compact-nav-left{
-    grid-column:3!important;grid-row:1!important;width:92px!important;min-width:92px!important;max-width:92px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar>.my-advisor-btn,
-  html body:has(#atrakHero)>#mainAppContent #atrakHero #pageNavigationBar>.compact-school-title{
-    display:none!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{
-    grid-template-columns:minmax(0,1fr)!important;
-    width:calc(100% - 26px)!important;min-height:0!important;
-    gap:8px!important;padding-top:17px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-visual{
-    grid-row:1!important;width:min(100%,340px)!important;
-    height:clamp(170px,24vh,220px)!important;min-height:160px!important;margin:0 auto!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-copy{
-    text-align:center!important;margin:0 auto!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-actions{
-    justify-content:center!important;gap:7px!important;flex-wrap:wrap!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-stats.atrak-stats-premium{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    width:calc(100% - 26px)!important;gap:7px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
-    padding:36px 12px 24px!important;margin-bottom:18px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-inner{
-    grid-template-columns:minmax(0,1fr)!important;gap:18px!important;
-    width:min(100%,440px)!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator{
-    height:18px!important;flex-direction:row!important;gap:10px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator::before,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-separator::after{
-    width:45px!important;height:1px!important;
-    background:linear-gradient(90deg,transparent,rgba(178,194,255,.62),transparent)!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group{
-    min-height:70px!important;padding:10px!important;border-radius:20px!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group-label{
-    transform:translateY(-39px)!important;
-  }
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .theme-toggle-btn,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .admin-quick-btn{
-    flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail::before,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-group,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .nav-social-link,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .theme-toggle-btn,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .admin-quick-btn,
-  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .atrak-posthero-separator{
-    animation:none!important;transition:none!important;filter:none!important;opacity:1!important;transform:none!important;
+    flex-flow:row nowrap!important;justify-content:flex-end!important;
   }
 }
 
 </style>
 
 
+
 <script id="atrak-international-shell-runtime">
 (function(){
-  'use strict';
-  var refs={};
-  var slots={};
-  var dock=null;
-  var revealObserver=null;
-  var queued=false;
-
-  function captureHeaderNodes(){
-    if(refs.header)return true;
-    var header=document.querySelector('body > header.top-navbar');
-    if(!header)return false;
-    refs.header=header;
-    refs.social=header.querySelector('.nav-right');
-    refs.brand=header.querySelector('.brand-container');
-    refs.phone=header.querySelector('.phone-contact');
-    refs.theme=header.querySelector('.theme-toggle-btn');
-    refs.admin=header.querySelector('.admin-quick-btn');
-    refs.student=header.querySelector('.student-login-btn');
-    refs.mobileMenu=header.querySelector('#atrakMobileMenuToggle');
-    refs.secondNav=document.querySelector('body > #atrakSecondNavbar');
-    refs.pageNav=document.querySelector('body > #pageNavigationBar');
-    return true;
-  }
-
-  function moveIntoSlot(key,node,target){
-    if(!node||!target)return;
-    if(!slots[key]&&node.parentNode){
-      var marker=document.createComment('atrak-header-slot-'+key);
-      node.parentNode.insertBefore(marker,node);
-      slots[key]=marker;
-    }
-    if(node.parentNode!==target)target.appendChild(node);
-  }
-
-  function restoreSlot(key,node){
-    var marker=slots[key];
-    if(!node)return;
-    if(marker&&marker.parentNode){
-      marker.parentNode.insertBefore(node,marker);
-      marker.parentNode.removeChild(marker);
-      slots[key]=null;
-    }
-  }
-
-  function createDock(main,hero){
-    if(dock&&dock.isConnected)return dock;
-    if(revealObserver){revealObserver.disconnect();revealObserver=null;}
-    dock=document.createElement('section');
-    dock.className='atrak-posthero-icon-rail';
-    dock.id='atrakPostHeroIconRail';
-    dock.setAttribute('aria-label','ارتباط و تنظیمات اترک');
-    dock.setAttribute('dir','rtl');
-    dock.innerHTML=
-      '<div class="atrak-posthero-inner">'+
-        '<div class="atrak-posthero-group atrak-posthero-social">'+
-          '<span class="atrak-posthero-group-label">ارتباط با اترک</span>'+
-          '<div class="atrak-posthero-social-mount"></div>'+
-        '</div>'+
-        '<div class="atrak-posthero-separator" aria-hidden="true"><span>ATRAK / CONNECT</span></div>'+
-        '<div class="atrak-posthero-group atrak-posthero-tools">'+
-          '<span class="atrak-posthero-group-label">تنظیمات و مدیریت</span>'+
-          '<div class="atrak-posthero-tools-mount"></div>'+
-        '</div>'+
-      '</div>';
-    if(hero&&hero.parentNode)hero.parentNode.insertBefore(dock,hero.nextSibling);
-    else if(main)main.appendChild(dock);
-    return dock;
-  }
-
-  function watchDock(d){
-    if(!d||d.dataset.atrakRevealObserved==='1')return;
-    d.dataset.atrakRevealObserved='1';
-    if('IntersectionObserver' in window){
-      revealObserver=new IntersectionObserver(function(entries){
-        entries.forEach(function(entry){
-          if(entry.isIntersecting){
-            d.classList.add('is-visible');
-            if(revealObserver){revealObserver.unobserve(d);}
-          }
-        });
-      },{threshold:0.18,rootMargin:'0px 0px -7% 0px'});
-      revealObserver.observe(d);
-    }else{
-      d.classList.add('is-visible');
-    }
-  }
-
-  function mountHeroHeader(hero,main){
-    if(!captureHeaderNodes())return;
-    var content=hero.querySelector('.atrak-hero-content');
-    if(!content)return;
-
-    var stack=hero.querySelector('#atrakHeroTopStack');
-    if(!stack){
-      stack=document.createElement('div');
-      stack.className='atrak-hero-top-stack';
-      stack.id='atrakHeroTopStack';
-      var brandRow=document.createElement('div');
-      brandRow.className='atrak-hero-brand-row';
-      brandRow.innerHTML=
-        '<div class="atrak-hero-header-contact"></div>'+
-        '<div class="atrak-hero-header-brand"></div>'+
-        '<div class="atrak-hero-header-account"></div>';
-      stack.appendChild(brandRow);
-      hero.insertBefore(stack,content);
-    }
-
-    var contactMount=stack.querySelector('.atrak-hero-header-contact');
-    var brandMount=stack.querySelector('.atrak-hero-header-brand');
-    var accountMount=stack.querySelector('.atrak-hero-header-account');
-    if(refs.brand)moveIntoSlot('brand',refs.brand,brandMount);
-    if(refs.phone)moveIntoSlot('phone',refs.phone,contactMount);
-    if(refs.student)moveIntoSlot('student',refs.student,accountMount);
-    if(refs.mobileMenu)moveIntoSlot('mobileMenu',refs.mobileMenu,accountMount);
-
-    if(refs.secondNav)moveIntoSlot('secondNav',refs.secondNav,stack);
-    if(refs.pageNav)moveIntoSlot('pageNav',refs.pageNav,stack);
-
-    refs.header.style.setProperty('display','none','important');
-
-    var d=createDock(main,hero);
-    var socialMount=d.querySelector('.atrak-posthero-social-mount');
-    var toolsMount=d.querySelector('.atrak-posthero-tools-mount');
-    if(refs.social)moveIntoSlot('social',refs.social,socialMount);
-    if(refs.theme)moveIntoSlot('theme',refs.theme,toolsMount);
-    if(refs.admin)moveIntoSlot('admin',refs.admin,toolsMount);
-
-    watchDock(d);
-  }
-
-  function restoreHeader(){
-    if(!refs.header)return;
-    if(revealObserver){revealObserver.disconnect();revealObserver=null;}
-    [
-      ['secondNav',refs.secondNav],['pageNav',refs.pageNav],
-      ['brand',refs.brand],['phone',refs.phone],['student',refs.student],
-      ['mobileMenu',refs.mobileMenu],['social',refs.social],
-      ['theme',refs.theme],['admin',refs.admin]
-    ].forEach(function(item){restoreSlot(item[0],item[1]);});
-    refs.header.style.removeProperty('display');
-    var stack=document.getElementById('atrakHeroTopStack');
-    if(stack&&stack.parentNode)stack.parentNode.removeChild(stack);
-    if(dock&&dock.parentNode)dock.parentNode.removeChild(dock);
-    dock=null;
-  }
-
-  function measureAtrakShell(){
-    var hero=document.querySelector('body > #mainAppContent #atrakHero');
-    var main=document.querySelector('body > #mainAppContent');
-    if(hero&&main){
-      mountHeroHeader(hero,main);
-      document.documentElement.style.setProperty('--atrak-header-stack','0px');
-      hero.style.setProperty('width','100vw','important');
-      hero.style.setProperty('max-width','none','important');
-      hero.style.setProperty('margin-left','calc(50% - 50vw)','important');
-      hero.style.setProperty('margin-right','calc(50% - 50vw)','important');
-      hero.style.setProperty('margin-top','0','important');
-      hero.style.setProperty('box-sizing','border-box','important');
-    }else{
-      restoreHeader();
-      document.documentElement.style.setProperty('--atrak-header-stack','0px');
-    }
-  }
-
-  function scheduleMeasure(){
-    if(queued)return;
-    queued=true;
-    requestAnimationFrame(function(){queued=false;measureAtrakShell();});
-  }
-
-  measureAtrakShell();
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',scheduleMeasure,{once:true});
-  }
-  window.addEventListener('load',scheduleMeasure,{once:true});
-  window.addEventListener('resize',scheduleMeasure,{passive:true});
-  if(window.MutationObserver&&document.body){
-    var observer=new MutationObserver(scheduleMeasure);
-    observer.observe(document.body,{childList:true,subtree:true});
-  }
+'use strict';
+var refs={},slots={},dock=null,revealObserver=null,queued=false;
+function capture(){
+ if(refs.header)return true;
+ var h=document.querySelector('body > header.top-navbar');if(!h)return false;
+ refs.header=h;refs.social=h.querySelector('.nav-right');refs.brand=h.querySelector('.brand-container');
+ refs.phone=h.querySelector('.phone-contact');refs.theme=h.querySelector('.theme-toggle-btn');
+ refs.admin=h.querySelector('.admin-quick-btn');refs.student=h.querySelector('.student-login-btn');
+ refs.mobileMenu=h.querySelector('#atrakMobileMenuToggle');
+ refs.secondNav=document.querySelector('body > #atrakSecondNavbar');
+ refs.pageNav=document.querySelector('body > #pageNavigationBar');return true;
+}
+function move(key,node,target){
+ if(!node||!target)return;
+ if(!slots[key]&&node.parentNode){var m=document.createComment('atrak-header-slot-'+key);node.parentNode.insertBefore(m,node);slots[key]=m;}
+ if(node.parentNode!==target)target.appendChild(node);
+}
+function restore(key,node){
+ var m=slots[key];if(!node)return;
+ if(m&&m.parentNode){m.parentNode.insertBefore(node,m);m.parentNode.removeChild(m);slots[key]=null;}
+}
+function createDock(hero,main){
+ if(dock&&dock.isConnected)return dock;
+ if(revealObserver){revealObserver.disconnect();revealObserver=null;}
+ dock=document.createElement('section');dock.className='atrak-posthero-icon-rail';dock.id='atrakPostHeroIconRail';
+ dock.setAttribute('aria-label','ارتباط و تنظیمات اترک');dock.setAttribute('dir','rtl');
+ dock.innerHTML='<div class="atrak-posthero-inner">'+
+ '<div class="atrak-posthero-group atrak-posthero-social"><span class="atrak-posthero-group-label">ارتباط با اترک</span><div class="atrak-posthero-social-mount"></div></div>'+
+ '<div class="atrak-posthero-separator" aria-hidden="true"><span>ATRAK / CONNECT</span></div>'+
+ '<div class="atrak-posthero-group atrak-posthero-tools"><span class="atrak-posthero-group-label">تنظیمات و مدیریت</span><div class="atrak-posthero-tools-mount"></div></div></div>';
+ if(hero&&hero.parentNode)hero.parentNode.insertBefore(dock,hero.nextSibling);else if(main)main.appendChild(dock);
+ return dock;
+}
+function observeDock(d){
+ if(!d||d.dataset.atrakRevealObserved==='1')return;d.dataset.atrakRevealObserved='1';
+ if('IntersectionObserver' in window){
+  revealObserver=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){d.classList.add('is-visible');if(revealObserver)revealObserver.unobserve(d);}});},{threshold:.18,rootMargin:'0px 0px -7% 0px'});
+  revealObserver.observe(d);
+ }else d.classList.add('is-visible');
+}
+function mount(hero,main){
+ if(!capture())return;var content=hero.querySelector('.atrak-hero-content');if(!content)return;
+ var stack=hero.querySelector('#atrakHeroTopStack');
+ if(!stack){
+  stack=document.createElement('div');stack.className='atrak-hero-top-stack';stack.id='atrakHeroTopStack';
+  var row=document.createElement('div');row.className='atrak-hero-brand-row';
+  row.innerHTML='<div class="atrak-hero-header-contact"></div><div class="atrak-hero-header-brand"></div><div class="atrak-hero-header-account"></div>';
+  stack.appendChild(row);hero.insertBefore(stack,content);
+ }
+ var contact=stack.querySelector('.atrak-hero-header-contact');
+ var brand=stack.querySelector('.atrak-hero-header-brand');
+ var account=stack.querySelector('.atrak-hero-header-account');
+ move('brand',refs.brand,brand);move('student',refs.student,account);move('mobileMenu',refs.mobileMenu,account);
+ var phoneTarget=window.matchMedia&&window.matchMedia('(max-width:760px)').matches?contact:account;
+ move('phone',refs.phone,phoneTarget);
+ move('secondNav',refs.secondNav,stack);move('pageNav',refs.pageNav,stack);
+ refs.header.style.setProperty('display','none','important');
+ var d=createDock(hero,main);
+ move('social',refs.social,d.querySelector('.atrak-posthero-social-mount'));
+ move('theme',refs.theme,d.querySelector('.atrak-posthero-tools-mount'));
+ move('admin',refs.admin,d.querySelector('.atrak-posthero-tools-mount'));
+ observeDock(d);
+}
+function restoreAll(){
+ if(!refs.header)return;if(revealObserver){revealObserver.disconnect();revealObserver=null;}
+ [['secondNav',refs.secondNav],['pageNav',refs.pageNav],['brand',refs.brand],['phone',refs.phone],
+ ['student',refs.student],['mobileMenu',refs.mobileMenu],['social',refs.social],['theme',refs.theme],['admin',refs.admin]]
+ .forEach(function(x){restore(x[0],x[1]);});
+ refs.header.style.removeProperty('display');
+ var stack=document.getElementById('atrakHeroTopStack');if(stack&&stack.parentNode)stack.parentNode.removeChild(stack);
+ if(dock&&dock.parentNode)dock.parentNode.removeChild(dock);dock=null;
+}
+function measure(){
+ var hero=document.querySelector('body > #mainAppContent #atrakHero'),main=document.querySelector('body > #mainAppContent');
+ if(hero&&main){
+  mount(hero,main);document.documentElement.style.setProperty('--atrak-header-stack','0px');
+  hero.style.setProperty('width','100vw','important');hero.style.setProperty('max-width','none','important');
+  hero.style.setProperty('margin-left','calc(50% - 50vw)','important');
+  hero.style.setProperty('margin-right','calc(50% - 50vw)','important');
+  hero.style.setProperty('margin-top','0','important');hero.style.setProperty('box-sizing','border-box','important');
+ }else{restoreAll();document.documentElement.style.setProperty('--atrak-header-stack','0px');}
+}
+function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;measure();});}
+measure();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});
+window.addEventListener('load',schedule,{once:true});window.addEventListener('resize',schedule,{passive:true});
+if(window.MutationObserver&&document.body){var mo=new MutationObserver(schedule);mo.observe(document.body,{childList:true,subtree:true});}
 })();
 </script>
 </body>
