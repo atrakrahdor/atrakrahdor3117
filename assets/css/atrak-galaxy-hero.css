@@ -1,0 +1,185 @@
+/* Atrak volumetric galaxy hero. Every selector is constrained to #atrakHero. */
+#mainAppContent #atrakHero.atrak-hero-enhanced,
+#atrakHero.atrak-hero-enhanced {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  color: #f3f7ff !important;
+  border-color: rgba(151,190,255,.24) !important;
+  background:
+    radial-gradient(ellipse at 25% 48%,rgba(47,79,159,.22) 0%,transparent 43%),
+    radial-gradient(ellipse at 73% 12%,rgba(87,81,169,.12) 0%,transparent 35%),
+    linear-gradient(112deg,#030611 0%,#080d1d 52%,#030713 100%) !important;
+  box-shadow: 0 26px 78px rgba(2,5,17,.36),inset 0 1px 0 rgba(222,239,255,.07) !important;
+}
+#mainAppContent #atrakHero .atrak-hero-ambient,
+#atrakHero .atrak-hero-ambient {
+  position:absolute !important; inset:0 !important; z-index:0 !important;
+  overflow:hidden !important; opacity:1 !important; pointer-events:none !important;
+  border-radius:inherit !important;
+}
+#mainAppContent #atrakHero .atrak-hero-ambient::before,
+#mainAppContent #atrakHero .atrak-hero-ambient::after,
+#atrakHero .atrak-hero-ambient::before,
+#atrakHero .atrak-hero-ambient::after,
+#mainAppContent #atrakHero .atrak-ambient-orb,
+#mainAppContent #atrakHero .atrak-ambient-grid,
+#atrakHero .atrak-ambient-orb,
+#atrakHero .atrak-ambient-grid { display:none !important; content:none !important; }
+#mainAppContent #atrakHero .atrak-galaxy-canvas,
+#atrakHero .atrak-galaxy-canvas {
+  position:absolute !important; inset:0 !important; display:block !important;
+  width:100% !important; height:100% !important; max-width:none !important;
+  margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
+  pointer-events:none !important; user-select:none !important;
+  contain:strict !important; mix-blend-mode:screen !important;
+}
+#mainAppContent #atrakHero .galaxy-sky,
+#atrakHero .galaxy-sky { z-index:0 !important; opacity:.88 !important; filter:blur(5px) saturate(1.25) !important; }
+#mainAppContent #atrakHero .galaxy-nebula,
+#atrakHero .galaxy-nebula { z-index:1 !important; opacity:.92 !important; }
+#mainAppContent #atrakHero .galaxy-stars,
+#atrakHero .galaxy-stars { z-index:2 !important; opacity:1 !important; }
+#mainAppContent #atrakHero .atrak-hero-content,
+#mainAppContent #atrakHero .atrak-hero-stats,
+#atrakHero .atrak-hero-content,
+#atrakHero .atrak-hero-stats { position:relative !important; z-index:4 !important; }
+#mainAppContent #atrakHero .atrak-hero-visual,
+#atrakHero .atrak-hero-visual {
+  position:relative !important; z-index:3 !important; overflow:visible !important;
+  perspective:1200px !important; transform-style:preserve-3d !important;
+}
+#mainAppContent #atrakHero .atrak-hero-emblem-wrap,
+#atrakHero .atrak-hero-emblem-wrap {
+  position:relative !important; z-index:5 !important;
+  width:clamp(208px,22vw,286px) !important;
+  transform-style:preserve-3d !important;
+  transition:transform .34s cubic-bezier(.18,.72,.2,1),filter .38s ease !important;
+  will-change:transform !important;
+  filter:drop-shadow(0 15px 36px rgba(88,151,255,.22)) !important;
+}
+#mainAppContent #atrakHero .atrak-galaxy-core-halo,
+#atrakHero .atrak-galaxy-core-halo {
+  position:absolute !important; z-index:0 !important; inset:-68px !important;
+  display:block !important; border-radius:50% !important; pointer-events:none !important;
+  background:
+    radial-gradient(circle,rgba(255,255,255,.36) 0%,rgba(204,228,255,.27) 12%,rgba(120,177,255,.18) 27%,rgba(119,130,255,.10) 45%,transparent 72%) !important;
+  filter:blur(13px) !important; opacity:.94 !important;
+  animation:atrakGalaxyNucleus 5.4s ease-in-out infinite !important;
+}
+#mainAppContent #atrakHero .atrak-hero-emblem,
+#atrakHero .atrak-hero-emblem {
+  position:relative !important; z-index:4 !important;
+  width:clamp(142px,12.3vw,174px) !important;
+  height:clamp(142px,12.3vw,174px) !important;
+  padding:10px !important; border-radius:50% !important;
+  background:radial-gradient(circle at 34% 25%,#fff 0%,#fff 61%,#edf4ff 100%) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 0 0 7px rgba(207,229,255,.11),0 0 0 17px rgba(128,177,255,.08),
+    0 0 42px rgba(129,185,255,.42),0 18px 48px rgba(0,0,0,.34),
+    inset 0 1px 2px rgba(255,255,255,1) !important;
+  animation:none !important;
+  transition:transform .38s cubic-bezier(.18,.72,.2,1),box-shadow .38s ease !important;
+}
+#mainAppContent #atrakHero .atrak-hero-emblem img,
+#atrakHero .atrak-hero-emblem img {
+  position:relative !important; z-index:1 !important; display:block !important;
+  width:100% !important; height:100% !important; object-fit:contain !important;
+  border-radius:50% !important;
+}
+#mainAppContent #atrakHero .atrak-emblem-ring,
+#atrakHero .atrak-emblem-ring {
+  z-index:2 !important; border-color:rgba(178,216,255,.58) !important;
+  box-shadow:0 0 24px rgba(112,170,255,.24) !important;
+  transition:border-color .3s ease,filter .3s ease !important;
+}
+#mainAppContent #atrakHero .atrak-emblem-ring.ring-a,
+#atrakHero .atrak-emblem-ring.ring-a { inset:-15px !important; border-width:1px !important; }
+#mainAppContent #atrakHero .atrak-emblem-ring.ring-b,
+#atrakHero .atrak-emblem-ring.ring-b { inset:-33px !important; border-style:dashed !important; }
+#mainAppContent #atrakHero .atrak-hero-copy,
+#atrakHero .atrak-hero-copy { position:relative !important; z-index:4 !important; color:#f0f5ff !important; }
+#mainAppContent #atrakHero .atrak-hero-eyebrow,
+#atrakHero .atrak-hero-eyebrow {
+  color:#dceaff !important; background:rgba(7,14,31,.72) !important;
+  border-color:rgba(164,203,255,.2) !important;
+  box-shadow:0 8px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+#mainAppContent #atrakHero .atrak-eyebrow-dot,
+#atrakHero .atrak-eyebrow-dot { background:#9ed1ff !important; box-shadow:0 0 0 4px rgba(120,184,255,.15),0 0 17px rgba(140,205,255,.85) !important; }
+#mainAppContent #atrakHero #atrakHeroTitle,
+#atrakHero #atrakHeroTitle { color:#f8fbff !important; text-shadow:0 3px 28px rgba(117,171,255,.18) !important; }
+#mainAppContent #atrakHero #atrakHeroTitle span,
+#atrakHero #atrakHeroTitle span {
+  background:linear-gradient(105deg,#fff 0%,#d7eaff 43%,#a7caff 75%,#f0f7ff 100%) !important;
+  background-clip:text !important; -webkit-background-clip:text !important; -webkit-text-fill-color:transparent !important;
+}
+#mainAppContent #atrakHero .atrak-hero-lead,
+#mainAppContent #atrakHero .atrak-hero-trust-row,
+#mainAppContent #atrakHero .atrak-hero-trust-row span,
+#atrakHero .atrak-hero-lead,
+#atrakHero .atrak-hero-trust-row,
+#atrakHero .atrak-hero-trust-row span { color:rgba(224,234,250,.83) !important; }
+#mainAppContent #atrakHero .atrak-quality-note,
+#atrakHero .atrak-quality-note {
+  color:#e4efff !important; background:rgba(7,14,31,.75) !important;
+  border:1px solid rgba(163,202,255,.17) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.055) !important;
+  backdrop-filter:blur(12px) saturate(1.2) !important; -webkit-backdrop-filter:blur(12px) saturate(1.2) !important;
+}
+#mainAppContent #atrakHero .atrak-quality-note strong,
+#atrakHero .atrak-quality-note strong { color:#c5e3ff !important; }
+#mainAppContent #atrakHero .atrak-hero-primary,
+#atrakHero .atrak-hero-primary {
+  color:#081327 !important; background:linear-gradient(112deg,#eef7ff 0%,#bfdfff 56%,#9bbfff 100%) !important;
+  border:1px solid rgba(255,255,255,.42) !important;
+  box-shadow:0 10px 28px rgba(67,135,225,.24),inset 0 1px 0 rgba(255,255,255,.72) !important;
+}
+#mainAppContent #atrakHero .atrak-hero-primary:hover,
+#atrakHero .atrak-hero-primary:hover { transform:translateY(-3px) !important; box-shadow:0 16px 36px rgba(84,157,245,.34),inset 0 1px 0 rgba(255,255,255,.82) !important; }
+#mainAppContent #atrakHero .atrak-hero-secondary,
+#atrakHero .atrak-hero-secondary { color:#e6f1ff !important; background:rgba(7,14,31,.58) !important; border:1px solid rgba(177,208,255,.22) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important; }
+#mainAppContent #atrakHero .atrak-hero-secondary:hover,
+#atrakHero .atrak-hero-secondary:hover { color:#fff !important; background:rgba(33,62,109,.68) !important; border-color:rgba(179,221,255,.48) !important; transform:translateY(-2px) !important; }
+#mainAppContent #atrakHero .atrak-hero-stats .atrak-stat-card,
+#atrakHero .atrak-hero-stats .atrak-stat-card {
+  color:#eaf3ff !important; border-color:rgba(163,199,255,.17) !important;
+  background:linear-gradient(145deg,rgba(10,22,43,.90),rgba(5,12,28,.88)) !important;
+  box-shadow:0 10px 25px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+#mainAppContent #atrakHero .atrak-stat-title,
+#mainAppContent #atrakHero .atrak-stat-detail,
+#mainAppContent #atrakHero .atrak-stat-value,
+#atrakHero .atrak-stat-title,
+#atrakHero .atrak-stat-detail,
+#atrakHero .atrak-stat-value { color:#eaf3ff !important; }
+#mainAppContent #atrakHero .atrak-stat-icon,
+#atrakHero .atrak-stat-icon { color:#c4e2ff !important; background:rgba(120,173,239,.13) !important; border-color:rgba(170,209,255,.18) !important; }
+#mainAppContent #atrakHero .atrak-stat-card:hover,
+#atrakHero .atrak-stat-card:hover { border-color:rgba(181,221,255,.4) !important; box-shadow:0 15px 34px rgba(0,0,0,.24),0 0 27px rgba(113,175,255,.14) !important; }
+#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap,
+#atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap {
+  transform:translate3d(calc(var(--galaxy-x)*8px),-5px,24px) rotateX(var(--galaxy-tilt-x)) rotateY(var(--galaxy-tilt-y)) scale(1.045) !important;
+  filter:drop-shadow(0 22px 44px rgba(91,159,255,.38)) !important;
+}
+#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem,
+#atrakHero.atrak-galaxy-hover .atrak-hero-emblem {
+  transform:scale(1.045) !important;
+  box-shadow:0 0 0 8px rgba(203,225,255,.16),0 0 0 20px rgba(135,179,255,.13),0 0 56px rgba(132,184,255,.62),0 18px 48px rgba(0,0,0,.35),inset 0 1px 2px #fff !important;
+}
+#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-emblem-ring,
+#atrakHero.atrak-galaxy-hover .atrak-emblem-ring { border-color:rgba(218,240,255,.82) !important; filter:drop-shadow(0 0 11px rgba(135,190,255,.68)) !important; }
+@keyframes atrakGalaxyNucleus { 0%,100%{opacity:.78;transform:scale(.92)} 50%{opacity:1;transform:scale(1.1)} }
+@media(max-width:900px){
+  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{width:clamp(198px,28vw,246px) !important;}
+  #mainAppContent #atrakHero .atrak-hero-emblem,#atrakHero .atrak-hero-emblem{width:clamp(132px,16vw,154px) !important;height:clamp(132px,16vw,154px) !important;}
+}
+@media(max-width:650px){
+  #mainAppContent #atrakHero,#atrakHero{background:radial-gradient(ellipse at 50% 25%,rgba(60,103,179,.25) 0%,transparent 46%),linear-gradient(155deg,#030711 0%,#0c1428 55%,#030711 100%) !important;}
+  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{width:220px !important;}
+  #mainAppContent #atrakHero .atrak-hero-emblem,#atrakHero .atrak-hero-emblem{width:140px !important;height:140px !important;}
+}
+@media(prefers-reduced-motion:reduce){
+  #mainAppContent #atrakHero .atrak-galaxy-canvas,#atrakHero .atrak-galaxy-canvas{animation:none !important;}
+  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{transition:none !important;}
+}
