@@ -6188,7 +6188,7 @@ html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready > #pag
 }
 </style>
 
-<style id="atrak-h3-real-surface-morph-v33-20270101">
+<style id="atrak-h3-real-surface-morph-v34-20270101">
 /* The rounded glass background is now a real child element, never a pseudo-element. */
 html body:has(#atrakHero) #mainAppContent #pageNavigationBar.atrak-h3-morph-active,
 html body:has(#atrakHero) > #pageNavigationBar.atrak-h3-morph-active{
@@ -6240,8 +6240,8 @@ html body:has(#atrakHero) > #pageNavigationBar.atrak-h3-morph-active > .atrak-h3
   z-index:0!important;
   left:50%!important;
   top:50%!important;
-  width:34px!important;
-  height:34px!important;
+  width:34px;
+  height:34px;
   min-width:0!important;
   min-height:0!important;
   padding:0!important;
@@ -6250,7 +6250,7 @@ html body:has(#atrakHero) > #pageNavigationBar.atrak-h3-morph-active > .atrak-h3
   transform:translate(-50%,-50%)!important;
   transform-origin:center center!important;
   border:1px solid rgba(153,184,239,.32)!important;
-  border-radius:50%!important;
+  border-radius:50%;
   opacity:0!important;
   visibility:hidden!important;
   pointer-events:none!important;
@@ -6261,7 +6261,7 @@ html body:has(#atrakHero) > #pageNavigationBar.atrak-h3-morph-active > .atrak-h3
   background-size:240% 100%,100% 100%,100% 100%!important;
   background-position:200% 50%,50% 50%,50% 50%;
   background-repeat:no-repeat!important;
-  box-shadow:0 0 24px rgba(111,151,255,.22),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  box-shadow:0 0 24px rgba(111,151,255,.22),inset 0 1px 0 rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(17px) saturate(132%)!important;
   backdrop-filter:blur(17px) saturate(132%)!important;
 }
@@ -6269,7 +6269,7 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavig
 html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak-h3-morph-active > .atrak-h3-morph-surface{
   opacity:1!important;
   visibility:visible!important;
-  animation:atrakH3RealSurfaceMorphV33 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
+  animation:atrakH3RealSurfaceMorphV34 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
   will-change:width,height,border-radius,background-position,box-shadow,filter!important;
 }
 html body[data-theme="light"]:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar.atrak-h3-morph-active > .atrak-h3-morph-surface,
@@ -6281,9 +6281,9 @@ html[data-theme="light"] body:has(#atrakHero).atrak-home-hero-tools-ready > #pag
     linear-gradient(108deg,transparent 38%,rgba(255,255,255,.76) 50%,transparent 62%),
     radial-gradient(ellipse at 50% 50%,rgba(113,143,216,.18) 0%,rgba(139,148,207,.09) 40%,transparent 100%),
     linear-gradient(112deg,rgba(255,255,255,.84),rgba(238,242,253,.72) 48%,rgba(255,255,255,.84))!important;
-  box-shadow:0 0 20px rgba(112,140,211,.16),inset 0 1px 0 rgba(255,255,255,.94)!important;
+  box-shadow:0 0 20px rgba(112,140,211,.16),inset 0 1px 0 rgba(255,255,255,.94);
 }
-@keyframes atrakH3RealSurfaceMorphV33{
+@keyframes atrakH3RealSurfaceMorphV34{
   0%{
     width:34px;height:34px;border-radius:50%;
     background-position:200% 50%,50% 50%,50% 50%;
@@ -6335,7 +6335,7 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak
 @media(prefers-reduced-motion:reduce){
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar.atrak-h3-morph-active > .atrak-h3-morph-surface,
   html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak-h3-morph-active > .atrak-h3-morph-surface{
-    animation:atrakH3RealSurfaceMorphV33 .18s ease-out both!important;
+    animation:atrakH3RealSurfaceMorphV34 .18s ease-out both!important;
   }
   html body:has(#atrakHero).atrak-home-hero-tools-ready #mainAppContent #pageNavigationBar.atrak-h3-morph-active > *:not(.atrak-h3-morph-surface),
   html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak-h3-morph-active > *:not(.atrak-h3-morph-surface){
