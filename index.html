@@ -5043,8 +5043,14 @@ function mount(hero){
  if(refs.header)refs.header.style.removeProperty('display');
  var d=makeDock(hero);
  move('social',refs.social,d.querySelector('.atrak-posthero-social-mount'));
- move('theme',refs.theme,refs.navLeft);
- move('admin',refs.admin,refs.navLeft);
+ var accountButton=refs.navLeft&&refs.navLeft.querySelector('.student-login-btn');
+ if(accountButton){
+  moveBefore('theme',refs.theme,refs.navLeft,accountButton);
+  moveBefore('admin',refs.admin,refs.navLeft,accountButton);
+ }else{
+  move('theme',refs.theme,refs.navLeft);
+  move('admin',refs.admin,refs.navLeft);
+ }
  watchStack(stack);
  fitHero(hero,stack);
 }
@@ -6348,17 +6354,56 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak
 </style>
 
 
-<style id="atrak-home-guide-gap-and-header-controls-v2-20270101">
-/* Keep the homepage hero visually strong, but remove excessive empty viewport
-   below its content. Natural height can still grow when the content needs it. */
+<style id="atrak-home-guide-gap-and-header-controls-v3-20270102">
+/* Reduce the real structural gap after the hero without touching the galaxy
+   canvas, emblem, text, statistics or the reveal animations. */
 @media(min-width:761px){
   html body:has(#atrakHero)>#mainAppContent #atrakHero{
-    min-height:max(calc(100svh - 340px),620px)!important;
+    min-height:560px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{
+    min-height:clamp(300px,36vh,380px)!important;
+    padding-top:12px!important;
+    padding-bottom:6px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #pageNavigationBar{
+    min-height:48px!important;
+    height:48px!important;
+    margin:3px auto 1px!important;
+    padding-block:3px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
+    min-height:0!important;
+    height:auto!important;
+    margin:0 auto!important;
+    padding:0!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-inner{
+    min-height:42px!important;
+    height:auto!important;
+    padding:0!important;
+    gap:0!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group{
+    gap:0!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-group-label{
+    display:none!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link{
+    flex:0 0 38px!important;
+    width:38px!important;
+    min-width:38px!important;
+    height:38px!important;
+    min-height:38px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-guide-home-entry{
+    margin-top:2px!important;
   }
 }
 @media(max-height:760px) and (min-width:761px){
   html body:has(#atrakHero)>#mainAppContent #atrakHero{
-    min-height:620px!important;
+    min-height:560px!important;
   }
 }
 
@@ -6406,7 +6451,7 @@ html body[data-theme="light"]:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-
   box-shadow:0 5px 15px rgba(68,91,144,.08),inset 0 1px 0 #fff!important;
 }
 
-/* The post-hero dock now contains social links only; center the group cleanly. */
+/* The dock holds only the social links and remains outside the hero. */
 html body:has(#atrakHero)>#mainAppContent .atrak-posthero-inner{
   display:flex!important;
   align-items:center!important;
