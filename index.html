@@ -5376,9 +5376,9 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageN
   opacity:1!important;
   visibility:visible!important;
   pointer-events:auto!important;
-  clip-path:circle(160% at 50% 50%)!important;
   transform:none!important;
   border-radius:20px!important;
+  /* clip-path is animated by keyframes; do not pin it with !important here. */
   animation:atrakH3SingleSurfaceExpansion 1.14s cubic-bezier(.17,.76,.22,1) both!important;
   will-change:clip-path!important;
 }
