@@ -5361,25 +5361,34 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail::after{
 }
 </style>
 
-<style id="atrak-h3-after-hero-opening-v23-20270101">
-/* Keep the third header hidden until the hero has fully finished. */
-html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) > #mainAppContent > #pageNavigationBar{
+<style id="atrak-h3-after-hero-opening-v24-20270101">
+/* IMPORTANT: #pageNavigationBar is first a body child, then the hero runtime
+   moves it into #mainAppContent. Descendant selectors cover both states. */
+html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #pageNavigationBar{
   opacity:0!important;
   visibility:hidden!important;
   pointer-events:none!important;
   clip-path:circle(0 at 50% 50%)!important;
+  will-change:clip-path,opacity;
+}
+html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  clip-path:circle(150% at 50% 50%);
+  animation:atrakH3SurfaceExpansionV24 1.62s cubic-bezier(.16,1,.3,1) both!important;
   will-change:clip-path;
 }
 
-/* The header surface itself begins as a small luminous disc, then grows into the glass frame. */
-html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar{
+/* Give the third header its own soft glass surface; the parent circle clips it
+   and the content together, so no control can pop in separately. */
+html body:has(#atrakHero) #pageNavigationBar{
   position:relative!important;
   isolation:isolate!important;
-  overflow:visible!important;
   border:0!important;
   border-radius:20px!important;
 }
-html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar::before{
+html body:has(#atrakHero) #pageNavigationBar::before{
   content:""!important;
   position:absolute!important;
   inset:0!important;
@@ -5388,100 +5397,94 @@ html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar::before{
   border:1px solid rgba(153,184,239,.20)!important;
   border-radius:20px!important;
   background:
-    radial-gradient(circle at 50% 50%,rgba(129,166,255,.20) 0%,rgba(93,128,207,.10) 28%,rgba(32,48,82,.035) 58%,transparent 78%),
+    radial-gradient(ellipse at 50% 50%,rgba(129,166,255,.19) 0%,rgba(93,128,207,.09) 30%,rgba(32,48,82,.035) 62%,transparent 82%),
     linear-gradient(112deg,rgba(16,28,52,.42),rgba(30,45,77,.31) 48%,rgba(16,28,52,.40))!important;
   box-shadow:0 14px 36px rgba(3,9,24,.13),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(111,151,255,.10)!important;
   -webkit-backdrop-filter:blur(17px) saturate(128%)!important;
   backdrop-filter:blur(17px) saturate(128%)!important;
 }
-html[data-theme="light"] body:has(#atrakHero) > #mainAppContent > #pageNavigationBar::before{
+html[data-theme="light"] body:has(#atrakHero) #pageNavigationBar::before{
   border-color:rgba(105,125,177,.18)!important;
   background:
-    radial-gradient(circle at 50% 50%,rgba(113,143,216,.16) 0%,rgba(139,148,207,.08) 34%,transparent 76%),
+    radial-gradient(ellipse at 50% 50%,rgba(113,143,216,.15) 0%,rgba(139,148,207,.075) 34%,transparent 78%),
     linear-gradient(112deg,rgba(255,255,255,.72),rgba(238,242,253,.62) 48%,rgba(255,255,255,.72))!important;
   box-shadow:0 12px 30px rgba(73,84,132,.09),inset 0 1px 0 rgba(255,255,255,.88),0 0 20px rgba(112,140,211,.08)!important;
 }
 
-/* The circular reveal clips the frame and all three content groups as one continuous surface. */
-html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar{
-  opacity:1!important;
-  visibility:visible!important;
-  pointer-events:auto!important;
-  transform:none!important;
-  clip-path:circle(16px at 50% 50%);
-  animation:atrakH3SurfaceExpansionV23 1.38s cubic-bezier(.16,1,.3,1) both!important;
-  will-change:clip-path;
+/* The central disc grows outwards; the softer intermediate stops avoid a sudden full-width jump. */
+@keyframes atrakH3SurfaceExpansionV24{
+  0%,8%{clip-path:circle(15px at 50% 50%)}
+  24%{clip-path:circle(48px at 50% 50%)}
+  48%{clip-path:circle(170px at 50% 50%)}
+  72%{clip-path:circle(54vw at 50% 50%)}
+  100%{clip-path:circle(150% at 50% 50%)}
 }
-html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .nav-history-controls,
-html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .atrak-history-area,
-html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .compact-nav-left{
+
+/* Controls are revealed at the same time as the growing surface, with only a faint deblur. */
+html body:has(#atrakHero) #pageNavigationBar > .nav-history-controls,
+html body:has(#atrakHero) #pageNavigationBar > .atrak-history-area,
+html body:has(#atrakHero) #pageNavigationBar > .compact-nav-left{
   position:relative!important;
   z-index:1!important;
   opacity:0;
   visibility:visible!important;
-  filter:blur(6px);
-  transform:translate3d(0,8px,0) scale(.985);
-  animation:atrakH3ContentsBloomV23 .86s cubic-bezier(.2,.82,.22,1) .14s both!important;
-  transition:none!important;
+  filter:blur(5px);
+  transform:translate3d(0,7px,0) scale(.988);
 }
-
-/* A brief circular seed, then a confident radial expansion that settles into the full bar. */
-@keyframes atrakH3SurfaceExpansionV23{
-  0%,10%{clip-path:circle(16px at 50% 50%)}
-  30%{clip-path:circle(52px at 50% 50%)}
-  56%{clip-path:circle(190px at 50% 50%)}
-  82%{clip-path:circle(56vw at 50% 50%)}
-  100%{clip-path:circle(160% at 50% 50%)}
+html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .nav-history-controls,
+html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .atrak-history-area,
+html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .compact-nav-left{
+  animation:atrakH3ContentsBloomV24 1.12s cubic-bezier(.2,.82,.22,1) .08s both!important;
 }
-
-/* Content comes alive during the expansion, not after the frame has finished opening. */
-@keyframes atrakH3ContentsBloomV23{
-  0%{opacity:0;filter:blur(6px);transform:translate3d(0,8px,0) scale(.985)}
-  44%{opacity:.48;filter:blur(2px);transform:translate3d(0,2px,0) scale(.995)}
+@keyframes atrakH3ContentsBloomV24{
+  0%{opacity:0;filter:blur(5px);transform:translate3d(0,7px,0) scale(.988)}
+  48%{opacity:.52;filter:blur(1.8px);transform:translate3d(0,2px,0) scale(.997)}
   100%{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}
 }
 
-/* Bring the site-guide card closer to the hero while retaining clear breathing room. */
-html body:has(#atrakHero) > #mainAppContent > .atrak-posthero-icon-rail{
-  margin-bottom:12px!important;
-  padding-top:14px!important;
-  padding-bottom:7px!important;
+/* Tighten the complete hero -> third header -> utility rail -> guide stack. */
+html body:has(#atrakHero) #mainAppContent #pageNavigationBar{
+  margin:5px auto 3px!important;
 }
-html body:has(#atrakHero) > #mainAppContent > .atrak-guide-home-entry{
-  margin-top:5px!important;
-  margin-bottom:22px!important;
+html body:has(#atrakHero) #mainAppContent .atrak-posthero-icon-rail{
+  margin:0 auto 4px!important;
+  padding:8px clamp(12px,2vw,24px) 2px!important;
+}
+html body:has(#atrakHero) #mainAppContent .atrak-guide-home-entry{
+  margin:4px auto 18px!important;
 }
 @media(max-width:760px){
-  html body:has(#atrakHero) > #mainAppContent > .atrak-posthero-icon-rail{
-    margin-bottom:9px!important;
-    padding-top:12px!important;
-    padding-bottom:6px!important;
+  html body:has(#atrakHero) #mainAppContent #pageNavigationBar{
+    margin:4px auto 3px!important;
   }
-  html body:has(#atrakHero) > #mainAppContent > .atrak-guide-home-entry{
-    margin-top:4px!important;
-    margin-bottom:18px!important;
+  html body:has(#atrakHero) #mainAppContent .atrak-posthero-icon-rail{
+    margin-bottom:3px!important;
+    padding-top:6px!important;
+    padding-bottom:2px!important;
+  }
+  html body:has(#atrakHero) #mainAppContent .atrak-guide-home-entry{
+    margin-top:3px!important;
+    margin-bottom:14px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) > #mainAppContent > #pageNavigationBar{
-    clip-path:none!important;
-    opacity:0!important;
-    visibility:hidden!important;
+  html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar{
+    animation:atrakH3ReducedRevealV24 .48s ease-out both!important;
+    clip-path:circle(150% at 50% 50%);
   }
-  html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar{
-    animation:none!important;
-    clip-path:none!important;
-    opacity:1!important;
-    visibility:visible!important;
+  html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .nav-history-controls,
+  html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .atrak-history-area,
+  html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .compact-nav-left{
+    animation:atrakH3ReducedContentV24 .42s ease-out .05s both!important;
   }
-  html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .nav-history-controls,
-  html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .atrak-history-area,
-  html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .compact-nav-left{
-    animation:none!important;
-    opacity:1!important;
-    filter:none!important;
-    transform:none!important;
-  }
+}
+@keyframes atrakH3ReducedRevealV24{
+  from{opacity:0;transform:scale(.985)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes atrakH3ReducedContentV24{
+  from{opacity:0;filter:blur(2px)}
+  to{opacity:1;filter:blur(0)}
 }
 </style>
 
