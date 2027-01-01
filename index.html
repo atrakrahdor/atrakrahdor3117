@@ -1004,7 +1004,7 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
 <script data-atrak-runtime="005" data-inlined-from="js/atrak-site-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js" defer src="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js?site-guide-blur-fix-20270101-1"></script>
 <script data-atrak-runtime="006" data-inlined-from="js/atrak-mobile-menu.js" data-standalone-source="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js" defer src="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js"></script>
 <script data-atrak-runtime="007" data-inlined-from="js/atrak-feedback.js" data-standalone-source="js/atrak-inline-runtime/runtime-007-atrak-feedback.js" defer src="js/atrak-inline-runtime/runtime-007-atrak-feedback.js"></script>
-<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-fullbleed-final-20270101-2"></script>
+<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-home-galaxy-smaller-tools-after-hero-20270101-1"></script>
 <script data-atrak-runtime="009" data-inlined-from="js/atrak-study-mode.js" data-standalone-source="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js" defer src="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js"></script>
 <script data-atrak-runtime="010" data-inlined-from="js/atrak-v101-paper-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js" defer src="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js"></script>
 <script data-atrak-runtime="011" data-inlined-from="js/atrak-v97-nav-links.js" data-standalone-source="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js" defer src="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js"></script>
@@ -1946,6 +1946,81 @@ body[data-theme="light"] .atrak-posthero-icon-rail .admin-quick-btn{
     transform:none!important;
     opacity:1!important;
   }
+}
+
+/* Utility launchers stay fully outside the hero experience until the hero has passed. */
+body:has(#atrakHero) #atrakMobileToolsDock,
+body:has(#atrakHero) .chat-toggle-floating,
+body:has(#atrakHero) .consultation-toggle-floating,
+body:has(#atrakHero) #atrakAiRoot .atrak-ai-launcher,
+body:has(#atrakHero) #atrakCalendarLauncher,
+body:has(#atrakHero) #atrakAgeLauncher,
+body:has(#atrakHero) #atrakEngineeringCalculatorLauncher,
+body:has(#atrakHero) #atrakMathCenterLauncher,
+body:has(#atrakHero) #atrakVirtualLabLauncher{
+  transition:opacity .46s ease,transform .58s cubic-bezier(.2,.78,.2,1),filter .46s ease,visibility 0s linear .58s!important;
+}
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakMobileToolsDock,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) .chat-toggle-floating,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) .consultation-toggle-floating,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakAiRoot .atrak-ai-launcher,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakCalendarLauncher,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakAgeLauncher,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakEngineeringCalculatorLauncher,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakMathCenterLauncher,
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakVirtualLabLauncher{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  filter:blur(5px)!important;
+  transform:translate3d(0,16px,0) scale(.92)!important;
+}
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakMobileToolsDock,
+body:has(#atrakHero).atrak-home-hero-tools-ready .chat-toggle-floating,
+body:has(#atrakHero).atrak-home-hero-tools-ready .consultation-toggle-floating,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAiRoot .atrak-ai-launcher,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakCalendarLauncher,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAgeLauncher,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakEngineeringCalculatorLauncher,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakMathCenterLauncher,
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakVirtualLabLauncher{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  filter:none!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  transition-delay:0s!important;
+}
+body:has(#atrakHero).atrak-home-hero-tools-ready .chat-toggle-floating{transition-delay:.07s!important}
+body:has(#atrakHero).atrak-home-hero-tools-ready .consultation-toggle-floating{transition-delay:.14s!important}
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAiRoot .atrak-ai-launcher{transition-delay:.21s!important}
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakCalendarLauncher{transition-delay:.09s!important}
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakAgeLauncher{transition-delay:.17s!important}
+body:has(#atrakHero) #atrakHero .atrak-hero-visual{
+  width:100%!important;
+  max-width:400px!important;
+  justify-self:center!important;
+  margin-inline:auto!important;
+}
+body:has(#atrakHero) #atrakHero .atrak-hero-emblem-wrap{
+  width:clamp(135px,13vw,188px)!important;
+  max-width:100%!important;
+}
+body:has(#atrakHero) #atrakHero .atrak-hero-visual-glow{
+  width:min(68%,218px)!important;
+  max-width:218px!important;
+}
+body:has(#atrakHero) #atrakHero .atrak-emblem-ring.ring-a{inset:-11px!important}
+body:has(#atrakHero) #atrakHero .atrak-emblem-ring.ring-b{inset:-23px!important}
+@media(max-width:900px){
+  body:has(#atrakHero) #atrakHero .atrak-hero-visual{max-width:330px!important}
+  body:has(#atrakHero) #atrakHero .atrak-hero-emblem-wrap{width:clamp(112px,19vw,152px)!important}
+  body:has(#atrakHero) #atrakHero .atrak-hero-visual-glow{width:min(70%,184px)!important}
+}
+@media(max-width:560px){
+  body:has(#atrakHero) #atrakHero .atrak-hero-visual{max-width:260px!important}
+  body:has(#atrakHero) #atrakHero .atrak-hero-emblem-wrap{width:clamp(94px,25vw,128px)!important}
+  body:has(#atrakHero) #atrakHero .atrak-hero-visual-glow{width:min(72%,150px)!important}
 }
 </style>
 
@@ -4414,8 +4489,26 @@ function restoreAll(){
  if(dock&&dock.parentNode)dock.parentNode.removeChild(dock);
  dock=null;
 }
+function syncUtilityReveal(hero){
+ if(!document.body)return;
+ if(!hero){
+  document.body.classList.remove('atrak-home-hero-tools-ready');
+  return;
+ }
+ var passed=hero.getBoundingClientRect().bottom<=2;
+ document.body.classList.toggle('atrak-home-hero-tools-ready',passed);
+}
+var utilityRevealFrame=0;
+function queueUtilityReveal(){
+ if(utilityRevealFrame)return;
+ utilityRevealFrame=requestAnimationFrame(function(){
+  utilityRevealFrame=0;
+  syncUtilityReveal(document.querySelector('body > #mainAppContent #atrakHero'));
+ });
+}
 function measure(){
  var hero=document.querySelector('body > #mainAppContent #atrakHero');
+ syncUtilityReveal(hero);
  if(hero){mount(hero);}else{restoreAll();}
 }
 function schedule(){
@@ -4427,6 +4520,8 @@ measure();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});
 window.addEventListener('load',schedule,{once:true});
 window.addEventListener('resize',schedule,{passive:true});
+window.addEventListener('scroll',queueUtilityReveal,{passive:true});
+window.addEventListener('pageshow',queueUtilityReveal,{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule,{passive:true});
 if(window.MutationObserver&&document.body){
  var mo=new MutationObserver(schedule);
