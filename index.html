@@ -5380,7 +5380,7 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar{
   outline:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  border-radius:20px!important;
+  border-radius:20px;
 }
 
 /* One continuous surface: the same element owns both the glass fill and visible border. */
@@ -5391,18 +5391,18 @@ html body:has(#atrakHero) #pageNavigationBar::before{
   pointer-events:none!important;
   box-sizing:border-box!important;
   left:50%!important;
-  top:calc(50% - 17px)!important;
-  bottom:calc(50% - 17px)!important;
-  width:34px!important;
+  top:calc(50% - 17px);
+  bottom:calc(50% - 17px);
+  width:34px;
   transform:translateX(-50%)!important;
   overflow:hidden!important;
   border:1px solid rgba(153,184,239,.28)!important;
-  border-radius:50%!important;
+  border-radius:50%;
   opacity:.98!important;
   background:
     radial-gradient(ellipse at 50% 50%,rgba(129,166,255,.20) 0%,rgba(93,128,207,.10) 34%,rgba(32,48,82,.04) 70%,transparent 100%),
     linear-gradient(112deg,rgba(16,28,52,.46),rgba(30,45,77,.34) 48%,rgba(16,28,52,.44))!important;
-  box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16);
   -webkit-backdrop-filter:blur(17px) saturate(128%)!important;
   backdrop-filter:blur(17px) saturate(128%)!important;
 }
@@ -5420,36 +5420,36 @@ html[data-theme="light"] body:has(#atrakHero) #pageNavigationBar::before{
 /* Circular disc -> short oval -> expanding rounded rectangle. */
 @keyframes atrakH3DiscToRoundedPanelV25{
   0%{
-    top:calc(50% - 17px)!important;
-    bottom:calc(50% - 17px)!important;
-    width:34px!important;
-    border-radius:50%!important;
-    box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16)!important;
+    top:calc(50% - 17px);
+    bottom:calc(50% - 17px);
+    width:34px;
+    border-radius:50%;
+    box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16);
   }
   22%{
-    top:calc(50% - 18px)!important;
-    bottom:calc(50% - 18px)!important;
-    width:18%!important;
-    border-radius:50%!important;
+    top:calc(50% - 18px);
+    bottom:calc(50% - 18px);
+    width:18%;
+    border-radius:50%;
   }
   50%{
-    top:12%!important;
-    bottom:12%!important;
-    width:55%!important;
-    border-radius:30px!important;
+    top:12%;
+    bottom:12%;
+    width:55%;
+    border-radius:30px;
   }
   78%{
-    top:3%!important;
-    bottom:3%!important;
-    width:90%!important;
-    border-radius:22px!important;
+    top:3%;
+    bottom:3%;
+    width:90%;
+    border-radius:22px;
   }
   100%{
-    top:0!important;
-    bottom:0!important;
-    width:100%!important;
-    border-radius:20px!important;
-    box-shadow:0 14px 36px rgba(3,9,24,.13),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(111,151,255,.10)!important;
+    top:0;
+    bottom:0;
+    width:100%;
+    border-radius:20px;
+    box-shadow:0 14px 36px rgba(3,9,24,.13),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(111,151,255,.10);
   }
 }
 
@@ -5459,7 +5459,7 @@ html body:has(#atrakHero) #pageNavigationBar > .atrak-history-area,
 html body:has(#atrakHero) #pageNavigationBar > .compact-nav-left{
   position:relative!important;
   z-index:1!important;
-  opacity:0!important;
+  opacity:0;
   visibility:visible!important;
   filter:blur(5px);
   transform:translate3d(0,7px,0) scale(.988);
