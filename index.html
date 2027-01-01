@@ -6469,7 +6469,7 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
 
 
 <style id="atrak-brand-cursor-v1">
-/* Atrak's branded pointer: the official emblem sits inside a restrained orbital glass ring. */
+/* Lightweight Atrak pointer: an identifiable tip with the emblem trailing beside it. */
 @media (hover:hover) and (pointer:fine) {
   html.atrak-brand-cursor-enabled,
   html.atrak-brand-cursor-enabled body,
@@ -6487,8 +6487,8 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     left:0!important;
     z-index:2147483647!important;
     display:block!important;
-    width:40px!important;
-    height:40px!important;
+    width:54px!important;
+    height:54px!important;
     margin:0!important;
     padding:0!important;
     border:0!important;
@@ -6497,36 +6497,50 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     opacity:0!important;
     visibility:hidden!important;
     transform:translate3d(-100px,-100px,0);
-    will-change:transform,opacity!important;
-    contain:layout style paint!important;
+    will-change:transform!important;
   }
   html.atrak-brand-cursor-enabled #atrakBrandCursor.is-visible {
     opacity:1!important;
     visibility:visible!important;
   }
+  #atrakBrandCursor .atrak-cursor-tip {
+    position:absolute!important;
+    z-index:3!important;
+    top:0!important;
+    left:0!important;
+    width:14px!important;
+    height:18px!important;
+    background:#83baff!important;
+    clip-path:polygon(0 0,100% 71%,60% 79%,45% 100%)!important;
+  }
+  #atrakBrandCursor .atrak-cursor-tip:after {
+    content:""!important;
+    position:absolute!important;
+    inset:1px 2px 3px 1px!important;
+    background:#edf7ff!important;
+    clip-path:polygon(0 0,100% 71%,60% 79%,45% 100%)!important;
+  }
   #atrakBrandCursor .atrak-cursor-shell {
     position:absolute!important;
-    inset:0!important;
+    top:10px!important;
+    left:10px!important;
+    width:38px!important;
+    height:38px!important;
     display:grid!important;
     place-items:center!important;
     box-sizing:border-box!important;
-    border:1px solid rgba(154,190,255,.66)!important;
+    border:1px solid rgba(154,190,255,.78)!important;
     border-radius:50%!important;
-    background:
-      radial-gradient(circle at 34% 26%,rgba(119,169,255,.23),transparent 58%),
-      linear-gradient(145deg,rgba(15,29,54,.88),rgba(8,16,33,.78))!important;
-    box-shadow:0 0 15px rgba(75,132,231,.24),inset 0 1px 0 rgba(255,255,255,.20)!important;
-    -webkit-backdrop-filter:blur(8px) saturate(1.18)!important;
-    backdrop-filter:blur(8px) saturate(1.18)!important;
-    transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s ease,box-shadow .18s ease!important;
+    background:linear-gradient(145deg,rgba(19,38,70,.97),rgba(7,17,36,.96))!important;
+    box-shadow:0 2px 9px rgba(49,112,207,.24),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    transition:transform .12s ease-out,border-color .12s ease-out!important;
   }
   #atrakBrandCursor .atrak-cursor-orbit {
     position:absolute!important;
     inset:-4px 3px!important;
-    border:1px solid rgba(123,178,255,.72)!important;
+    border:1px solid rgba(123,178,255,.82)!important;
     border-radius:50%!important;
     transform:rotate(-32deg) scaleY(.62)!important;
-    box-shadow:0 0 7px rgba(92,151,255,.20)!important;
   }
   #atrakBrandCursor .atrak-cursor-orbit:after {
     content:""!important;
@@ -6537,7 +6551,6 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     height:4px!important;
     border-radius:50%!important;
     background:#c8e2ff!important;
-    box-shadow:0 0 7px rgba(151,201,255,.95)!important;
   }
   #atrakBrandCursor .atrak-cursor-core {
     position:relative!important;
@@ -6546,9 +6559,9 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     place-items:center!important;
     width:25px!important;
     height:25px!important;
-    border:1px solid rgba(210,225,255,.16)!important;
+    border:1px solid rgba(210,225,255,.2)!important;
     border-radius:50%!important;
-    background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.18),rgba(26,44,77,.46))!important;
+    background:rgba(31,53,88,.72)!important;
   }
   #atrakBrandCursor .atrak-cursor-core img {
     display:block!important;
@@ -6557,19 +6570,17 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     max-width:17px!important;
     max-height:17px!important;
     object-fit:contain!important;
-    opacity:.96!important;
-    filter:drop-shadow(0 0 4px rgba(138,183,255,.38))!important;
+    opacity:.98!important;
   }
   #atrakBrandCursor.is-hover .atrak-cursor-shell {
-    transform:scale(1.18)!important;
-    border-color:rgba(190,217,255,.94)!important;
-    box-shadow:0 0 21px rgba(85,149,255,.40),inset 0 1px 0 rgba(255,255,255,.27)!important;
+    transform:scale(1.1)!important;
+    border-color:rgba(190,217,255,.98)!important;
   }
   #atrakBrandCursor.is-hover .atrak-cursor-orbit {
-    border-color:rgba(197,174,255,.92)!important;
+    border-color:rgba(197,174,255,.96)!important;
   }
   #atrakBrandCursor.is-down .atrak-cursor-shell {
-    transform:scale(.86)!important;
+    transform:scale(.9)!important;
   }
   html.atrak-brand-cursor-text #atrakBrandCursor {
     opacity:0!important;
@@ -6586,22 +6597,22 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
 (function(){
   'use strict';
   if(!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  if(document.getElementById('atrakBrandCursor')) return;
+  if(document.getElementById('atrakBrandCursor') || !document.body) return;
 
   var root=document.documentElement;
   var cursor=document.createElement('div');
   cursor.id='atrakBrandCursor';
   cursor.setAttribute('aria-hidden','true');
   cursor.innerHTML=
+    '<span class="atrak-cursor-tip"></span>'+
     '<span class="atrak-cursor-shell">'+
       '<span class="atrak-cursor-orbit"></span>'+
       '<span class="atrak-cursor-core"><img alt="" draggable="false" src="assets/images/atrak-school-logo.webp"></span>'+
     '</span>';
   document.body.appendChild(cursor);
-  root.classList.add('atrak-brand-cursor-enabled');
 
-  var frame=0, visible=false, pressed=false;
-  var x=-100, y=-100;
+  var frame=0, visible=false, pressed=false, lastFrame=0;
+  var targetX=-100, targetY=-100, currentX=-100, currentY=-100;
   var interactiveSelector='a,button,[role="button"],[role="link"],summary,label,select,input[type="button"],input[type="submit"],input[type="reset"],.nav-social-link,.atrak-second-nav-item';
   var textSelector='textarea,input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),[contenteditable="true"]';
 
@@ -6616,25 +6627,39 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     root.classList.toggle('atrak-brand-cursor-text',textEntry);
     cursor.classList.toggle('is-hover',interactive&&!textEntry);
   }
-  function schedulePosition(){
-    if(frame) return;
-    frame=requestAnimationFrame(function(){
-      frame=0;
-      cursor.style.transform='translate3d('+(x-20)+'px,'+(y-20)+'px,0)';
-    });
+  function render(timestamp){
+    frame=0;
+    var elapsed=lastFrame?Math.min(timestamp-lastFrame,40):16.7;
+    lastFrame=timestamp;
+    var blend=1-Math.exp(-elapsed/24);
+    currentX+=(targetX-currentX)*blend;
+    currentY+=(targetY-currentY)*blend;
+    cursor.style.transform='translate3d('+currentX+'px,'+currentY+'px,0)';
+    if(Math.abs(targetX-currentX)>.12 || Math.abs(targetY-currentY)>.12){
+      frame=requestAnimationFrame(render);
+    }else{
+      currentX=targetX;
+      currentY=targetY;
+      cursor.style.transform='translate3d('+currentX+'px,'+currentY+'px,0)';
+      lastFrame=0;
+    }
   }
   function onMove(event){
-    if(event.pointerType&&event.pointerType!=='mouse'&&event.pointerType!=='pen') return;
-    x=event.clientX; y=event.clientY;
+    if(event.pointerType && event.pointerType!=='mouse' && event.pointerType!=='pen') return;
+    targetX=event.clientX;
+    targetY=event.clientY;
     if(!visible){
       visible=true;
+      currentX=targetX;
+      currentY=targetY;
+      cursor.style.transform='translate3d('+currentX+'px,'+currentY+'px,0)';
       cursor.classList.add('is-visible');
     }
     updateState(event.target);
-    schedulePosition();
+    if(!frame) frame=requestAnimationFrame(render);
   }
   function onDown(event){
-    if(event.pointerType&&event.pointerType!=='mouse'&&event.pointerType!=='pen') return;
+    if(event.pointerType && event.pointerType!=='mouse' && event.pointerType!=='pen') return;
     pressed=true;
     cursor.classList.add('is-down');
   }
@@ -6647,6 +6672,11 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
     visible=false;
     cursor.classList.remove('is-visible','is-hover','is-down');
     root.classList.remove('atrak-brand-cursor-text');
+    if(frame){
+      cancelAnimationFrame(frame);
+      frame=0;
+    }
+    lastFrame=0;
   }
   document.addEventListener('pointermove',onMove,{passive:true});
   document.addEventListener('pointerdown',onDown,{passive:true});
