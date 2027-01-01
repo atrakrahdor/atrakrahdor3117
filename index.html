@@ -5665,7 +5665,7 @@ html body #mainAppContent #atrakHero .atrak-emblem-ring.ring-b{inset:-19.8px!imp
 }
 </style>
 
-<style id="atrak-h3-after-hero-opening-v29-20270101">
+<style id="atrak-h3-after-hero-opening-v30-20270101">
 /* Override the legacy high-specificity rule which set #pageNavigationBar::before
    to content:none/display:none and left the old rectangular parent surface visible. */
 
@@ -5692,7 +5692,9 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready.atrak-h3-stuck.atrak-has-s
   opacity:1!important;
   visibility:visible!important;
   pointer-events:auto!important;
-  position:relative!important;
+  position:sticky!important;
+  top:12px!important;
+  inset-block-start:12px!important;
   isolation:isolate!important;
   border:0!important;
   outline:0!important;
