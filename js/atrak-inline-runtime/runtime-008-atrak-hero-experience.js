@@ -1,608 +1,357 @@
-/* Atrak hero — interactive stellar dome.
-   Three canvas layers: a low-resolution sky field, luminous dome filaments,
-   and independently animated blue-white particles. Isolated to #atrakHero. */
+/* Atrak Hero: high-density volumetric galaxy centered on the school's emblem. */
 (function () {
   'use strict';
-
-  var icons = {
-    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8M8 15h5"/></svg>',
-    cap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3.8 3 8.2 3 12 0v-5M22 9v6"/></svg>',
-    screen: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 8h10M7 11h6"/></svg>'
-  };
-
   var scenes = new Set();
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function addSatellite(wrap, name, label, svg) {
-    var node = document.createElement('span');
-    node.className = 'atrak-emblem-satellite satellite-' + name;
-    node.setAttribute('aria-hidden', 'true');
-    node.setAttribute('title', label);
-    node.innerHTML = svg;
-    wrap.insertBefore(node, wrap.querySelector('.atrak-hero-emblem'));
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function gauss(r) {
+    var a = Math.max(1e-8, r()), b = r();
+    return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b);
+  }
+  function smooth(a, b, dt, speed) {
+    return a + (b - a) * (1 - Math.exp(-dt * speed));
   }
 
-  function seededRandom(seed) {
-    var value = seed >>> 0;
-    return function () {
-      value = (value * 1664525 + 1013904223) >>> 0;
-      return value / 4294967296;
-    };
-  }
-
-  function mountSky(hero) {
-    if (!hero || hero.dataset.atrakAstralMounted === 'true') return null;
+  function mount(hero) {
+    if (!hero || hero.dataset.atGalaxy === '1') return;
     var ambient = hero.querySelector('.atrak-hero-ambient');
-    if (!ambient) return null;
+    var wrap = hero.querySelector('.atrak-hero-emblem-wrap');
+    var logo = wrap && wrap.querySelector('.atrak-hero-emblem img');
+    if (!ambient || !wrap || !logo) return;
+    hero.dataset.atGalaxy = '1';
 
-    hero.dataset.atrakAstralMounted = 'true';
+    var old = ambient.querySelectorAll('.atrak-galaxy-canvas');
+    old.forEach(function (n) { n.remove(); });
+    var sky = document.createElement('canvas');
+    var nebula = document.createElement('canvas');
+    var stars = document.createElement('canvas');
+    sky.className = 'atrak-galaxy-canvas galaxy-sky';
+    nebula.className = 'atrak-galaxy-canvas galaxy-nebula';
+    stars.className = 'atrak-galaxy-canvas galaxy-stars';
+    [sky, nebula, stars].forEach(function (c) {
+      c.setAttribute('aria-hidden', 'true');
+      c.setAttribute('role', 'presentation');
+      ambient.appendChild(c);
+    });
+    var sctx = sky.getContext('2d', { alpha: true });
+    var nctx = nebula.getContext('2d', { alpha: true });
+    var pctx = stars.getContext('2d', { alpha: true });
+    if (!sctx || !nctx || !pctx) return;
 
-    /* Mirrors the reference structure: three separately rendered canvas layers. */
-    var skyCanvas = document.createElement('canvas');
-    skyCanvas.className = 'atrak-hero-astral-canvas canvas-sky';
-    skyCanvas.width = 192;
-    skyCanvas.height = 100;
-    skyCanvas.setAttribute('aria-hidden', 'true');
+    var W = 1, H = 1, DPR = 1, center = { x: 0, y: 0, rx: 250, ry: 200 };
+    var rand = rng(0xA7A7C0DE), particles = [], dust = [], distant = [], flares = [];
+    var raf = 0, running = false, visible = true, dead = false, last = 0;
+    var ro = null, io = null;
+    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, wave:0, waveX:.5, waveY:.5, lastWave:0 };
+    var palette = [[237,247,255],[200,225,255],[153,191,255],[126,150,255],[216,204,255],[245,218,247],[255,255,255]];
 
-    var domeCanvas = document.createElement('canvas');
-    domeCanvas.className = 'atrak-hero-astral-canvas canvas-filaments';
-    domeCanvas.setAttribute('aria-hidden', 'true');
-
-    var starCanvas = document.createElement('canvas');
-    starCanvas.className = 'atrak-hero-astral-canvas canvas-stars';
-    starCanvas.setAttribute('aria-hidden', 'true');
-
-    ambient.insertBefore(skyCanvas, ambient.firstChild);
-    ambient.insertBefore(domeCanvas, ambient.firstChild);
-    ambient.insertBefore(starCanvas, ambient.firstChild);
-
-    var skyCtx = skyCanvas.getContext('2d', { alpha: true });
-    var domeCtx = domeCanvas.getContext('2d', { alpha: true });
-    var starCtx = starCanvas.getContext('2d', { alpha: true });
-
-    if (!skyCtx || !domeCtx || !starCtx) {
-      [skyCanvas, domeCanvas, starCanvas].forEach(function (canvas) {
-        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-      });
-      hero.dataset.atrakAstralMounted = 'false';
-      return null;
+    function locateCenter() {
+      var a = hero.getBoundingClientRect(), b = wrap.getBoundingClientRect();
+      if (a.width && b.width) {
+        center.x = b.left + b.width / 2 - a.left;
+        center.y = b.top + b.height / 2 - a.top;
+      } else {
+        center.x = W * .30; center.y = H * .47;
+      }
+      var mobile = W < 650;
+      center.rx = Math.min(W * (mobile ? .49 : .39), mobile ? 260 : 445);
+      center.ry = Math.min(H * (mobile ? .56 : .66), mobile ? 210 : 310);
     }
 
-    var width = 1;
-    var height = 1;
-    var dpr = 1;
-    var random = seededRandom(0xA57A2027);
-    var stars = [];
-    var farStars = [];
-    var arcNodes = [];
-    var raf = 0;
-    var running = false;
-    var visible = true;
-    var destroyed = false;
-    var lastFrame = 0;
-    var resizeObserver = null;
-    var intersectionObserver = null;
-    var pointer = {
-      x: 0.5, y: 0.5,
-      targetX: 0.5, targetY: 0.5,
-      active: false
-    };
-
-    var colors = [
-      [233, 247, 255],
-      [190, 225, 255],
-      [145, 198, 255],
-      [218, 233, 255],
-      [167, 183, 255]
-    ];
-
-    function geometry() {
-      var compact = width < 650;
-      var cx = width * 0.5;
-      var base = compact ? height * 0.86 : height * 0.91;
-      var rx = width * (compact ? 0.56 : 0.545);
-      var ry = height * (compact ? 0.70 : 0.79);
-      return { cx: cx, base: base, rx: rx, ry: ry, compact: compact };
-    }
-
-    function makeField() {
-      stars = [];
-      farStars = [];
-      arcNodes = [];
-
-      var count = width < 420 ? 460 : (width < 700 ? 680 : (width < 1100 ? 960 : 1320));
+    function buildField() {
+      particles = []; dust = []; distant = []; flares = [];
+      var mobile = W < 650;
+      var count = mobile ? 760 : (W < 1050 ? 1320 : 1980);
+      var arms = 5;
       for (var i = 0; i < count; i++) {
-        /* Uniform position across a half-dome, with extra density close to its rim. */
-        var u = random() * 2 - 1;
-        var edge = Math.sqrt(Math.max(0, 1 - u * u));
-        var depth = Math.pow(random(), 0.72);
-        var inward = 0.10 + Math.pow(random(), 1.8) * 0.57;
-        var color = colors[Math.floor(random() * colors.length)];
-        var cluster = random() > 0.91;
-        stars.push({
-          u: u,
-          edge: edge,
-          depth: depth,
-          inward: inward,
-          jitter: (random() - 0.5) * (0.009 + random() * 0.025),
-          size: 0.22 + Math.pow(random(), 2.2) * 1.75,
-          alpha: 0.25 + random() * 0.72,
-          phase: random() * Math.PI * 2,
-          twinkle: 0.5 + random() * 1.7,
-          speed: (random() - 0.5) * 0.014,
-          color: color,
-          flare: random() > 0.989,
-          cluster: cluster
+        var arm = Math.floor(rand() * arms);
+        var radius = .035 + Math.pow(rand(), .78) * 1.10;
+        var theta = arm * Math.PI * 2 / arms + radius * 6.35 + gauss(rand) * (.055 + radius * .07);
+        var diffuse = i > count * .82;
+        var spread = diffuse ? .19 : (.018 + radius * .085);
+        var color = Math.floor(rand() * palette.length);
+        var special = rand();
+        particles.push({
+          r: radius, a: theta, arm: arm,
+          x: Math.cos(theta) * radius,
+          y: Math.sin(theta) * radius * (.39 + rand() * .12) + gauss(rand) * spread,
+          z: gauss(rand) * (.05 + radius * .18) + (diffuse ? gauss(rand) * .16 : 0),
+          size: diffuse ? .3 + Math.pow(rand(), 2) * 1.25 : .28 + Math.pow(rand(), 2.15) * 1.75,
+          alpha: diffuse ? .13 + rand() * .43 : .26 + rand() * .68,
+          color: color, phase: rand() * Math.PI * 2,
+          twinkle: .45 + rand() * 2.1,
+          speed: .035 + (1 - radius / 1.2) * .095,
+          direction: rand() > .5 ? 1 : -1,
+          glow: special > .975, flare: special > .996,
+          diffuse: diffuse, seed: rand() * 6.28
         });
       }
-
-      var fieldCount = width < 650 ? 120 : 250;
-      for (var j = 0; j < fieldCount; j++) {
-        farStars.push({
-          x: random(),
-          y: random(),
-          z: 0.12 + random() * 0.88,
-          size: 0.2 + random() * 0.78,
-          alpha: 0.12 + random() * 0.42,
-          phase: random() * Math.PI * 2,
-          color: random() > 0.75 ? '208,229,255' : '238,246,255'
+      var dustCount = mobile ? 34 : 66;
+      for (var d = 0; d < dustCount; d++) {
+        var da = rand() * Math.PI * 2, dr = .12 + Math.pow(rand(), .62) * 1.1;
+        dust.push({
+          x: Math.cos(da) * dr, y: Math.sin(da) * dr * .42,
+          z: gauss(rand) * .24, r: .035 + rand() * .11,
+          alpha: .035 + rand() * .105, phase: rand() * 6.28,
+          hue: rand() > .78 ? '170,155,255' : (rand() > .42 ? '90,155,255' : '190,215,255')
         });
       }
-
-      /* Fine points on the outer dome arcs make the curved silhouette read clearly. */
-      for (var ring = 0; ring < 6; ring++) {
-        var scale = 1 - ring * 0.075;
-        var samples = Math.round((width < 650 ? 105 : 190) * (1 - ring * 0.035));
-        for (var k = 0; k < samples; k++) {
-          var t = k / (samples - 1);
-          var angle = Math.PI * (1 - t);
-          arcNodes.push({
-            angle: angle,
-            scale: scale,
-            ring: ring,
-            phase: random() * Math.PI * 2,
-            size: 0.25 + random() * (ring === 0 ? 1.15 : 0.75),
-            alpha: 0.12 + random() * (ring === 0 ? 0.47 : 0.24),
-            color: random() > 0.62 ? '188,220,255' : '232,244,255'
-          });
-        }
+      var farCount = mobile ? 90 : 190;
+      for (var f = 0; f < farCount; f++) {
+        distant.push({x:rand(), y:rand(), z:.1 + rand() * .9, size:.22 + rand() * .9, alpha:.12 + rand() * .37, phase:rand()*6.28});
+      }
+      for (var q = 0; q < 9; q++) {
+        var a = rand() * 6.28, r = .65 + rand() * .43;
+        flares.push({x:Math.cos(a)*r, y:Math.sin(a)*r*.45, z:gauss(rand)*.13, size:1.2+rand()*2.1, phase:rand()*6.28});
       }
     }
 
     function resize() {
-      if (destroyed) return;
+      if (dead) return;
       var rect = hero.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      dpr = Math.min(1.6, Math.max(1, window.devicePixelRatio || 1));
-
-      skyCanvas.style.width = '100%';
-      skyCanvas.style.height = '100%';
-
-      domeCanvas.width = Math.max(1, Math.round(width * dpr));
-      domeCanvas.height = Math.max(1, Math.round(height * dpr));
-      starCanvas.width = Math.max(1, Math.round(width * dpr));
-      starCanvas.height = Math.max(1, Math.round(height * dpr));
-
-      domeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      skyCtx.setTransform(skyCanvas.width / width, 0, 0, skyCanvas.height / height, 0, 0);
-
-      makeField();
-      draw(performance.now());
-    }
-
-    function drawSky(time, g) {
-      skyCtx.clearRect(0, 0, width, height);
-
-      var haze = skyCtx.createRadialGradient(g.cx, g.base - g.ry * 0.84, 0, g.cx, g.base - g.ry * 0.84, g.rx * 0.82);
-      haze.addColorStop(0, 'rgba(105,160,255,0.18)');
-      haze.addColorStop(0.28, 'rgba(64,119,218,0.12)');
-      haze.addColorStop(0.62, 'rgba(59,77,159,0.055)');
-      haze.addColorStop(1, 'rgba(8,12,28,0)');
-      skyCtx.fillStyle = haze;
-      skyCtx.fillRect(0, 0, width, height);
-
-      var apex = skyCtx.createRadialGradient(g.cx, g.base - g.ry, 0, g.cx, g.base - g.ry, g.ry * 0.42);
-      apex.addColorStop(0, 'rgba(224,243,255,0.26)');
-      apex.addColorStop(0.14, 'rgba(117,183,255,0.16)');
-      apex.addColorStop(0.5, 'rgba(73,134,236,0.065)');
-      apex.addColorStop(1, 'rgba(73,134,236,0)');
-      skyCtx.fillStyle = apex;
-      skyCtx.fillRect(0, 0, width, height);
-
-      var ambient = skyCtx.createLinearGradient(0, 0, width, height);
-      ambient.addColorStop(0, 'rgba(20,31,67,0.02)');
-      ambient.addColorStop(0.5, 'rgba(7,13,31,0.11)');
-      ambient.addColorStop(1, 'rgba(22,33,70,0.015)');
-      skyCtx.fillStyle = ambient;
-      skyCtx.fillRect(0, 0, width, height);
-
-      if (pointer.active) {
-        var px = pointer.x * width;
-        var py = pointer.y * height;
-        var cursorLight = skyCtx.createRadialGradient(px, py, 0, px, py, Math.min(250, width * 0.25));
-        cursorLight.addColorStop(0, 'rgba(194,226,255,0.11)');
-        cursorLight.addColorStop(0.35, 'rgba(90,164,255,0.055)');
-        cursorLight.addColorStop(1, 'rgba(90,164,255,0)');
-        skyCtx.fillStyle = cursorLight;
-        skyCtx.fillRect(0, 0, width, height);
-      }
-
-      var pulse = 0.5 + Math.sin(time * 0.00055) * 0.5;
-      var lowerBloom = skyCtx.createRadialGradient(g.cx, g.base - g.ry * 0.22, 0, g.cx, g.base - g.ry * 0.22, g.rx * 0.7);
-      lowerBloom.addColorStop(0, 'rgba(62,112,207,' + (0.03 + pulse * 0.025) + ')');
-      lowerBloom.addColorStop(1, 'rgba(62,112,207,0)');
-      skyCtx.fillStyle = lowerBloom;
-      skyCtx.fillRect(0, 0, width, height);
-    }
-
-    function drawDome(time, g) {
-      domeCtx.clearRect(0, 0, width, height);
-      var mx = (pointer.x - 0.5) * 23;
-      var my = (pointer.y - 0.5) * 15;
-      var tilt = (pointer.x - 0.5) * 0.045;
-
-      domeCtx.save();
-      domeCtx.translate(g.cx + mx, g.base + my);
-      domeCtx.transform(1, 0, tilt, 1, 0, 0);
-      domeCtx.globalCompositeOperation = 'lighter';
-
-      /* Nested dome arcs, not a spiral: a clean, luminous particle arch. */
-      for (var i = 0; i < 7; i++) {
-        var scale = 1 - i * 0.075;
-        domeCtx.beginPath();
-        domeCtx.ellipse(0, 0, g.rx * scale, g.ry * scale, 0, Math.PI, Math.PI * 2, false);
-        var arcAlpha = 0.035 + (1 - i / 7) * 0.09;
-        domeCtx.strokeStyle = 'rgba(141,196,255,' + arcAlpha + ')';
-        domeCtx.lineWidth = i === 0 ? 1.05 : 0.55;
-        domeCtx.setLineDash(i % 2 ? [1, 8] : [1, 5]);
-        domeCtx.stroke();
-      }
-
-      domeCtx.setLineDash([]);
-      /* Radial meridians add a subtle 3D dome/shell, visible mostly near the apex. */
-      for (var meridian = 0; meridian < 15; meridian++) {
-        var angle = Math.PI + (Math.PI * meridian / 14);
-        var x = Math.cos(angle) * g.rx;
-        var y = Math.sin(angle) * g.ry;
-        domeCtx.beginPath();
-        domeCtx.moveTo(0, -g.ry);
-        domeCtx.quadraticCurveTo(x * 0.44, y * 0.52 - g.ry * 0.2, x, 0);
-        domeCtx.strokeStyle = 'rgba(126,181,255,' + (0.018 + (meridian % 3) * 0.008) + ')';
-        domeCtx.lineWidth = 0.45;
-        domeCtx.stroke();
-      }
-
-      /* Fine arc nodes follow the same shell, each with its own twinkle. */
-      arcNodes.forEach(function (node) {
-        var angle = node.angle + Math.sin(time * 0.0003 + node.phase) * 0.0018;
-        var x = Math.cos(angle) * g.rx * node.scale;
-        var y = Math.sin(angle) * g.ry * node.scale;
-        var twinkle = 0.62 + 0.38 * Math.sin(time * 0.0008 + node.phase);
-        domeCtx.globalAlpha = node.alpha * twinkle;
-        domeCtx.fillStyle = 'rgba(' + node.color + ',1)';
-        domeCtx.beginPath();
-        domeCtx.arc(x, y, node.size, 0, Math.PI * 2);
-        domeCtx.fill();
+      W = Math.max(1, rect.width); H = Math.max(1, rect.height);
+      DPR = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
+      sky.width = 192; sky.height = 100;
+      [nebula, stars].forEach(function (c) {
+        c.width = Math.max(1, Math.round(W * DPR));
+        c.height = Math.max(1, Math.round(H * DPR));
       });
-
-      domeCtx.globalAlpha = 1;
-      domeCtx.restore();
-      domeCtx.globalCompositeOperation = 'source-over';
+      sky.style.width = nebula.style.width = stars.style.width = '100%';
+      sky.style.height = nebula.style.height = stars.style.height = '100%';
+      sctx.setTransform(192/W, 0, 0, 100/H, 0, 0);
+      nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      locateCenter(); buildField(); render(performance.now(), 1/60);
     }
 
-    function starPosition(star, g, time) {
-      var u = star.u + Math.sin(time * 0.00012 + star.phase) * star.speed;
-      u = Math.max(-1, Math.min(1, u));
-      var edge = Math.sqrt(Math.max(0, 1 - u * u));
-      var depthScale = 0.72 + star.inward * 0.28;
-      var x = g.cx + u * g.rx * (0.94 + star.depth * 0.06);
-      var y = g.base - edge * g.ry * depthScale;
-
-      /* A barely perceptible breathing motion makes the cloud feel alive. */
-      y += Math.sin(time * 0.00028 + star.phase) * (0.8 + star.depth * 1.2);
-      x += (pointer.x - 0.5) * (7 + star.depth * 31);
-      y += (pointer.y - 0.5) * (4 + star.depth * 22);
-      return { x: x, y: y };
+    function project(x, y, z, spin) {
+      var c = Math.cos(spin), s = Math.sin(spin);
+      var X = x*c - z*s, Z = x*s + z*c;
+      var cp = Math.cos(pointer.pitch), sp = Math.sin(pointer.pitch);
+      var Y = y*cp - Z*sp; Z = y*sp + Z*cp;
+      var perspective = 1 / Math.max(.62, 1 + Z*.24);
+      return {
+        x:center.x + X*center.rx*perspective + pointer.yaw*14*(1-Z),
+        y:center.y + Y*center.ry*perspective + pointer.pitch*9*(1-Z),
+        z:Z, scale:perspective
+      };
     }
 
-    function drawFlare(ctx, x, y, strength, time, size) {
-      var pulse = 0.8 + 0.2 * Math.sin(time * 0.0011);
-      var radius = size * pulse;
-      var glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 8);
-      glow.addColorStop(0, 'rgba(255,255,255,' + (0.78 * strength) + ')');
-      glow.addColorStop(0.055, 'rgba(219,240,255,' + (0.46 * strength) + ')');
-      glow.addColorStop(0.22, 'rgba(104,174,255,' + (0.16 * strength) + ')');
-      glow.addColorStop(1, 'rgba(74,145,255,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x - radius * 8, y - radius * 8, radius * 16, radius * 16);
-
-      ctx.globalAlpha = strength * 0.9;
-      ctx.strokeStyle = 'rgba(238,248,255,0.95)';
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(x - radius * 5, y);
-      ctx.lineTo(x + radius * 5, y);
-      ctx.moveTo(x, y - radius * 5);
-      ctx.lineTo(x, y + radius * 5);
-      ctx.stroke();
-
-      ctx.globalAlpha = strength * 0.48;
-      ctx.beginPath();
-      ctx.moveTo(x - radius * 2.8, y - radius * 2.8);
-      ctx.lineTo(x + radius * 2.8, y + radius * 2.8);
-      ctx.moveTo(x + radius * 2.8, y - radius * 2.8);
-      ctx.lineTo(x - radius * 2.8, y + radius * 2.8);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+    function drawSky(time) {
+      sctx.clearRect(0,0,W,H);
+      var r = Math.max(center.rx,center.ry)*1.8;
+      var g = sctx.createRadialGradient(center.x,center.y,0,center.x,center.y,r);
+      g.addColorStop(0,'rgba(102,157,255,.24)');
+      g.addColorStop(.20,'rgba(72,112,226,.16)');
+      g.addColorStop(.47,'rgba(61,75,167,.085)');
+      g.addColorStop(.76,'rgba(25,36,86,.025)');
+      g.addColorStop(1,'rgba(4,8,20,0)');
+      sctx.fillStyle=g; sctx.fillRect(0,0,W,H);
+      var core=sctx.createRadialGradient(center.x,center.y,0,center.x,center.y,center.rx*.48);
+      core.addColorStop(0,'rgba(235,246,255,.28)');
+      core.addColorStop(.15,'rgba(145,193,255,.20)');
+      core.addColorStop(.44,'rgba(91,144,255,.08)');
+      core.addColorStop(1,'rgba(91,144,255,0)');
+      sctx.fillStyle=core; sctx.fillRect(center.x-center.rx,center.y-center.rx,center.rx*2,center.rx*2);
+      if(pointer.active){
+        var px=pointer.x*W, py=pointer.y*H, rr=Math.min(260,W*.24);
+        var m=sctx.createRadialGradient(px,py,0,px,py,rr);
+        m.addColorStop(0,'rgba(220,239,255,.16)'); m.addColorStop(.28,'rgba(114,179,255,.075)'); m.addColorStop(1,'rgba(114,179,255,0)');
+        sctx.fillStyle=m; sctx.fillRect(px-rr,py-rr,rr*2,rr*2);
+      }
     }
 
-    function drawStars(time, g) {
-      starCtx.clearRect(0, 0, width, height);
-      starCtx.globalCompositeOperation = 'lighter';
-
-      farStars.forEach(function (star) {
-        var alpha = star.alpha * (0.72 + Math.sin(time * 0.00065 + star.phase) * 0.28);
-        var x = star.x * width + (pointer.x - 0.5) * star.z * 22;
-        var y = star.y * height + (pointer.y - 0.5) * star.z * 15;
-        starCtx.globalAlpha = alpha;
-        starCtx.fillStyle = 'rgba(' + star.color + ',1)';
-        starCtx.beginPath();
-        starCtx.arc(x, y, star.size, 0, Math.PI * 2);
-        starCtx.fill();
+    function drawNebula(time) {
+      nctx.clearRect(0,0,W,H);
+      nctx.save(); nctx.globalCompositeOperation='lighter';
+      var spin=time*.000036 + pointer.yaw*.30;
+      dust.forEach(function(d){
+        var p=project(d.x,d.y,d.z,spin*.25), pulse=.85+Math.sin(time*.00032+d.phase)*.15;
+        var size=d.r*center.rx*(1+p.z*.22), alpha=d.alpha*pulse;
+        var grad=nctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(5,size));
+        grad.addColorStop(0,'rgba('+d.hue+','+(alpha*1.8)+')');
+        grad.addColorStop(.3,'rgba('+d.hue+','+(alpha*.75)+')');
+        grad.addColorStop(1,'rgba('+d.hue+',0)');
+        nctx.fillStyle=grad; nctx.fillRect(p.x-size,p.y-size,size*2,size*2);
       });
-
-      var pointerX = pointer.x * width;
-      var pointerY = pointer.y * height;
-      var localRadius = Math.max(90, Math.min(width * 0.12, 170));
-
-      stars.forEach(function (star) {
-        var pos = starPosition(star, g, time);
-        var x = pos.x;
-        var y = pos.y;
-
-        if (pointer.active) {
-          var dx = pointerX - x;
-          var dy = pointerY - y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          var influence = Math.max(0, 1 - dist / localRadius);
-          var force = influence * influence * 0.13 * (0.35 + star.depth * 0.65);
-          x += dx * force;
-          y += dy * force;
+      for(var arm=0;arm<5;arm++){
+        nctx.beginPath();
+        for(var j=0;j<=190;j++){
+          var t=j/190, r=.025+t*1.13;
+          var a=arm*Math.PI*2/5+r*6.35+spin+Math.sin(t*13+arm)*.018;
+          var z=Math.sin(a*1.7+arm)*(.07+r*.035);
+          var p=project(Math.cos(a)*r,Math.sin(a)*r*.42,z,spin*.23);
+          if(j===0)nctx.moveTo(p.x,p.y);else nctx.lineTo(p.x,p.y);
         }
+        var ribbon=nctx.createLinearGradient(center.x-center.rx,center.y-center.ry,center.x+center.rx,center.y+center.ry);
+        ribbon.addColorStop(0,'rgba(80,137,255,0)');
+        ribbon.addColorStop(.22,'rgba(112,166,255,.05)');
+        ribbon.addColorStop(.49,'rgba(179,207,255,.17)');
+        ribbon.addColorStop(.72,'rgba(118,160,255,.08)');
+        ribbon.addColorStop(1,'rgba(80,137,255,0)');
+        nctx.strokeStyle=ribbon; nctx.lineWidth=arm%2?5.5:3.4;
+        nctx.shadowBlur=17; nctx.shadowColor='rgba(117,170,255,.27)'; nctx.stroke();
+      }
+      nctx.shadowBlur=0;
+      for(var ring=0;ring<4;ring++){
+        nctx.save(); nctx.translate(center.x,center.y); nctx.rotate((ring-1.5)*.055+pointer.yaw*.1);
+        nctx.beginPath(); nctx.ellipse(0,0,center.rx*(.38+ring*.17),center.ry*(.24+ring*.085),0,0,Math.PI*2);
+        nctx.strokeStyle='rgba(164,204,255,'+(ring===1?.13:.065)+')'; nctx.lineWidth=.7;
+        nctx.setLineDash(ring%2?[1,7]:[1,11]); nctx.stroke(); nctx.restore();
+      }
+      nctx.setLineDash([]); nctx.restore();
+    }
 
-        var twinkle = 0.54 + 0.46 * Math.sin(time * (0.00065 + star.twinkle * 0.00032) + star.phase);
-        var alpha = star.alpha * twinkle;
-        var radius = star.size * (0.77 + twinkle * 0.42);
+    function flare(x,y,size,strength,time){
+      var pulse=.86+.14*Math.sin(time*.0014), r=size*pulse;
+      var grad=pctx.createRadialGradient(x,y,0,x,y,r*8);
+      grad.addColorStop(0,'rgba(255,255,255,'+(.95*strength)+')');
+      grad.addColorStop(.07,'rgba(216,237,255,'+(.58*strength)+')');
+      grad.addColorStop(.26,'rgba(102,170,255,'+(.2*strength)+')');
+      grad.addColorStop(1,'rgba(102,170,255,0)');
+      pctx.fillStyle=grad; pctx.fillRect(x-r*8,y-r*8,r*16,r*16);
+      pctx.globalAlpha=strength*.8; pctx.strokeStyle='rgba(244,250,255,.95)'; pctx.lineWidth=.7;
+      pctx.beginPath(); pctx.moveTo(x-r*4.5,y); pctx.lineTo(x+r*4.5,y); pctx.moveTo(x,y-r*4.5); pctx.lineTo(x,y+r*4.5); pctx.stroke(); pctx.globalAlpha=1;
+    }
 
-        starCtx.globalAlpha = alpha;
-        starCtx.fillStyle = 'rgba(' + star.color.join(',') + ',1)';
-        if (star.flare || star.cluster) {
-          starCtx.shadowColor = 'rgba(166,211,255,0.95)';
-          starCtx.shadowBlur = 5 + radius * 4;
+    function drawParticles(time) {
+      pctx.clearRect(0,0,W,H); pctx.globalCompositeOperation='lighter';
+      distant.forEach(function(d){
+        pctx.globalAlpha=d.alpha*(.75+.25*Math.sin(time*.0007+d.phase));
+        pctx.fillStyle=d.z>.65?'rgba(218,235,255,1)':'rgba(184,205,255,1)';
+        pctx.beginPath(); pctx.arc(d.x*W+(pointer.x-.5)*22*d.z,d.y*H+(pointer.y-.5)*16*d.z,d.size,0,Math.PI*2); pctx.fill();
+      });
+      var spin=time*.000036+pointer.yaw*.3;
+      var mx=pointer.x*W,my=pointer.y*H,range=Math.max(90,Math.min(225,center.rx*.62));
+      var bins=[]; for(var c=0;c<palette.length*4;c++) bins[c]=[];
+      particles.forEach(function(part){
+        var a=part.a+spin*part.direction*(.22+part.r*.58);
+        var x=Math.cos(a)*part.r;
+        var y=Math.sin(a)*part.r*.42+part.y*.22;
+        var z=part.z+Math.sin(time*.00024+part.phase)*.018;
+        var pos=project(x,y,z,spin*.3);
+        var dx=mx-pos.x,dy=my-pos.y,dist=Math.sqrt(dx*dx+dy*dy);
+        var near=pointer.active?Math.max(0,1-dist/range):0;
+        if(near>0){
+          var force=near*near*pointer.power;
+          var tangent=force*(part.direction>0?1:-1);
+          pos.x+=(-dy/Math.max(1,dist))*tangent*54-dx*force*.075;
+          pos.y+=(dx/Math.max(1,dist))*tangent*54-dy*force*.075;
         }
-        starCtx.beginPath();
-        starCtx.arc(x, y, radius, 0, Math.PI * 2);
-        starCtx.fill();
-        starCtx.shadowBlur = 0;
-
-        if (star.flare) {
-          starCtx.globalAlpha = alpha * 0.52;
-          starCtx.strokeStyle = 'rgba(224,243,255,0.9)';
-          starCtx.lineWidth = 0.55;
-          starCtx.beginPath();
-          starCtx.moveTo(x - radius * 3.2, y);
-          starCtx.lineTo(x + radius * 3.2, y);
-          starCtx.moveTo(x, y - radius * 3.2);
-          starCtx.lineTo(x, y + radius * 3.2);
-          starCtx.stroke();
+        if(pointer.wave>0){
+          var wx=pointer.waveX*W,wy=pointer.waveY*H,wdx=pos.x-wx,wdy=pos.y-wy,wd=Math.sqrt(wdx*wdx+wdy*wdy);
+          var wave=Math.exp(-Math.pow((wd-(1-pointer.wave)*220)/24,2))*pointer.wave;
+          pos.x+=wdx/Math.max(1,wd)*wave*18; pos.y+=wdy/Math.max(1,wd)*wave*18;
+        }
+        var tw=.58+.42*Math.sin(time*(.00065+part.twinkle*.00025)+part.phase);
+        var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42)*(1+near*.8));
+        var size=part.size*pos.scale*(.78+tw*.38);
+        var ab=Math.max(0,Math.min(3,Math.floor(alpha*4)));
+        bins[part.color*4+ab].push([pos.x,pos.y,size]);
+        if(part.flare && alpha>.28){
+          pctx.globalAlpha=alpha*.48; pctx.strokeStyle='rgba(235,246,255,.9)'; pctx.lineWidth=.5;
+          pctx.beginPath(); pctx.moveTo(pos.x-size*3.2,pos.y); pctx.lineTo(pos.x+size*3.2,pos.y); pctx.moveTo(pos.x,pos.y-size*3.2); pctx.lineTo(pos.x,pos.y+size*3.2); pctx.stroke();
         }
       });
-
-      /* The brightest star sits at the dome's apex, as in the reference. */
-      var apexX = g.cx + (pointer.x - 0.5) * 34;
-      var apexY = g.base - g.ry + (pointer.y - 0.5) * 16;
-      drawFlare(starCtx, apexX, apexY, 1, time, width < 650 ? 3.2 : 4.1);
-
-      /* A few restrained highlights travel along the outer arc. */
-      for (var i = 0; i < 3; i++) {
-        var phase = time * 0.00008 + i * 2.1;
-        var angle = Math.PI + (phase % 1) * Math.PI;
-        var fx = g.cx + Math.cos(angle) * g.rx * 0.96;
-        var fy = g.base + Math.sin(angle) * g.ry * 0.96;
-        drawFlare(starCtx, fx, fy, 0.20, time + i * 500, 1.5);
-      }
-
-      starCtx.globalAlpha = 1;
-      starCtx.globalCompositeOperation = 'source-over';
-    }
-
-    function draw(time) {
-      if (destroyed) return;
-      pointer.x += (pointer.targetX - pointer.x) * 0.072;
-      pointer.y += (pointer.targetY - pointer.y) * 0.072;
-      var g = geometry();
-      drawSky(time, g);
-      drawDome(time, g);
-      drawStars(time, g);
-
-      var tiltX = (pointer.y - 0.5) * -1.5;
-      var tiltY = (pointer.x - 0.5) * 2.1;
-      hero.style.setProperty('--astral-rotate-x', tiltX.toFixed(2) + 'deg');
-      hero.style.setProperty('--astral-rotate-y', tiltY.toFixed(2) + 'deg');
-      hero.style.setProperty('--astral-shift-x', ((pointer.x - 0.5) * 4).toFixed(1) + 'px');
-      hero.style.setProperty('--astral-shift-y', ((pointer.y - 0.5) * 3).toFixed(1) + 'px');
-    }
-
-    function stop() {
-      running = false;
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-    }
-
-    function frame(time) {
-      if (destroyed || !hero.isConnected) {
-        destroy();
-        return;
-      }
-      if (!visible || document.visibilityState === 'hidden') {
-        stop();
-        return;
-      }
-      if (time - lastFrame >= 1000 / 48) {
-        draw(time);
-        lastFrame = time;
-      }
-      raf = window.requestAnimationFrame(frame);
-    }
-
-    function start() {
-      if (destroyed || running || !visible || document.visibilityState === 'hidden' || (reducedMotion && reducedMotion.matches)) return;
-      running = true;
-      lastFrame = 0;
-      raf = window.requestAnimationFrame(frame);
-    }
-
-    function onPointerMove(event) {
-      if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-      var rect = hero.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      pointer.targetX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      pointer.targetY = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-      pointer.active = true;
-      if (reducedMotion && reducedMotion.matches) {
-        pointer.x = pointer.targetX;
-        pointer.y = pointer.targetY;
-        draw(performance.now());
-      }
-    }
-
-    function onPointerLeave() {
-      pointer.targetX = 0.5;
-      pointer.targetY = 0.5;
-      pointer.active = false;
-      if (reducedMotion && reducedMotion.matches) {
-        pointer.x = 0.5;
-        pointer.y = 0.5;
-        draw(performance.now());
-      }
-    }
-
-    function onVisibility() {
-      if (document.visibilityState === 'hidden') stop();
-      else start();
-    }
-
-    function destroy() {
-      if (destroyed) return;
-      destroyed = true;
-      stop();
-      if (resizeObserver) resizeObserver.disconnect();
-      if (intersectionObserver) intersectionObserver.disconnect();
-      hero.removeEventListener('pointermove', onPointerMove);
-      hero.removeEventListener('pointerleave', onPointerLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('resize', resize);
-      [skyCanvas, domeCanvas, starCanvas].forEach(function (canvas) {
-        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      bins.forEach(function(bin,index){
+        if(!bin.length)return;
+        var color=palette[Math.floor(index/4)], alpha=.23+(index%4)*.23;
+        pctx.globalAlpha=alpha; pctx.fillStyle='rgb('+color.join(',')+')'; pctx.beginPath();
+        for(var k=0;k<bin.length;k++){var v=bin[k];pctx.moveTo(v[0]+v[2],v[1]);pctx.arc(v[0],v[1],v[2],0,Math.PI*2);}
+        pctx.fill();
       });
-      scenes.delete(scene);
-    }
-
-    var scene = { hero: hero, destroy: destroy };
-    scenes.add(scene);
-    hero.addEventListener('pointermove', onPointerMove, { passive: true });
-    hero.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
-
-    if ('ResizeObserver' in window) {
-      resizeObserver = new ResizeObserver(resize);
-      resizeObserver.observe(hero);
-    } else {
-      window.addEventListener('resize', resize, { passive: true });
-    }
-
-    if ('IntersectionObserver' in window) {
-      intersectionObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          visible = entry.isIntersecting;
-          if (visible) start();
-          else stop();
-        });
-      }, { threshold: 0.02 });
-      intersectionObserver.observe(hero);
-    }
-
-    resize();
-    start();
-    return scene;
-  }
-
-  function enhance(hero) {
-    if (!hero) return;
-    var wrap = hero.querySelector('.atrak-hero-emblem-wrap');
-    if (wrap && wrap.querySelector('.atrak-hero-emblem img') && hero.dataset.atrakHeroEnhanced !== 'true') {
-      hero.dataset.atrakHeroEnhanced = 'true';
-      hero.classList.add('atrak-hero-enhanced');
-
-      var orbitC = document.createElement('span');
-      orbitC.className = 'atrak-emblem-orbit orbit-c';
-      orbitC.setAttribute('aria-hidden', 'true');
-      var orbitD = document.createElement('span');
-      orbitD.className = 'atrak-emblem-orbit orbit-d';
-      orbitD.setAttribute('aria-hidden', 'true');
-      var emblem = wrap.querySelector('.atrak-hero-emblem');
-      wrap.insertBefore(orbitC, emblem);
-      wrap.insertBefore(orbitD, emblem);
-
-      addSatellite(wrap, 'book', 'منابع درسی', icons.book);
-      addSatellite(wrap, 'cap', 'مسیر تحصیلی', icons.cap);
-      addSatellite(wrap, 'screen', 'آموزش مجازی', icons.screen);
-
-      window.requestAnimationFrame(function () {
-        if (hero.isConnected) hero.classList.add('atrak-hero-ready');
+      pctx.globalAlpha=1;
+      particles.forEach(function(part){
+        if(!part.glow)return;
+        var a=part.a+spin*part.direction*(.22+part.r*.58);
+        var pos=project(Math.cos(a)*part.r,Math.sin(a)*part.r*.42+part.y*.22,part.z,spin*.3);
+        var tw=.55+.45*Math.sin(time*.001+part.phase);
+        if(tw>.9) flare(pos.x,pos.y,1.0+part.size*.5,.14,time);
       });
-    }
-    mountSky(hero);
-  }
-
-  function scan(root) {
-    var scope = root && root.querySelectorAll ? root : document;
-    if (scope.matches && scope.matches('#atrakHero')) enhance(scope);
-    scope.querySelectorAll('#atrakHero').forEach(enhance);
-  }
-
-  function cleanupDetached() {
-    scenes.forEach(function (scene) {
-      if (!scene.hero.isConnected) scene.destroy();
-    });
-  }
-
-  function boot() {
-    scan(document);
-    var host = document.getElementById('mainAppContent') || document.body;
-    if (!host || !window.MutationObserver) return;
-
-    var observer = new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        mutations[i].addedNodes.forEach(function (node) {
-          if (node.nodeType === 1) scan(node);
-        });
+      flares.forEach(function(f){
+        var a=time*.00011+f.phase;
+        var pos=project(f.x*Math.cos(a*.17)-f.z*Math.sin(a*.17),f.y,f.z,spin*.25);
+        flare(pos.x,pos.y,f.size,.22+.2*(.5+.5*Math.sin(time*.001+f.phase)),time);
+      });
+      var pulse=.5+.5*Math.sin(time*.0007);
+      var coreR=Math.max(52,Math.min(124,center.rx*.22));
+      var core=pctx.createRadialGradient(center.x,center.y,0,center.x,center.y,coreR);
+      core.addColorStop(0,'rgba(255,255,255,'+(.22+pulse*.07+pointer.power*.07)+')');
+      core.addColorStop(.15,'rgba(206,230,255,.18)');
+      core.addColorStop(.42,'rgba(113,169,255,.09)');
+      core.addColorStop(1,'rgba(113,169,255,0)');
+      pctx.fillStyle=core; pctx.fillRect(center.x-coreR,center.y-coreR,coreR*2,coreR*2);
+      if(pointer.active){
+        var lensDist=Math.hypot(mx-center.x,my-center.y);
+        var influence=Math.max(0,1-lensDist/(center.rx*1.2));
+        if(influence>.02){pctx.globalAlpha=influence*.34*pointer.power;pctx.strokeStyle='rgba(218,239,255,.9)';pctx.lineWidth=1;pctx.beginPath();pctx.arc(center.x,center.y,30+influence*52+pulse*3,0,Math.PI*2);pctx.stroke();pctx.globalAlpha=1;}
       }
-      cleanupDetached();
-      scan(host);
-    });
-    observer.observe(host, { childList: true, subtree: true });
-    window.addEventListener('pageshow', function () {
-      scan(host);
-      cleanupDetached();
-    }, { passive: true });
+      pctx.globalCompositeOperation='source-over';
+    }
+
+    function render(time,dt){
+      if(dead)return;
+      dt=Math.min(.05,Math.max(.001,dt||1/60));
+      pointer.x=smooth(pointer.x,pointer.tx,dt,9);
+      pointer.y=smooth(pointer.y,pointer.ty,dt,9);
+      pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
+      pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
+      pointer.power=smooth(pointer.power,pointer.tpower,dt,7.2);
+      if(pointer.wave>0)pointer.wave=Math.max(0,pointer.wave-dt*1.45);
+      drawSky(time); drawNebula(time); drawParticles(time);
+      hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
+      hero.style.setProperty('--galaxy-y',(pointer.y-.5).toFixed(3));
+      hero.style.setProperty('--galaxy-tilt-x',(pointer.pitch*3.2).toFixed(2)+'deg');
+      hero.style.setProperty('--galaxy-tilt-y',(pointer.yaw*4.2).toFixed(2)+'deg');
+    }
+
+    function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+    function frame(t){
+      if(dead||!hero.isConnected){destroy();return;}
+      if(!visible||document.visibilityState==='hidden'){stop();return;}
+      var dt=last?(t-last)/1000:1/60;last=t;
+      render(t,dt);raf=requestAnimationFrame(frame);
+    }
+    function start(){if(dead||running||!visible||document.visibilityState==='hidden'||(reduce&&reduce.matches))return;running=true;last=0;raf=requestAnimationFrame(frame);}
+    function enter(){pointer.active=true;pointer.tpower=1;hero.classList.add('atrak-galaxy-hover');}
+    function move(e){
+      if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+      var r=hero.getBoundingClientRect();if(!r.width||!r.height)return;
+      var nx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+      var ny=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+      pointer.tx=nx;pointer.ty=ny;pointer.tyaw=(nx-.5)*1.05;pointer.tpitch=(ny-.5)*.72;
+      pointer.active=true;pointer.tpower=1;
+      pointer.waveX=nx;pointer.waveY=ny;
+      var now=performance.now();
+      if(now-pointer.lastWave>180){pointer.wave=1;pointer.lastWave=now;}
+    }
+    function leave(){pointer.active=false;pointer.tpower=0;pointer.tx=.5;pointer.ty=.5;pointer.tyaw=0;pointer.tpitch=0;pointer.wave=0;hero.classList.remove('atrak-galaxy-hover');}
+    function visibility(){if(document.visibilityState==='hidden')stop();else start();}
+    function destroy(){
+      if(dead)return;dead=true;stop();if(ro)ro.disconnect();if(io)io.disconnect();
+      hero.removeEventListener('pointerenter',enter);hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',leave);
+      document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',resize);
+      [sky,nebula,stars].forEach(function(c){if(c.parentNode)c.remove();});
+      hero.classList.remove('atrak-galaxy-hover');hero.dataset.atGalaxy='0';scenes.delete(scene);
+    }
+    var scene={hero:hero,destroy:destroy};scenes.add(scene);
+    hero.addEventListener('pointerenter',enter,{passive:true});hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',leave,{passive:true});
+    document.addEventListener('visibilitychange',visibility);
+    if('ResizeObserver'in window){ro=new ResizeObserver(resize);ro.observe(hero);ro.observe(wrap);}else window.addEventListener('resize',resize,{passive:true});
+    if('IntersectionObserver'in window){io=new IntersectionObserver(function(entries){entries.forEach(function(e){visible=e.isIntersecting;if(visible)start();else stop();});},{threshold:.02});io.observe(hero);}
+    resize();start();return scene;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
+  function scan(root){var scope=root&&root.querySelectorAll?root:document;if(scope.matches&&scope.matches('#atrakHero'))mount(scope);scope.querySelectorAll('#atrakHero').forEach(mount);}
+  function cleanup(){scenes.forEach(function(s){if(!s.hero.isConnected)s.destroy();});}
+  function boot(){
+    scan(document);var host=document.getElementById('mainAppContent')||document.body;if(!host||!window.MutationObserver)return;
+    var obs=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});cleanup();scan(host);});
+    obs.observe(host,{childList:true,subtree:true});window.addEventListener('pageshow',function(){cleanup();scan(host);},{passive:true});
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
