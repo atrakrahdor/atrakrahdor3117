@@ -78,7 +78,10 @@
     function buildField() {
       particles = []; dust = []; distant = []; flares = [];
       var mobile = W < 650;
-      var count = mobile ? 820 : (W < 1050 ? 1540 : 2240);
+      var cores = Number(navigator.hardwareConcurrency || 4);
+      var memory = Number(navigator.deviceMemory || 4);
+      var lowPower = cores <= 4 || memory <= 4;
+      var count = mobile ? 760 : (W < 1050 ? (lowPower ? 1120 : 1540) : (lowPower ? 1650 : 2240));
       var arms = 5;
       for (var i = 0; i < count; i++) {
         var arm = Math.floor(rand() * arms);
@@ -103,7 +106,7 @@
           diffuse: diffuse, seed: rand() * 6.28
         });
       }
-      var dustCount = mobile ? 62 : 138;
+      var dustCount = mobile ? 46 : (lowPower ? 88 : 138);
       for (var d = 0; d < dustCount; d++) {
         var da = rand() * Math.PI * 2, dr = .12 + Math.pow(rand(), .62) * 1.1;
         dust.push({
@@ -113,7 +116,7 @@
           hue: isLightTheme ? (rand() > .78 ? '178,104,191' : (rand() > .42 ? '91,129,218' : '120,153,218')) : (rand() > .78 ? '170,155,255' : (rand() > .42 ? '90,155,255' : '190,215,255'))
         });
       }
-      var farCount = mobile ? 120 : 260;
+      var farCount = mobile ? 105 : (lowPower ? 180 : 260);
       for (var f = 0; f < farCount; f++) {
         distant.push({x:rand(), y:rand(), z:.1 + rand() * .9, size:.22 + rand() * .9, alpha:.12 + rand() * .37, phase:rand()*6.28});
       }
@@ -127,7 +130,7 @@
       if (dead) return;
       var rect = hero.getBoundingClientRect();
       W = Math.max(1, rect.width); H = Math.max(1, rect.height);
-      DPR = Math.min(1.4, Math.max(1, window.devicePixelRatio || 1));
+      DPR = Math.min(1.25, Math.max(1, window.devicePixelRatio || 1));
       sky.width = 192; sky.height = 100;
       [nebula, stars].forEach(function (c) {
         c.width = Math.max(1, Math.round(W * DPR));
