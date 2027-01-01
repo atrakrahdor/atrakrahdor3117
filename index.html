@@ -5361,9 +5361,9 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail::after{
 }
 </style>
 
-<style id="atrak-h3-after-hero-opening-v25-20270101">
-/* The third header first appears as a real glass disc.
-   It holds for 1.5s, then the surface AND its border morph into the rounded panel over 1s. */
+<style id="atrak-h3-after-hero-opening-v26-20270101">
+/* Third header reveal: hold a glass disc for 1.5s, then morph the actual surface
+   and its border into the rounded panel over exactly 1s. */
 html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #pageNavigationBar{
   opacity:0!important;
   visibility:hidden!important;
@@ -5380,11 +5380,14 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar{
   outline:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  border-radius:20px;
+  border-radius:20px!important;
 }
 
-/* One continuous surface: the same element owns both the glass fill and visible border. */
+/* One animated layer owns the glass fill, its outline and its soft bloom. */
 html body:has(#atrakHero) #pageNavigationBar::before{
+  --h3-edge:rgba(153,184,239,.30);
+  --h3-bloom:rgba(111,151,255,.20);
+  --h3-panel-shadow:0 14px 36px rgba(3,9,24,.13),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(111,151,255,.10);
   content:""!important;
   position:absolute!important;
   z-index:0!important;
@@ -5395,65 +5398,87 @@ html body:has(#atrakHero) #pageNavigationBar::before{
   bottom:calc(50% - 17px);
   width:34px;
   transform:translateX(-50%)!important;
-  overflow:hidden!important;
-  border:1px solid rgba(153,184,239,.28)!important;
+  border:1px solid var(--h3-edge)!important;
   border-radius:50%;
   opacity:.98!important;
   background:
-    radial-gradient(ellipse at 50% 50%,rgba(129,166,255,.20) 0%,rgba(93,128,207,.10) 34%,rgba(32,48,82,.04) 70%,transparent 100%),
-    linear-gradient(112deg,rgba(16,28,52,.46),rgba(30,45,77,.34) 48%,rgba(16,28,52,.44))!important;
-  box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16);
-  -webkit-backdrop-filter:blur(17px) saturate(128%)!important;
-  backdrop-filter:blur(17px) saturate(128%)!important;
+    linear-gradient(108deg,transparent 38%,rgba(194,215,255,.22) 50%,transparent 62%),
+    radial-gradient(ellipse at 50% 50%,rgba(129,166,255,.22) 0%,rgba(93,128,207,.11) 36%,rgba(32,48,82,.04) 72%,transparent 100%),
+    linear-gradient(112deg,rgba(16,28,52,.48),rgba(30,45,77,.36) 48%,rgba(16,28,52,.46))!important;
+  background-size:240% 100%,100% 100%,100% 100%!important;
+  background-position:200% 50%,50% 50%,50% 50%!important;
+  background-repeat:no-repeat!important;
+  box-shadow:0 0 22px var(--h3-bloom),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  -webkit-backdrop-filter:blur(17px) saturate(132%)!important;
+  backdrop-filter:blur(17px) saturate(132%)!important;
 }
 html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar::before{
-  animation:atrakH3DiscToRoundedPanelV25 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
+  animation:atrakH3DiscToRoundedPanelV26 1s cubic-bezier(.22,.68,.18,1) 1.5s both!important;
 }
 html[data-theme="light"] body:has(#atrakHero) #pageNavigationBar::before{
-  border-color:rgba(105,125,177,.23)!important;
+  --h3-edge:rgba(105,125,177,.25);
+  --h3-bloom:rgba(112,140,211,.15);
+  --h3-panel-shadow:0 12px 30px rgba(73,84,132,.09),inset 0 1px 0 rgba(255,255,255,.90),0 0 20px rgba(112,140,211,.08);
   background:
-    radial-gradient(ellipse at 50% 50%,rgba(113,143,216,.16) 0%,rgba(139,148,207,.08) 38%,transparent 100%),
-    linear-gradient(112deg,rgba(255,255,255,.78),rgba(238,242,253,.68) 48%,rgba(255,255,255,.78))!important;
-  box-shadow:0 0 18px rgba(112,140,211,.12),inset 0 1px 0 rgba(255,255,255,.92)!important;
+    linear-gradient(108deg,transparent 38%,rgba(255,255,255,.72) 50%,transparent 62%),
+    radial-gradient(ellipse at 50% 50%,rgba(113,143,216,.17) 0%,rgba(139,148,207,.085) 40%,transparent 100%),
+    linear-gradient(112deg,rgba(255,255,255,.80),rgba(238,242,253,.70) 48%,rgba(255,255,255,.80))!important;
 }
 
-/* Circular disc -> short oval -> expanding rounded rectangle. */
-@keyframes atrakH3DiscToRoundedPanelV25{
+/* 0-22%: the disc subtly becomes an oval.
+   22-50%: the glass panel opens in both dimensions.
+   50-78%: the edge reaches almost the full frame.
+   78-100%: rounded corners settle while a soft light passes across it. */
+@keyframes atrakH3DiscToRoundedPanelV26{
   0%{
     top:calc(50% - 17px);
     bottom:calc(50% - 17px);
     width:34px;
     border-radius:50%;
-    box-shadow:0 0 20px rgba(111,151,255,.17),inset 0 1px 0 rgba(255,255,255,.16);
+    background-position:200% 50%,50% 50%,50% 50%;
+    box-shadow:0 0 24px var(--h3-bloom),inset 0 1px 0 rgba(255,255,255,.18);
+    filter:brightness(1.06);
   }
   22%{
-    top:calc(50% - 18px);
-    bottom:calc(50% - 18px);
-    width:18%;
+    top:calc(50% - 22px);
+    bottom:calc(50% - 22px);
+    width:19%;
     border-radius:50%;
+    background-position:200% 50%,50% 50%,50% 50%;
+    box-shadow:0 0 27px var(--h3-bloom),inset 0 1px 0 rgba(255,255,255,.18);
+    filter:brightness(1.08);
   }
   50%{
-    top:12%;
-    bottom:12%;
-    width:55%;
+    top:11%;
+    bottom:11%;
+    width:54%;
     border-radius:30px;
+    background-position:160% 50%,50% 50%,50% 50%;
+    box-shadow:0 0 28px var(--h3-bloom),inset 0 1px 0 rgba(255,255,255,.16);
+    filter:brightness(1.045);
   }
   78%{
     top:3%;
     bottom:3%;
     width:90%;
     border-radius:22px;
+    background-position:12% 50%,50% 50%,50% 50%;
+    box-shadow:0 0 24px var(--h3-bloom),inset 0 1px 0 rgba(255,255,255,.12);
+    filter:brightness(1.015);
   }
   100%{
     top:0;
     bottom:0;
     width:100%;
     border-radius:20px;
-    box-shadow:0 14px 36px rgba(3,9,24,.13),inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(111,151,255,.10);
+    background-position:-200% 50%,50% 50%,50% 50%;
+    box-shadow:var(--h3-panel-shadow);
+    filter:brightness(1);
   }
 }
 
-/* Keep controls hidden during the disc hold; let them emerge with the growing panel. */
+/* Text and controls stay concealed during the 1.5s disc hold.
+   Their soft entrance begins as the panel has already started to unfold. */
 html body:has(#atrakHero) #pageNavigationBar > .nav-history-controls,
 html body:has(#atrakHero) #pageNavigationBar > .atrak-history-area,
 html body:has(#atrakHero) #pageNavigationBar > .compact-nav-left{
@@ -5467,15 +5492,15 @@ html body:has(#atrakHero) #pageNavigationBar > .compact-nav-left{
 html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .nav-history-controls,
 html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .atrak-history-area,
 html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .compact-nav-left{
-  animation:atrakH3ContentsAppearV25 1s cubic-bezier(.2,.78,.22,1) 1.5s both!important;
+  animation:atrakH3ContentsAppearV26 1s cubic-bezier(.2,.78,.22,1) 1.5s both!important;
 }
-@keyframes atrakH3ContentsAppearV25{
-  0%,42%{opacity:0;filter:blur(5px);transform:translate3d(0,7px,0) scale(.988)}
-  72%{opacity:.48;filter:blur(1.8px);transform:translate3d(0,2px,0) scale(.997)}
+@keyframes atrakH3ContentsAppearV26{
+  0%,38%{opacity:0;filter:blur(5px);transform:translate3d(0,7px,0) scale(.988)}
+  68%{opacity:.46;filter:blur(2px);transform:translate3d(0,2px,0) scale(.997)}
   100%{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}
 }
 
-/* Preserve the existing stack spacing; only the third header animation is changed. */
+/* Keep the existing spacing below the hero and around the guide unchanged. */
 html body:has(#atrakHero) #mainAppContent #pageNavigationBar{
   margin:5px auto 3px!important;
 }
@@ -5502,19 +5527,19 @@ html body:has(#atrakHero) #mainAppContent .atrak-guide-home-entry{
 }
 @media(prefers-reduced-motion:reduce){
   html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar::before{
-    animation:atrakH3ReducedSurfaceV25 .18s ease-out both!important;
+    animation:atrakH3ReducedSurfaceV26 .18s ease-out both!important;
   }
   html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .nav-history-controls,
   html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .atrak-history-area,
   html body:has(#atrakHero).atrak-home-hero-tools-ready #pageNavigationBar > .compact-nav-left{
-    animation:atrakH3ReducedContentV25 .18s ease-out both!important;
+    animation:atrakH3ReducedContentV26 .18s ease-out both!important;
   }
 }
-@keyframes atrakH3ReducedSurfaceV25{
+@keyframes atrakH3ReducedSurfaceV26{
   from{top:calc(50% - 17px);bottom:calc(50% - 17px);width:34px;border-radius:50%}
   to{top:0;bottom:0;width:100%;border-radius:20px}
 }
-@keyframes atrakH3ReducedContentV25{
+@keyframes atrakH3ReducedContentV26{
   from{opacity:0;filter:blur(2px)}
   to{opacity:1;filter:blur(0)}
 }
