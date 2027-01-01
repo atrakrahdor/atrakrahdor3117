@@ -46,7 +46,7 @@
     var rand = rng(0xA7A7C0DE), particles = [], dust = [], distant = [], flares = [];
     var raf = 0, running = false, visible = true, dead = false, last = 0;
     var ro = null, io = null;
-    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, motion:0, tmotion:0, lastMoveAt:0, lastClientX:0, lastClientY:0 };
+    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, motion:0, tmotion:0, dirX:1, dirY:0, tdirX:1, tdirY:0, lastMoveAt:0, lastClientX:0, lastClientY:0 };
     var lightMode = !!(document.documentElement && document.documentElement.getAttribute('data-theme') === 'light');
     var paletteNight = [[237,247,255],[200,225,255],[153,191,255],[126,150,255],[216,204,255],[245,218,247],[255,255,255]];
     var paletteDay = [[35,62,112],[49,83,145],[65,105,174],[91,104,174],[119,91,161],[62,126,169],[37,86,135]];
@@ -137,7 +137,7 @@
           direction: 1,
           glow: special > .963, flare: special > .991,
           diffuse: interArm, seed: rand() * 6.28, core: isCore,
-          pullX: 0, pullY: 0, pullVX: 0, pullVY: 0,
+          flowX: 0, flowY: 0, flowVX: 0, flowVY: 0,
           drawX: 0, drawY: 0
         });
       }
@@ -175,7 +175,7 @@
           size: lightMode ? .48 + rand() * 1.20 : .42 + rand() * 1.12,
           alpha: lightMode ? .28 + rand() * .42 : .28 + rand() * .48,
           phase: rand() * 6.28,
-          pullX: 0, pullY: 0, pullVX: 0, pullVY: 0
+          flowX: 0, flowY: 0, flowVX: 0, flowVY: 0
         });
       }
       for (var q = 0; q < 22; q++) {
@@ -188,36 +188,42 @@
       }
     }
 
-    /* Each star has its own soft gravitational displacement and a damped return to home. */
-    function attractPoint(state, point, dt, maxPull) {
-      var dx = pointer.x * W - point.x;
-      var dy = pointer.y * H - point.y;
+    /* Cursor-driven vortex flow: stars swirl sideways around the pointer, never toward it. */
+    function flowPoint(state, point, dt, maxFlow) {
+      var dx = point.x - pointer.x * W;
+      var dy = point.y - pointer.y * H;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(154, Math.min(326, Math.min(W, H) * .355));
-      var moving = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
-      var influence = moving * Math.exp(-(dist * dist) / (2 * radius * radius));
-      var pull = maxPull * influence * (1 - Math.exp(-dist / 30));
-      var targetX = dist > .001 ? (dx / dist) * pull : 0;
-      var targetY = dist > .001 ? (dy / dist) * pull : 0;
+      var radius = Math.max(168, Math.min(390, Math.min(W, H) * .405));
+      var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
+      var influence = motion * Math.exp(-(dist * dist) / (2 * radius * radius));
+      var safeDist = Math.max(1, dist);
+      var nx = dx / safeDist, ny = dy / safeDist;
 
-      /* Bounded, damped spring: stable over long sessions and on dropped frames. */
+      /* Tangential vector creates a soft vortex; cursor direction adds a moving wake. */
+      var tangentX = -ny, tangentY = nx;
+      var sweep = .46 + .24 * Math.min(1, motion);
+      var swirl = .88;
+      var targetX = (tangentX * swirl + pointer.dirX * sweep) * maxFlow * influence;
+      var targetY = (tangentY * swirl + pointer.dirY * sweep) * maxFlow * influence;
+
+      /* Stable spring returns each star to its own exact base position after the field passes. */
       var step = Math.min(.032, Math.max(.001, dt || 1/60));
-      var spring = 102, damping = 20.5;
-      var ax = (targetX - state.pullX) * spring - state.pullVX * damping;
-      var ay = (targetY - state.pullY) * spring - state.pullVY * damping;
-      state.pullVX = Math.max(-620, Math.min(620, state.pullVX + ax * step));
-      state.pullVY = Math.max(-620, Math.min(620, state.pullVY + ay * step));
-      state.pullX += state.pullVX * step;
-      state.pullY += state.pullVY * step;
-      state.pullX = Math.max(-maxPull, Math.min(maxPull, state.pullX));
-      state.pullY = Math.max(-maxPull, Math.min(maxPull, state.pullY));
+      var spring = 78, damping = 17.8;
+      var ax = (targetX - state.flowX) * spring - state.flowVX * damping;
+      var ay = (targetY - state.flowY) * spring - state.flowVY * damping;
+      state.flowVX = Math.max(-680, Math.min(680, state.flowVX + ax * step));
+      state.flowVY = Math.max(-680, Math.min(680, state.flowVY + ay * step));
+      state.flowX += state.flowVX * step;
+      state.flowY += state.flowVY * step;
+      state.flowX = Math.max(-maxFlow, Math.min(maxFlow, state.flowX));
+      state.flowY = Math.max(-maxFlow, Math.min(maxFlow, state.flowY));
 
-      if (!Number.isFinite(state.pullX) || !Number.isFinite(state.pullY) ||
-          !Number.isFinite(state.pullVX) || !Number.isFinite(state.pullVY)) {
-        state.pullX = state.pullY = state.pullVX = state.pullVY = 0;
+      if (!Number.isFinite(state.flowX) || !Number.isFinite(state.flowY) ||
+          !Number.isFinite(state.flowVX) || !Number.isFinite(state.flowVY)) {
+        state.flowX = state.flowY = state.flowVX = state.flowVY = 0;
       }
-      point.x += state.pullX;
-      point.y += state.pullY;
+      point.x += state.flowX;
+      point.y += state.flowY;
       return point;
     }
 
@@ -332,7 +338,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,38);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,28);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -349,7 +355,7 @@
         var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=attractPoint(part,pos,dt,96);
+        pos=flowPoint(part,pos,dt,84);
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -413,6 +419,10 @@
       var wantedMotion=(time-pointer.lastMoveAt)<185?pointer.tmotion:0;
       pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?22:11);
       if(pointer.motion<.004)pointer.motion=0;
+      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,12);
+      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,12);
+      var directionLength=Math.max(.001,Math.sqrt(pointer.dirX*pointer.dirX+pointer.dirY*pointer.dirY));
+      pointer.dirX/=directionLength;pointer.dirY/=directionLength;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
       hero.style.setProperty('--galaxy-y',(pointer.y-.5).toFixed(3));
@@ -456,7 +466,13 @@
         var dy=e.clientY-pointer.lastClientY;
         var distance=Math.sqrt(dx*dx+dy*dy);
         var speed=distance/elapsed;
-        pointer.tmotion=distance>.45?Math.min(1,Math.pow(speed/.28,.55)):0;
+        if(distance>.45){
+          pointer.tdirX=dx/distance;
+          pointer.tdirY=dy/distance;
+          pointer.tmotion=Math.min(1,Math.pow(speed/.28,.55));
+        }else{
+          pointer.tmotion=0;
+        }
       }else{
         pointer.tmotion=0;
       }
