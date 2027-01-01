@@ -221,9 +221,9 @@
         /* Tight cursor-tip wake: a short directional patch, not a broad halo.
            Only stars within a few dozen pixels of the pointer are allowed to react. */
         var scale = Math.min(W, H);
-        var length = Math.max(44, Math.min(66, scale * .09));
-        var width = Math.max(24, Math.min(34, scale * .047));
-        var along = (dx * dirX + dy * dirY + 8) / length;
+        var length = Math.max(176, Math.min(264, scale * .36));
+        var width = Math.max(96, Math.min(136, scale * .188));
+        var along = (dx * dirX + dy * dirY + 32) / length;
         var side = (dx * normalX + dy * normalY) / width;
         var q = along * along + side * side;
 
