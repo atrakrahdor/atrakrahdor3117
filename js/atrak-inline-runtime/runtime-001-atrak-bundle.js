@@ -2737,56 +2737,17 @@ function generatePageTableOfContents() {
 
         toc.setAttribute('aria-label', 'دسترسی سریع به بخش‌های راهنمای سایت');
         toc.innerHTML = `
-            <div class="atrak-guide-toc-stage">
-                <div class="atrak-guide-toc-stage-copy">
+            <div class="atrak-guide-toc-header">
+                <div class="atrak-guide-toc-heading-copy">
                     <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
-                    <h2>از کجا شروع کنیم؟</h2>
-                    <p>از میان بخش‌های راهنما انتخاب کن و با امکانات سایت، از منوها تا فضای آموزشی، قدم‌به‌قدم آشنا شو.</p>
-                    <div class="atrak-guide-toc-stage-meta">
-                        <span><strong>${toFaDigits(validHeadings.length)}</strong> راهنمای کاربردی</span>
-                        <span class="atrak-guide-toc-stage-separator" aria-hidden="true"></span>
-                        <span>برای دانش‌آموزان و خانواده‌ها</span>
-                    </div>
+                    <h2>دسترسی سریع</h2>
+                    <p>برای رفتن به هر قسمت، کارت موردنظر را انتخاب کن.</p>
                 </div>
-                <div class="atrak-guide-site-preview" aria-hidden="true">
-                    <div class="atrak-guide-site-preview-window">
-                        <div class="atrak-guide-site-preview-browser">
-                            <span class="atrak-guide-browser-dots"><i></i><i></i><i></i></span>
-                            <span class="atrak-guide-browser-address">atrak-rahedor.ir</span>
-                            <span class="atrak-guide-browser-lock">⌑</span>
-                        </div>
-                        <div class="atrak-guide-site-preview-nav">
-                            <span class="atrak-guide-site-brand">
-                                <img src="assets/images/atrak-school-logo.webp" alt="" loading="lazy">
-                                <span><b>مدرسه اترک</b><small>آموزش از راه دور</small></span>
-                            </span>
-                            <span class="atrak-guide-site-nav-links"><i>خانه</i><i>مقاطع</i><i>آموزش</i><i>ارتباط</i></span>
-                        </div>
-                        <div class="atrak-guide-site-preview-hero">
-                            <div class="atrak-guide-site-preview-copy">
-                                <small>آموزش، با مسیر روشن‌تر</small>
-                                <strong>آینده‌ات را<br>هوشمندانه بساز</strong>
-                                <p>یادگیری، منابع و همراهی آموزشی در یک فضای یکپارچه</p>
-                                <span>ورود به اترک <b>←</b></span>
-                            </div>
-                            <div class="atrak-guide-site-preview-art">
-                                <div class="atrak-guide-preview-orbit atrak-guide-preview-orbit-one"></div>
-                                <div class="atrak-guide-preview-orbit atrak-guide-preview-orbit-two"></div>
-                                <div class="atrak-guide-preview-book">ا</div>
-                                <i class="atrak-guide-preview-dot dot-one"></i>
-                                <i class="atrak-guide-preview-dot dot-two"></i>
-                            </div>
-                        </div>
-                        <div class="atrak-guide-site-preview-cards">
-                            <span><b>آموزش مجازی</b><i>01</i></span>
-                            <span><b>منابع درسی</b><i>02</i></span>
-                            <span><b>همراهی آموزشی</b><i>03</i></span>
-                        </div>
-                    </div>
-                    <span class="atrak-guide-site-preview-glint"></span>
+                <div class="atrak-guide-toc-count">
+                    <strong>${toFaDigits(validHeadings.length)}</strong>
+                    <span>بخش راهنما</span>
                 </div>
             </div>
-            <div class="atrak-guide-toc-list-label">بخش موردنظرت را انتخاب کن</div>
             <div class="atrak-toc-list atrak-guide-toc-grid"></div>
         `;
 
@@ -10474,10 +10435,26 @@ views['site-guide'] = `
         <span><i></i> ویژه دانش‌آموزان و خانواده‌ها</span>
       </div>
     </div>
-    <div class="atrak-guide-hero-mark" aria-hidden="true">
-      <span class="atrak-guide-orbit orbit-one"></span>
-      <span class="atrak-guide-orbit orbit-two"></span>
-      <span class="atrak-guide-book-mark">?</span>
+    <div class="atrak-guide-site-preview" aria-label="پیش‌نمایش زنده وب‌سایت اترک">
+      <div class="atrak-guide-site-preview-window">
+        <div class="atrak-guide-site-preview-browser" aria-hidden="true">
+          <span class="atrak-guide-browser-dots"><i></i><i></i><i></i></span>
+          <span class="atrak-guide-browser-address">atrakrahdor.github.io</span>
+          <span class="atrak-guide-browser-lock">⌑</span>
+        </div>
+        <div class="atrak-guide-live-frame">
+          <iframe
+            src="https://atrakrahdor.github.io/atrakrahdor3117/"
+            title="پیش‌نمایش وب‌سایت مدرسه اترک"
+            loading="lazy"
+            tabindex="-1"
+            aria-hidden="true"
+            referrerpolicy="strict-origin-when-cross-origin"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+          ></iframe>
+        </div>
+      </div>
+      <span class="atrak-guide-site-preview-glint" aria-hidden="true"></span>
     </div>
   </header>
 
