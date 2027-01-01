@@ -1,185 +1,97 @@
-/* Atrak volumetric galaxy hero. Every selector is constrained to #atrakHero. */
-#mainAppContent #atrakHero.atrak-hero-enhanced,
-#atrakHero.atrak-hero-enhanced {
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: hidden !important;
-  color: #f3f7ff !important;
-  border-color: rgba(151,190,255,.24) !important;
-  background:
-    radial-gradient(ellipse at 25% 48%,rgba(47,79,159,.22) 0%,transparent 43%),
-    radial-gradient(ellipse at 73% 12%,rgba(87,81,169,.12) 0%,transparent 35%),
-    linear-gradient(112deg,#030611 0%,#080d1d 52%,#030713 100%) !important;
-  box-shadow: 0 26px 78px rgba(2,5,17,.36),inset 0 1px 0 rgba(222,239,255,.07) !important;
-}
-#mainAppContent #atrakHero .atrak-hero-ambient,
-#atrakHero .atrak-hero-ambient {
-  position:absolute !important; inset:0 !important; z-index:0 !important;
-  overflow:hidden !important; opacity:1 !important; pointer-events:none !important;
-  border-radius:inherit !important;
-}
-#mainAppContent #atrakHero .atrak-hero-ambient::before,
-#mainAppContent #atrakHero .atrak-hero-ambient::after,
-#atrakHero .atrak-hero-ambient::before,
-#atrakHero .atrak-hero-ambient::after,
-#mainAppContent #atrakHero .atrak-ambient-orb,
-#mainAppContent #atrakHero .atrak-ambient-grid,
-#atrakHero .atrak-ambient-orb,
-#atrakHero .atrak-ambient-grid { display:none !important; content:none !important; }
-#mainAppContent #atrakHero .atrak-galaxy-canvas,
-#atrakHero .atrak-galaxy-canvas {
-  position:absolute !important; inset:0 !important; display:block !important;
-  width:100% !important; height:100% !important; max-width:none !important;
-  margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
-  pointer-events:none !important; user-select:none !important;
-  contain:strict !important; mix-blend-mode:screen !important;
-}
-#mainAppContent #atrakHero .galaxy-sky,
-#atrakHero .galaxy-sky { z-index:0 !important; opacity:.88 !important; filter:blur(5px) saturate(1.25) !important; }
-#mainAppContent #atrakHero .galaxy-nebula,
-#atrakHero .galaxy-nebula { z-index:1 !important; opacity:.92 !important; }
-#mainAppContent #atrakHero .galaxy-stars,
-#atrakHero .galaxy-stars { z-index:2 !important; opacity:1 !important; }
-#mainAppContent #atrakHero .atrak-hero-content,
-#mainAppContent #atrakHero .atrak-hero-stats,
-#atrakHero .atrak-hero-content,
-#atrakHero .atrak-hero-stats { position:relative !important; z-index:4 !important; }
-#mainAppContent #atrakHero .atrak-hero-visual,
-#atrakHero .atrak-hero-visual {
-  position:relative !important; z-index:3 !important; overflow:visible !important;
-  perspective:1200px !important; transform-style:preserve-3d !important;
-}
-#mainAppContent #atrakHero .atrak-hero-emblem-wrap,
-#atrakHero .atrak-hero-emblem-wrap {
-  position:relative !important; z-index:5 !important;
-  width:clamp(208px,22vw,286px) !important;
-  transform-style:preserve-3d !important;
-  transition:transform .34s cubic-bezier(.18,.72,.2,1),filter .38s ease !important;
-  will-change:transform !important;
-  filter:drop-shadow(0 15px 36px rgba(88,151,255,.22)) !important;
-}
-#mainAppContent #atrakHero .atrak-galaxy-core-halo,
-#atrakHero .atrak-galaxy-core-halo {
-  position:absolute !important; z-index:0 !important; inset:-68px !important;
-  display:block !important; border-radius:50% !important; pointer-events:none !important;
-  background:
-    radial-gradient(circle,rgba(255,255,255,.36) 0%,rgba(204,228,255,.27) 12%,rgba(120,177,255,.18) 27%,rgba(119,130,255,.10) 45%,transparent 72%) !important;
-  filter:blur(13px) !important; opacity:.94 !important;
-  animation:atrakGalaxyNucleus 5.4s ease-in-out infinite !important;
-}
-#mainAppContent #atrakHero .atrak-hero-emblem,
-#atrakHero .atrak-hero-emblem {
-  position:relative !important; z-index:4 !important;
-  width:clamp(142px,12.3vw,174px) !important;
-  height:clamp(142px,12.3vw,174px) !important;
-  padding:10px !important; border-radius:50% !important;
-  background:radial-gradient(circle at 34% 25%,#fff 0%,#fff 61%,#edf4ff 100%) !important;
-  border:1px solid rgba(255,255,255,.98) !important;
-  box-shadow:0 0 0 7px rgba(207,229,255,.11),0 0 0 17px rgba(128,177,255,.08),
-    0 0 42px rgba(129,185,255,.42),0 18px 48px rgba(0,0,0,.34),
-    inset 0 1px 2px rgba(255,255,255,1) !important;
-  animation:none !important;
-  transition:transform .38s cubic-bezier(.18,.72,.2,1),box-shadow .38s ease !important;
-}
-#mainAppContent #atrakHero .atrak-hero-emblem img,
-#atrakHero .atrak-hero-emblem img {
-  position:relative !important; z-index:1 !important; display:block !important;
-  width:100% !important; height:100% !important; object-fit:contain !important;
-  border-radius:50% !important;
-}
-#mainAppContent #atrakHero .atrak-emblem-ring,
-#atrakHero .atrak-emblem-ring {
-  z-index:2 !important; border-color:rgba(178,216,255,.58) !important;
-  box-shadow:0 0 24px rgba(112,170,255,.24) !important;
-  transition:border-color .3s ease,filter .3s ease !important;
-}
-#mainAppContent #atrakHero .atrak-emblem-ring.ring-a,
-#atrakHero .atrak-emblem-ring.ring-a { inset:-15px !important; border-width:1px !important; }
-#mainAppContent #atrakHero .atrak-emblem-ring.ring-b,
-#atrakHero .atrak-emblem-ring.ring-b { inset:-33px !important; border-style:dashed !important; }
-#mainAppContent #atrakHero .atrak-hero-copy,
-#atrakHero .atrak-hero-copy { position:relative !important; z-index:4 !important; color:#f0f5ff !important; }
-#mainAppContent #atrakHero .atrak-hero-eyebrow,
-#atrakHero .atrak-hero-eyebrow {
-  color:#dceaff !important; background:rgba(7,14,31,.72) !important;
-  border-color:rgba(164,203,255,.2) !important;
-  box-shadow:0 8px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.07) !important;
-}
-#mainAppContent #atrakHero .atrak-eyebrow-dot,
-#atrakHero .atrak-eyebrow-dot { background:#9ed1ff !important; box-shadow:0 0 0 4px rgba(120,184,255,.15),0 0 17px rgba(140,205,255,.85) !important; }
-#mainAppContent #atrakHero #atrakHeroTitle,
-#atrakHero #atrakHeroTitle { color:#f8fbff !important; text-shadow:0 3px 28px rgba(117,171,255,.18) !important; }
-#mainAppContent #atrakHero #atrakHeroTitle span,
-#atrakHero #atrakHeroTitle span {
-  background:linear-gradient(105deg,#fff 0%,#d7eaff 43%,#a7caff 75%,#f0f7ff 100%) !important;
-  background-clip:text !important; -webkit-background-clip:text !important; -webkit-text-fill-color:transparent !important;
-}
-#mainAppContent #atrakHero .atrak-hero-lead,
-#mainAppContent #atrakHero .atrak-hero-trust-row,
-#mainAppContent #atrakHero .atrak-hero-trust-row span,
-#atrakHero .atrak-hero-lead,
-#atrakHero .atrak-hero-trust-row,
-#atrakHero .atrak-hero-trust-row span { color:rgba(224,234,250,.83) !important; }
-#mainAppContent #atrakHero .atrak-quality-note,
-#atrakHero .atrak-quality-note {
-  color:#e4efff !important; background:rgba(7,14,31,.75) !important;
-  border:1px solid rgba(163,202,255,.17) !important;
-  box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.055) !important;
-  backdrop-filter:blur(12px) saturate(1.2) !important; -webkit-backdrop-filter:blur(12px) saturate(1.2) !important;
-}
-#mainAppContent #atrakHero .atrak-quality-note strong,
-#atrakHero .atrak-quality-note strong { color:#c5e3ff !important; }
-#mainAppContent #atrakHero .atrak-hero-primary,
-#atrakHero .atrak-hero-primary {
-  color:#081327 !important; background:linear-gradient(112deg,#eef7ff 0%,#bfdfff 56%,#9bbfff 100%) !important;
-  border:1px solid rgba(255,255,255,.42) !important;
-  box-shadow:0 10px 28px rgba(67,135,225,.24),inset 0 1px 0 rgba(255,255,255,.72) !important;
-}
-#mainAppContent #atrakHero .atrak-hero-primary:hover,
-#atrakHero .atrak-hero-primary:hover { transform:translateY(-3px) !important; box-shadow:0 16px 36px rgba(84,157,245,.34),inset 0 1px 0 rgba(255,255,255,.82) !important; }
-#mainAppContent #atrakHero .atrak-hero-secondary,
-#atrakHero .atrak-hero-secondary { color:#e6f1ff !important; background:rgba(7,14,31,.58) !important; border:1px solid rgba(177,208,255,.22) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important; }
-#mainAppContent #atrakHero .atrak-hero-secondary:hover,
-#atrakHero .atrak-hero-secondary:hover { color:#fff !important; background:rgba(33,62,109,.68) !important; border-color:rgba(179,221,255,.48) !important; transform:translateY(-2px) !important; }
-#mainAppContent #atrakHero .atrak-hero-stats .atrak-stat-card,
-#atrakHero .atrak-hero-stats .atrak-stat-card {
-  color:#eaf3ff !important; border-color:rgba(163,199,255,.17) !important;
-  background:linear-gradient(145deg,rgba(10,22,43,.90),rgba(5,12,28,.88)) !important;
-  box-shadow:0 10px 25px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.06) !important;
-}
-#mainAppContent #atrakHero .atrak-stat-title,
-#mainAppContent #atrakHero .atrak-stat-detail,
-#mainAppContent #atrakHero .atrak-stat-value,
-#atrakHero .atrak-stat-title,
-#atrakHero .atrak-stat-detail,
-#atrakHero .atrak-stat-value { color:#eaf3ff !important; }
-#mainAppContent #atrakHero .atrak-stat-icon,
-#atrakHero .atrak-stat-icon { color:#c4e2ff !important; background:rgba(120,173,239,.13) !important; border-color:rgba(170,209,255,.18) !important; }
-#mainAppContent #atrakHero .atrak-stat-card:hover,
-#atrakHero .atrak-stat-card:hover { border-color:rgba(181,221,255,.4) !important; box-shadow:0 15px 34px rgba(0,0,0,.24),0 0 27px rgba(113,175,255,.14) !important; }
-#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap,
-#atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap {
-  transform:translate3d(var(--galaxy-shift-x),-5px,24px) rotateX(var(--galaxy-tilt-x)) rotateY(var(--galaxy-tilt-y)) scale(1.045) !important;
-  filter:drop-shadow(0 22px 44px rgba(91,159,255,.38)) !important;
-}
-#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem,
-#atrakHero.atrak-galaxy-hover .atrak-hero-emblem {
-  transform:scale(1.045) !important;
-  box-shadow:0 0 0 8px rgba(203,225,255,.16),0 0 0 20px rgba(135,179,255,.13),0 0 56px rgba(132,184,255,.62),0 18px 48px rgba(0,0,0,.35),inset 0 1px 2px #fff !important;
-}
-#mainAppContent #atrakHero.atrak-galaxy-hover .atrak-emblem-ring,
-#atrakHero.atrak-galaxy-hover .atrak-emblem-ring { border-color:rgba(218,240,255,.82) !important; filter:drop-shadow(0 0 11px rgba(135,190,255,.68)) !important; }
-@keyframes atrakGalaxyNucleus { 0%,100%{opacity:.78;transform:scale(.92)} 50%{opacity:1;transform:scale(1.1)} }
-@media(max-width:900px){
-  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{width:clamp(198px,28vw,246px) !important;}
-  #mainAppContent #atrakHero .atrak-hero-emblem,#atrakHero .atrak-hero-emblem{width:clamp(132px,16vw,154px) !important;height:clamp(132px,16vw,154px) !important;}
-}
-@media(max-width:650px){
-  #mainAppContent #atrakHero,#atrakHero{background:radial-gradient(ellipse at 50% 25%,rgba(60,103,179,.25) 0%,transparent 46%),linear-gradient(155deg,#030711 0%,#0c1428 55%,#030711 100%) !important;}
-  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{width:220px !important;}
-  #mainAppContent #atrakHero .atrak-hero-emblem,#atrakHero .atrak-hero-emblem{width:140px !important;height:140px !important;}
-}
-@media(prefers-reduced-motion:reduce){
-  #mainAppContent #atrakHero .atrak-galaxy-canvas,#atrakHero .atrak-galaxy-canvas{animation:none !important;}
-  #mainAppContent #atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem-wrap{transition:none !important;}
-}
+/* ATRAK — full-bleed interactive galaxy hero. Scoped only to #atrakHero. */
+#mainAppContent:has(#atrakHero){display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+#atrakHero.atrak-hero-enhanced{--galaxy-text:#f5f7ff;position:relative!important;isolation:isolate!important;display:flex!important;flex-direction:column!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:max(650px,calc(100svh - 154px))!important;height:auto!important;max-height:none!important;margin:0 0 34px!important;padding:clamp(28px,4.5vh,62px) clamp(22px,6vw,104px) clamp(24px,3vh,38px)!important;overflow:hidden!important;border:0!important;border-radius:0 0 30px 30px!important;color:var(--galaxy-text)!important;background:radial-gradient(ellipse at 27% 52%,rgba(57,91,190,.27),rgba(57,91,190,.10) 25%,transparent 56%),radial-gradient(ellipse at 77% 18%,rgba(110,72,174,.17),transparent 38%),radial-gradient(ellipse at 58% 86%,rgba(40,107,174,.11),transparent 40%),linear-gradient(116deg,#030611 0%,#080e20 48%,#050918 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 74px rgba(3,8,24,.18)!important;transition:background .45s ease,color .35s ease!important}
+#atrakHero.atrak-hero-enhanced *,#atrakHero.atrak-hero-enhanced *::before,#atrakHero.atrak-hero-enhanced *::after{box-sizing:border-box}
+#atrakHero .atrak-hero-ambient{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;overflow:hidden!important;border-radius:inherit!important;opacity:1!important;pointer-events:none!important;background:transparent!important}
+#atrakHero .atrak-hero-ambient::before{content:""!important;position:absolute!important;inset:-15%!important;z-index:0!important;background:radial-gradient(ellipse at 28% 49%,rgba(82,128,255,.15),transparent 40%),radial-gradient(ellipse at 59% 70%,rgba(174,99,207,.10),transparent 43%),radial-gradient(ellipse at 88% 28%,rgba(96,145,230,.12),transparent 36%)!important;filter:blur(34px)!important;animation:atrakGalaxyAtmosphere 18s ease-in-out infinite alternate!important}
+#atrakHero .atrak-hero-ambient::after{content:""!important;position:absolute!important;inset:0!important;z-index:4!important;opacity:.25!important;background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 1px,transparent 1.6px),radial-gradient(circle at 78% 23%,rgba(205,225,255,.75) 0 .8px,transparent 1.6px),radial-gradient(circle at 64% 78%,rgba(255,255,255,.55) 0 .8px,transparent 1.5px);background-size:173px 151px,227px 191px,281px 239px!important;pointer-events:none!important}
+#atrakHero .atrak-ambient-orb,#atrakHero .atrak-ambient-grid{display:none!important}
+#atrakHero .atrak-galaxy-canvas{position:absolute!important;inset:0!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;pointer-events:none!important;user-select:none!important}
+#atrakHero .galaxy-sky{z-index:1!important;opacity:.92!important;filter:blur(8px) saturate(1.22)!important}
+#atrakHero .galaxy-nebula{z-index:2!important;opacity:.95!important}
+#atrakHero .galaxy-stars{z-index:3!important;opacity:1!important}
+#atrakHero .atrak-hero-content{position:relative!important;z-index:6!important;width:100%!important;flex:1 1 auto!important;min-height:350px!important;display:grid!important;grid-template-columns:minmax(0,1.03fr) minmax(300px,.97fr)!important;align-items:center!important;gap:clamp(22px,4vw,72px)!important}
+#atrakHero .atrak-hero-copy{position:relative!important;z-index:7!important;min-width:0!important;max-width:720px!important;color:var(--galaxy-text)!important;text-align:right!important;text-shadow:0 1px 22px rgba(0,0,0,.16)}
+#atrakHero .atrak-hero-eyebrow{display:inline-flex!important;align-items:center!important;gap:9px!important;margin:0 0 18px!important;padding:9px 14px!important;border:1px solid rgba(183,202,255,.26)!important;border-radius:999px!important;color:#e6ecff!important;background:rgba(12,20,43,.62)!important;box-shadow:0 8px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08)!important;backdrop-filter:blur(14px) saturate(1.2)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important;font-size:clamp(11px,.9vw,13px)!important;font-weight:800!important}
+#atrakHero .atrak-eyebrow-dot{width:8px!important;height:8px!important;flex:0 0 8px!important;border-radius:50%!important;background:#c6b8ff!important;box-shadow:0 0 0 5px rgba(156,133,255,.14),0 0 17px rgba(171,163,255,.9)!important}
+#atrakHero .atrak-quality-note{display:flex!important;align-items:center!important;gap:10px!important;width:max-content!important;max-width:100%!important;margin:0 0 17px!important;padding:9px 12px!important;color:#eaf0ff!important;background:rgba(13,21,45,.68)!important;border:1px solid rgba(189,207,255,.2)!important;border-radius:13px!important;box-shadow:0 10px 26px rgba(0,0,0,.15)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;font-size:clamp(10px,.85vw,12px)!important;line-height:1.75!important}
+#atrakHero .atrak-quality-note svg{width:30px!important;height:26px!important;flex:0 0 30px!important}
+#atrakHero .atrak-quality-note strong{color:#ffd1ee!important}
+#atrakHero #atrakHeroTitle{margin:0 0 16px!important;color:#f7f8ff!important;font-size:clamp(32px,3.6vw,58px)!important;font-weight:950!important;line-height:1.38!important;letter-spacing:-1.2px!important;text-shadow:0 8px 36px rgba(105,139,255,.22)!important}
+#atrakHero #atrakHeroTitle span{background:linear-gradient(100deg,#fff 0%,#d8d2ff 36%,#f4b8dd 72%,#c6ddff 100%)!important;color:transparent!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+#atrakHero .atrak-hero-lead{max-width:640px!important;margin:0!important;color:rgba(226,235,255,.86)!important;font-size:clamp(14px,1.12vw,17px)!important;line-height:2.05!important}
+#atrakHero .atrak-hero-actions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;margin-top:25px!important}
+#atrakHero .atrak-hero-actions button{min-height:48px!important;padding:11px 19px!important;border-radius:13px!important;font-size:13px!important;font-weight:850!important;transition:transform .25s cubic-bezier(.2,.75,.25,1),box-shadow .25s ease,background .25s ease,border-color .25s ease!important}
+#atrakHero .atrak-hero-primary{color:#17132d!important;background:linear-gradient(112deg,#fff 0%,#e1dbff 48%,#f6c9e6 100%)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 12px 30px rgba(153,130,255,.23),inset 0 1px 0 #fff!important}
+#atrakHero .atrak-hero-primary:hover{transform:translateY(-4px)!important;box-shadow:0 18px 40px rgba(164,143,255,.37),0 0 24px rgba(207,167,255,.22)!important}
+#atrakHero .atrak-hero-secondary{color:#f0eeff!important;background:rgba(12,20,43,.58)!important;border:1px solid rgba(185,198,255,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
+#atrakHero .atrak-hero-secondary:hover{color:#fff!important;background:rgba(58,54,112,.7)!important;border-color:rgba(219,199,255,.58)!important;transform:translateY(-3px)!important}
+#atrakHero .atrak-hero-actions svg{width:17px!important;height:17px!important;vertical-align:middle!important}
+#atrakHero .atrak-hero-trust-row{display:flex!important;flex-wrap:wrap!important;gap:12px 22px!important;margin-top:22px!important;color:rgba(218,229,250,.78)!important;font-size:12px!important}
+#atrakHero .atrak-hero-trust-row span{display:inline-flex!important;align-items:center!important;gap:7px!important;color:inherit!important}
+#atrakHero .atrak-hero-trust-row svg{width:17px!important;height:17px!important;fill:none!important;stroke:#c4b6ff!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#atrakHero .atrak-hero-visual{position:relative!important;z-index:5!important;display:grid!important;place-items:center!important;width:100%!important;min-width:0!important;min-height:clamp(370px,48vh,560px)!important;overflow:visible!important;isolation:isolate!important;perspective:1400px!important;transform:translate3d(calc(var(--galaxy-x,0) * -12px),calc(var(--galaxy-y,0) * -9px),0)!important;transition:transform .3s ease-out!important}
+#atrakHero .atrak-hero-visual-glow{position:absolute!important;inset:8%!important;z-index:0!important;border-radius:50%!important;background:radial-gradient(ellipse,rgba(107,143,255,.24),rgba(169,117,213,.12) 40%,transparent 72%)!important;filter:blur(23px)!important;pointer-events:none!important}
+#atrakHero .atrak-hero-emblem-wrap{position:relative!important;z-index:8!important;display:grid!important;place-items:center!important;width:clamp(230px,21vw,340px)!important;aspect-ratio:1!important;transform-style:preserve-3d!important;transform:translate3d(var(--galaxy-shift-x,0px),0,24px) rotateX(var(--galaxy-tilt-x,0deg)) rotateY(var(--galaxy-tilt-y,0deg))!important;transition:transform .35s cubic-bezier(.18,.72,.2,1),filter .35s ease!important;will-change:transform!important;filter:drop-shadow(0 20px 46px rgba(86,125,236,.23))!important}
+#atrakHero .atrak-galaxy-core-halo{position:absolute!important;z-index:0!important;inset:-38%!important;display:block!important;border-radius:50%!important;pointer-events:none!important;background:radial-gradient(circle,rgba(255,255,255,.8) 0%,rgba(212,227,255,.48) 12%,rgba(147,176,255,.27) 29%,rgba(179,137,236,.16) 48%,transparent 72%)!important;filter:blur(17px)!important;opacity:.88!important;animation:atrakGalaxyNucleus 5.8s ease-in-out infinite!important}
+#atrakHero .atrak-hero-emblem{position:relative!important;z-index:5!important;display:grid!important;place-items:center!important;width:clamp(164px,13.5vw,210px)!important;height:clamp(164px,13.5vw,210px)!important;padding:11px!important;border-radius:50%!important;background:radial-gradient(circle at 34% 25%,#fff 0%,#fff 63%,#edf2ff 100%)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0 0 8px rgba(213,227,255,.12),0 0 0 21px rgba(153,174,255,.08),0 0 62px rgba(129,164,255,.45),0 20px 48px rgba(0,0,0,.27),inset 0 1px 3px #fff!important;transition:transform .38s cubic-bezier(.18,.72,.2,1),box-shadow .38s ease!important}
+#atrakHero .atrak-hero-emblem img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%!important}
+#atrakHero .atrak-emblem-ring{position:absolute!important;z-index:3!important;inset:0!important;border:1px solid rgba(188,208,255,.62)!important;border-radius:50%!important;pointer-events:none!important}
+#atrakHero .atrak-emblem-ring.ring-a{inset:-14px!important;border-style:solid!important;animation:atrakGalaxyOrbit 34s linear infinite!important}
+#atrakHero .atrak-emblem-ring.ring-b{inset:-34px!important;border-style:dashed!important;border-color:rgba(193,168,255,.52)!important;animation:atrakGalaxyOrbit 52s linear infinite reverse!important}
+#atrakHero .atrak-emblem-ring.ring-a::before,#atrakHero .atrak-emblem-ring.ring-a::after{content:""!important;position:absolute!important;width:7px!important;height:7px!important;border-radius:50%!important;background:#d6caff!important;box-shadow:0 0 13px 3px rgba(167,151,255,.65)!important}
+#atrakHero .atrak-emblem-ring.ring-a::before{top:15%;right:19%}
+#atrakHero .atrak-emblem-ring.ring-a::after{bottom:18%;left:16%;background:#f7b9e0!important}
+#atrakHero .atrak-visual-spark{position:absolute!important;z-index:7!important;color:#d8d3ff!important;text-shadow:0 0 20px rgba(166,179,255,.9)!important;animation:atrakGalaxySpark 4.2s ease-in-out infinite!important;pointer-events:none!important}
+#atrakHero .atrak-visual-spark.spark-one{top:17%;right:17%;font-size:25px!important}
+#atrakHero .atrak-visual-spark.spark-two{bottom:19%;left:16%;font-size:19px!important;animation-delay:-1.8s!important}
+#atrakHero .atrak-hero-stats{position:relative!important;z-index:7!important;width:100%!important;flex:0 0 auto!important;margin:clamp(18px,2.5vh,28px) 0 0!important}
+#atrakHero .atrak-hero-stats.atrak-stats-premium{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:clamp(8px,1.1vw,16px)!important}
+#atrakHero .atrak-stats-premium .premium-stat{position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:108px!important;padding:14px 15px!important;overflow:hidden!important;color:#f1f4ff!important;border:1px solid rgba(180,199,255,.19)!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(16,28,58,.72),rgba(12,18,39,.70))!important;box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.075)!important;backdrop-filter:blur(14px) saturate(1.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.18)!important;transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease!important}
+#atrakHero .atrak-stats-premium .premium-stat:hover{transform:translateY(-5px)!important;border-color:rgba(206,196,255,.42)!important;background:linear-gradient(145deg,rgba(28,42,83,.84),rgba(19,28,57,.82))!important;box-shadow:0 18px 38px rgba(0,0,0,.22),0 0 25px rgba(125,145,255,.12)!important}
+#atrakHero .atrak-stat-icon{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;flex:0 0 34px!important;color:#d8d2ff!important;background:rgba(159,148,255,.13)!important;border:1px solid rgba(189,190,255,.17)!important;border-radius:11px!important}
+#atrakHero .atrak-stat-icon svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#atrakHero .atrak-stat-value{color:#fff!important;font-size:clamp(21px,1.8vw,29px)!important;font-weight:950!important;line-height:1.1!important}
+#atrakHero .atrak-stat-title{color:#f0edff!important;font-size:12px!important;font-weight:850!important;line-height:1.4!important}
+#atrakHero .atrak-stat-detail{color:rgba(208,218,245,.70)!important;font-size:10px!important;line-height:1.6!important}
+#atrakHero .atrak-stat-copy{min-width:0!important}
+#atrakHero .atrak-hero-scroll-hint{position:relative!important;z-index:7!important;color:rgba(215,226,250,.66)!important}
+#atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap{transform:translate3d(var(--galaxy-shift-x,0px),-8px,34px) rotateX(calc(var(--galaxy-tilt-x,0deg) * 1.2)) rotateY(calc(var(--galaxy-tilt-y,0deg) * 1.2)) scale(1.035)!important;filter:drop-shadow(0 28px 56px rgba(106,147,255,.42))!important}
+#atrakHero.atrak-galaxy-hover .atrak-hero-emblem{transform:scale(1.045)!important;box-shadow:0 0 0 10px rgba(213,227,255,.18),0 0 0 24px rgba(153,174,255,.13),0 0 75px rgba(137,176,255,.70),0 22px 52px rgba(0,0,0,.3),inset 0 1px 3px #fff!important}
+#atrakHero.atrak-galaxy-hover .atrak-emblem-ring{border-color:rgba(224,229,255,.86)!important;filter:drop-shadow(0 0 12px rgba(166,181,255,.72))!important}
+#atrakHero.atrak-galaxy-hover .atrak-galaxy-core-halo{opacity:1!important;filter:blur(11px) brightness(1.18)!important}
+/* Day theme: recolor the scene and keep all text readable. */
+:root[data-theme="light"] #atrakHero,body[data-theme="light"] #atrakHero,[data-theme="light"] #mainAppContent #atrakHero{--galaxy-text:#182344;color:#182344!important;background:radial-gradient(ellipse at 27% 49%,rgba(148,173,255,.30),rgba(168,186,255,.14) 29%,transparent 59%),radial-gradient(ellipse at 73% 18%,rgba(228,178,231,.25),transparent 40%),radial-gradient(ellipse at 62% 84%,rgba(125,187,236,.22),transparent 42%),linear-gradient(118deg,#f8faff 0%,#f2f5ff 48%,#fff8fd 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 20px 58px rgba(75,96,155,.09)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-ambient::before,body[data-theme="light"] #atrakHero .atrak-hero-ambient::before{background:radial-gradient(ellipse at 28% 49%,rgba(111,144,235,.18),transparent 42%),radial-gradient(ellipse at 59% 70%,rgba(198,125,206,.15),transparent 43%),radial-gradient(ellipse at 88% 28%,rgba(111,163,227,.15),transparent 36%)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-copy,body[data-theme="light"] #atrakHero .atrak-hero-copy{color:#172342!important;text-shadow:none!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-eyebrow,body[data-theme="light"] #atrakHero .atrak-hero-eyebrow{color:#34446c!important;background:rgba(255,255,255,.76)!important;border-color:rgba(126,145,207,.22)!important;box-shadow:0 8px 25px rgba(92,111,164,.08),inset 0 1px 0 #fff!important}
+:root[data-theme="light"] #atrakHero .atrak-eyebrow-dot,body[data-theme="light"] #atrakHero .atrak-eyebrow-dot{background:#8566d7!important;box-shadow:0 0 0 5px rgba(137,112,211,.12),0 0 16px rgba(155,128,224,.55)!important}
+:root[data-theme="light"] #atrakHero .atrak-quality-note,body[data-theme="light"] #atrakHero .atrak-quality-note{color:#415174!important;background:rgba(255,255,255,.72)!important;border-color:rgba(138,151,202,.2)!important;box-shadow:0 8px 22px rgba(86,102,160,.07)!important}
+:root[data-theme="light"] #atrakHero .atrak-quality-note strong,body[data-theme="light"] #atrakHero .atrak-quality-note strong{color:#a03d8a!important}
+:root[data-theme="light"] #atrakHero #atrakHeroTitle,body[data-theme="light"] #atrakHero #atrakHeroTitle{color:#1b2343!important;text-shadow:0 4px 26px rgba(114,133,205,.12)!important}
+:root[data-theme="light"] #atrakHero #atrakHeroTitle span,body[data-theme="light"] #atrakHero #atrakHeroTitle span{background:linear-gradient(100deg,#6843b6,#a347a7 44%,#d44e9a 78%,#5c78c6)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-lead,body[data-theme="light"] #atrakHero .atrak-hero-lead{color:#52617f!important;text-shadow:none!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-trust-row,body[data-theme="light"] #atrakHero .atrak-hero-trust-row{color:#647292!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-trust-row svg,body[data-theme="light"] #atrakHero .atrak-hero-trust-row svg{stroke:#8d69ce!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-primary,body[data-theme="light"] #atrakHero .atrak-hero-primary{color:#fff!important;background:linear-gradient(110deg,#795bc6,#a34fba 58%,#cf569b)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 11px 27px rgba(147,93,186,.22)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-primary:hover,body[data-theme="light"] #atrakHero .atrak-hero-primary:hover{box-shadow:0 17px 34px rgba(147,93,186,.30)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-secondary,body[data-theme="light"] #atrakHero .atrak-hero-secondary{color:#4b4773!important;background:rgba(255,255,255,.76)!important;border-color:rgba(135,137,195,.26)!important;box-shadow:0 7px 19px rgba(90,99,151,.06)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-secondary:hover,body[data-theme="light"] #atrakHero .atrak-hero-secondary:hover{color:#64428c!important;background:#fff!important;border-color:rgba(162,111,194,.48)!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-emblem-wrap,body[data-theme="light"] #atrakHero .atrak-hero-emblem-wrap{filter:drop-shadow(0 20px 40px rgba(106,127,195,.22))!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-emblem,body[data-theme="light"] #atrakHero .atrak-hero-emblem{box-shadow:0 0 0 8px rgba(255,255,255,.52),0 0 0 21px rgba(154,164,230,.13),0 0 55px rgba(116,142,224,.35),0 15px 35px rgba(88,103,157,.13),inset 0 1px 3px #fff!important}
+:root[data-theme="light"] #atrakHero .atrak-galaxy-core-halo,body[data-theme="light"] #atrakHero .atrak-galaxy-core-halo{background:radial-gradient(circle,rgba(255,255,255,.92),rgba(199,217,255,.62) 16%,rgba(169,177,255,.30) 38%,rgba(221,164,225,.17) 56%,transparent 76%)!important;opacity:.95!important}
+:root[data-theme="light"] #atrakHero .atrak-emblem-ring,body[data-theme="light"] #atrakHero .atrak-emblem-ring{border-color:rgba(113,132,200,.48)!important}
+:root[data-theme="light"] #atrakHero .atrak-emblem-ring.ring-b,body[data-theme="light"] #atrakHero .atrak-emblem-ring.ring-b{border-color:rgba(157,112,186,.42)!important}
+:root[data-theme="light"] #atrakHero .atrak-visual-spark,body[data-theme="light"] #atrakHero .atrak-visual-spark{color:#8e73c9!important;text-shadow:0 0 17px rgba(148,122,202,.44)!important}
+:root[data-theme="light"] #atrakHero .atrak-stats-premium .premium-stat,body[data-theme="light"] #atrakHero .atrak-stats-premium .premium-stat{color:#34415f!important;border-color:rgba(124,143,194,.22)!important;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(246,248,255,.78))!important;box-shadow:0 10px 28px rgba(74,91,150,.09),inset 0 1px 0 #fff!important}
+:root[data-theme="light"] #atrakHero .atrak-stats-premium .premium-stat:hover,body[data-theme="light"] #atrakHero .atrak-stats-premium .premium-stat:hover{border-color:rgba(151,110,197,.42)!important;background:linear-gradient(145deg,#fff,rgba(248,242,255,.94))!important;box-shadow:0 18px 34px rgba(90,96,158,.13),0 0 25px rgba(165,135,212,.10)!important}
+:root[data-theme="light"] #atrakHero .atrak-stat-icon,body[data-theme="light"] #atrakHero .atrak-stat-icon{color:#795dbb!important;background:rgba(137,112,203,.09)!important;border-color:rgba(142,125,199,.17)!important}
+:root[data-theme="light"] #atrakHero .atrak-stat-value,body[data-theme="light"] #atrakHero .atrak-stat-value{color:#493d7f!important}
+:root[data-theme="light"] #atrakHero .atrak-stat-title,body[data-theme="light"] #atrakHero .atrak-stat-title{color:#364363!important}
+:root[data-theme="light"] #atrakHero .atrak-stat-detail,body[data-theme="light"] #atrakHero .atrak-stat-detail{color:#75809a!important}
+:root[data-theme="light"] #atrakHero .atrak-hero-scroll-hint,body[data-theme="light"] #atrakHero .atrak-hero-scroll-hint{color:#7a82a0!important}
+@media(max-width:1100px){#atrakHero.atrak-hero-enhanced{min-height:max(630px,calc(100svh - 142px))!important;padding:30px 28px 24px!important}#atrakHero .atrak-hero-content{grid-template-columns:minmax(0,1fr) minmax(260px,.82fr)!important;gap:18px!important}#atrakHero .atrak-hero-visual{min-height:350px!important}#atrakHero .atrak-hero-emblem-wrap{width:clamp(210px,26vw,300px)!important}#atrakHero .atrak-hero-emblem{width:clamp(148px,18vw,184px)!important;height:clamp(148px,18vw,184px)!important}#atrakHero .atrak-hero-stats.atrak-stats-premium{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:700px){#mainAppContent:has(#atrakHero){padding:0!important}#atrakHero.atrak-hero-enhanced{min-height:0!important;height:auto!important;margin:0 0 22px!important;padding:27px 17px 20px!important;border-radius:0 0 22px 22px!important;gap:12px!important}#atrakHero .atrak-hero-content{min-height:0!important;display:flex!important;flex-direction:column!important;gap:4px!important}#atrakHero .atrak-hero-visual{order:0!important;min-height:clamp(270px,62vw,350px)!important;height:auto!important;width:100%!important;max-height:none!important;margin:0 auto 8px!important}#atrakHero .atrak-hero-emblem-wrap{width:clamp(205px,58vw,265px)!important}#atrakHero .atrak-hero-emblem{width:clamp(146px,40vw,175px)!important;height:clamp(146px,40vw,175px)!important}#atrakHero .atrak-hero-copy{width:100%!important;max-width:none!important}#atrakHero .atrak-hero-eyebrow{margin-bottom:12px!important;font-size:10px!important}#atrakHero .atrak-quality-note{width:100%!important;margin-bottom:12px!important}#atrakHero #atrakHeroTitle{font-size:clamp(27px,7.2vw,39px)!important;line-height:1.45!important}#atrakHero .atrak-hero-lead{font-size:13px!important;line-height:1.9!important}#atrakHero .atrak-hero-actions{margin-top:17px!important;gap:8px!important}#atrakHero .atrak-hero-actions button{min-height:44px!important;flex:1 1 calc(50% - 8px)!important;padding:9px 11px!important;font-size:11px!important}#atrakHero .atrak-hero-trust-row{margin-top:15px!important;font-size:10px!important;gap:9px 14px!important}#atrakHero .atrak-hero-stats.atrak-stats-premium{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:18px!important}#atrakHero .atrak-stats-premium .premium-stat{min-height:92px!important;padding:10px!important;gap:5px!important}#atrakHero .atrak-stat-value{font-size:22px!important}#atrakHero .atrak-stat-title{font-size:10px!important}#atrakHero .atrak-stat-detail{font-size:9px!important}}
+@media(max-width:360px){#atrakHero.atrak-hero-enhanced{padding-inline:13px!important}#atrakHero .atrak-hero-emblem-wrap{width:194px!important}#atrakHero .atrak-hero-emblem{width:138px!important;height:138px!important}}
+@media(prefers-reduced-motion:reduce){#atrakHero .atrak-hero-ambient::before,#atrakHero .atrak-visual-spark,#atrakHero .atrak-galaxy-core-halo,#atrakHero .atrak-emblem-ring{animation:none!important}#atrakHero .atrak-hero-emblem-wrap,#atrakHero .atrak-hero-emblem,#atrakHero .atrak-hero-visual,#atrakHero .atrak-hero-actions button{transition:none!important}}
+@keyframes atrakGalaxyOrbit{to{transform:rotate(360deg)}}@keyframes atrakGalaxyNucleus{0%,100%{opacity:.72;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}@keyframes atrakGalaxyAtmosphere{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.045)}}@keyframes atrakGalaxySpark{0%,100%{opacity:.55;transform:translate3d(0,0,0) scale(.88)}50%{opacity:1;transform:translate3d(0,-9px,0) scale(1.12)}}
