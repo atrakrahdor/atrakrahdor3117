@@ -1212,3 +1212,147 @@ html[data-theme="dark"] body #mainAppContent .atrak-site-guide .atrak-guide-fina
     box-shadow: none !important;
   }
 }
+
+
+/* ── Minimal header and pointer-reactive quick-access canvas ── */
+#mainAppContent .atrak-guide-toc-header {
+  align-items: center !important;
+  margin-bottom: 15px !important;
+  padding: 2px 2px 12px !important;
+  gap: 14px !important;
+}
+#mainAppContent .atrak-guide-toc-kicker {
+  margin-bottom: 2px !important;
+  color: #a64a91 !important;
+  font-size: 9px !important;
+  letter-spacing: .02em !important;
+  font-weight: 850 !important;
+}
+#mainAppContent .atrak-guide-toc-heading-copy h2 {
+  margin: 0 !important;
+  font-size: clamp(15px,1.7vw,18px) !important;
+  font-weight: 900 !important;
+  line-height: 1.45 !important;
+}
+#mainAppContent .atrak-guide-toc-heading-copy p {
+  margin-top: 3px !important;
+  font-size: 10px !important;
+  line-height: 1.6 !important;
+}
+#mainAppContent .atrak-guide-toc-count {
+  min-width: 58px !important;
+  padding: 6px 10px !important;
+  border-radius: 12px !important;
+}
+#mainAppContent .atrak-guide-toc-count strong { font-size: 18px !important; }
+
+#mainAppContent .atrak-table-of-contents.atrak-guide-toc {
+  --panel-x: 50%;
+  --panel-y: 25%;
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(460px circle at var(--panel-x) var(--panel-y),rgba(224,93,174,.18),transparent 66%),
+    radial-gradient(390px circle at 92% 92%,rgba(142,107,217,.11),transparent 70%),
+    linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,248,253,.97) 54%,rgba(247,244,255,.97)) !important;
+  transition: box-shadow .25s ease,border-color .25s ease !important;
+}
+#mainAppContent .atrak-table-of-contents.atrak-guide-toc.is-pointer-active {
+  border-color: rgba(208,96,173,.42) !important;
+  box-shadow: 0 18px 48px rgba(93,47,107,.11),0 0 0 1px rgba(221,119,187,.08),inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#mainAppContent .atrak-table-of-contents.atrak-guide-toc.is-touch-active {
+  border-color: rgba(207,95,173,.47) !important;
+  box-shadow: 0 16px 38px rgba(107,52,119,.12),0 0 0 5px rgba(213,91,167,.045),inset 0 1px 0 #fff !important;
+}
+.atrak-guide-particle-layer {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  contain: layout paint style !important;
+}
+.atrak-guide-particle {
+  position: absolute !important;
+  display: block !important;
+  z-index: 0 !important;
+  color: hsl(var(--spark-hue,330) 72% 66%) !important;
+  font-family: system-ui,sans-serif !important;
+  font-size: var(--spark-size,12px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-shadow: 0 0 8px hsla(var(--spark-hue,330),85%,68%,.48),0 0 18px hsla(var(--spark-hue,330),85%,68%,.22) !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  will-change: transform,opacity !important;
+  animation: atrak-guide-particle-fall var(--spark-duration,1.35s) cubic-bezier(.16,.6,.34,1) var(--spark-delay,0ms) forwards !important;
+}
+@keyframes atrak-guide-particle-fall {
+  0% { opacity: 0; transform: translate3d(0,-7px,0) rotate(-15deg) scale(.35); }
+  13% { opacity: .92; transform: translate3d(0,0,0) rotate(0) scale(1); }
+  55% { opacity: .68; }
+  100% { opacity: 0; transform: translate3d(var(--spark-drift,0px),var(--spark-fall,48px),0) rotate(145deg) scale(.16); }
+}
+#mainAppContent .atrak-table-of-contents.atrak-guide-toc::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 1px !important;
+  width: auto !important;
+  height: auto !important;
+  left: 1px !important;
+  bottom: 1px !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+  background:
+    linear-gradient(rgba(172,112,183,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(172,112,183,.025) 1px,transparent 1px) !important;
+  background-size: 29px 29px !important;
+  mask-image: linear-gradient(135deg,rgba(0,0,0,.42),transparent 72%) !important;
+  pointer-events: none !important;
+}
+#mainAppContent .atrak-guide-toc-header,
+#mainAppContent .atrak-guide-toc-grid {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html[data-theme="dark"] body #mainAppContent .atrak-table-of-contents.atrak-guide-toc,
+body[data-theme="dark"] #mainAppContent .atrak-table-of-contents.atrak-guide-toc {
+  background:
+    radial-gradient(460px circle at var(--panel-x) var(--panel-y),rgba(223,103,185,.20),transparent 66%),
+    radial-gradient(390px circle at 92% 92%,rgba(144,119,223,.14),transparent 70%),
+    linear-gradient(135deg,rgba(43,24,52,.99),rgba(39,23,49,.98) 54%,rgba(33,27,49,.98)) !important;
+}
+html[data-theme="dark"] body #mainAppContent .atrak-guide-toc-kicker { color: #e79bcf !important; }
+html[data-theme="dark"] body #mainAppContent .atrak-guide-toc-heading-copy h2 { color: #fff0fb !important; }
+html[data-theme="dark"] body #mainAppContent .atrak-guide-toc-heading-copy p { color: #d3bed8 !important; }
+html[data-theme="dark"] body #mainAppContent .atrak-table-of-contents.atrak-guide-toc::after {
+  background:
+    linear-gradient(rgba(233,167,222,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(233,167,222,.035) 1px,transparent 1px) !important;
+}
+@media (hover: none), (pointer: coarse) {
+  .atrak-guide-particle { font-size: 10px !important; text-shadow: 0 0 7px hsla(var(--spark-hue,330),85%,68%,.36) !important; }
+  #mainAppContent .atrak-table-of-contents.atrak-guide-toc {
+    -webkit-backdrop-filter: blur(8px) saturate(1.06) !important;
+    backdrop-filter: blur(8px) saturate(1.06) !important;
+  }
+}
+@media (max-width: 700px) {
+  #mainAppContent .atrak-guide-toc-header { margin-bottom: 11px !important; padding-bottom: 10px !important; }
+  #mainAppContent .atrak-guide-toc-heading-copy h2 { font-size: 15px !important; }
+  #mainAppContent .atrak-guide-toc-heading-copy p { font-size: 9px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atrak-guide-particle { display: none !important; animation: none !important; }
+  #mainAppContent .atrak-table-of-contents.atrak-guide-toc,
+  #mainAppContent .atrak-table-of-contents.atrak-guide-toc.is-pointer-active,
+  #mainAppContent .atrak-table-of-contents.atrak-guide-toc.is-touch-active {
+    transition: none !important;
+    box-shadow: none !important;
+  }
+}
