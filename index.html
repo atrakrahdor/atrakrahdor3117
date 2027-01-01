@@ -2022,6 +2022,14 @@ body:has(#atrakHero) #atrakHero .atrak-emblem-ring.ring-b{inset:-23px!important}
   body:has(#atrakHero) #atrakHero .atrak-hero-emblem-wrap{width:clamp(94px,25vw,128px)!important}
   body:has(#atrakHero) #atrakHero .atrak-hero-visual-glow{width:min(72%,150px)!important}
 }
+
+/* Keep the mobile tools dock horizontally centered while it animates. */
+body:has(#atrakHero):not(.atrak-home-hero-tools-ready) #atrakMobileToolsDock{
+  transform:translate3d(-50%,16px,0) scale(.97)!important;
+}
+body:has(#atrakHero).atrak-home-hero-tools-ready #atrakMobileToolsDock{
+  transform:translate3d(-50%,0,0) scale(1)!important;
+}
 </style>
 
 <style id="atrak-immersive-home-shell-20270101">
