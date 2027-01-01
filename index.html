@@ -1004,7 +1004,7 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
 <script data-atrak-runtime="005" data-inlined-from="js/atrak-site-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js" defer src="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js?site-guide-blur-fix-20270101-1"></script>
 <script data-atrak-runtime="006" data-inlined-from="js/atrak-mobile-menu.js" data-standalone-source="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js" defer src="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js"></script>
 <script data-atrak-runtime="007" data-inlined-from="js/atrak-feedback.js" data-standalone-source="js/atrak-inline-runtime/runtime-007-atrak-feedback.js" defer src="js/atrak-inline-runtime/runtime-007-atrak-feedback.js"></script>
-<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-home-galaxy-smaller-tools-after-hero-20270101-1"></script>
+<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-day-spiral-crisp-header-rail-v3-20270101"></script>
 <script data-atrak-runtime="009" data-inlined-from="js/atrak-study-mode.js" data-standalone-source="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js" defer src="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js"></script>
 <script data-atrak-runtime="010" data-inlined-from="js/atrak-v101-paper-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js" defer src="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js"></script>
 <script data-atrak-runtime="011" data-inlined-from="js/atrak-v97-nav-links.js" data-standalone-source="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js" defer src="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js"></script>
@@ -5085,5 +5085,147 @@ if(window.MutationObserver&&document.body){
 }
 })();
 </script>
+
+<style id="atrak-hero-polish-20270101-v3">
+/* Keep the first brand row inside the viewport with a deliberate top inset. */
+@media(min-width:761px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack{
+    position:relative!important;
+    top:0!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    padding-top:15px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar{
+    margin-top:0!important;
+    padding-top:9px!important;
+  }
+}
+@media(max-width:760px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack{
+    top:0!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    padding-top:10px!important;
+  }
+}
+
+/* The post-hero third navigation keeps one radius before, during and after stickiness. */
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body.atrak-h3-stuck:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body.atrak-has-scrolled:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body.atrak-h3-stuck.atrak-has-scrolled:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:12px!important;
+  inset-block-start:12px!important;
+  z-index:8500!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:56px!important;
+  height:56px!important;
+  max-height:64px!important;
+  margin:20px auto 18px!important;
+  padding:6px clamp(12px,2vw,24px)!important;
+  border:1px solid rgba(159,181,232,.20)!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,rgba(20,31,55,.92),rgba(12,20,39,.90))!important;
+  background-color:rgba(15,24,44,.92)!important;
+  box-shadow:0 12px 30px rgba(5,10,24,.20),inset 0 1px 0 rgba(255,255,255,.075)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.2)!important;
+  backdrop-filter:blur(20px) saturate(1.2)!important;
+  transform:none!important;
+  translate:none!important;
+  overflow:visible!important;
+  transition:background .24s ease,border-color .24s ease,box-shadow .24s ease!important;
+}
+html body.atrak-h3-stuck:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body.atrak-has-scrolled:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  border-radius:20px!important;
+  border-color:rgba(165,190,245,.28)!important;
+  background:linear-gradient(145deg,rgba(14,23,43,.96),rgba(9,16,32,.94))!important;
+  box-shadow:0 16px 36px rgba(4,8,20,.27),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.atrak-history-area{
+  border-radius:13px!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .nav-arrow-btn,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-theme-toggle,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-button{
+  border-radius:50%!important;
+}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body[data-theme="light"].atrak-h3-stuck:has(#atrakHero)>#mainAppContent>#pageNavigationBar,
+html body[data-theme="light"].atrak-has-scrolled:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  border-radius:20px!important;
+  border:1px solid rgba(112,137,191,.24)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(239,244,255,.95))!important;
+  background-color:rgba(247,250,255,.97)!important;
+  box-shadow:0 12px 28px rgba(69,86,134,.13),inset 0 1px 0 #fff!important;
+}
+
+/* Light-theme galaxy: clean color rendering, no inverted dust/noise filter. */
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero{
+  background:
+    radial-gradient(ellipse at 23% 46%,rgba(102,145,215,.22) 0%,transparent 42%),
+    radial-gradient(ellipse at 72% 24%,rgba(157,128,199,.18) 0%,transparent 39%),
+    radial-gradient(ellipse at 50% 88%,rgba(172,195,232,.16) 0%,transparent 48%),
+    linear-gradient(125deg,#edf3fc 0%,#f2f1fc 50%,#fbf1fa 100%)!important;
+  color:#263957!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-hero-ambient{
+  opacity:1!important;
+  background:
+    radial-gradient(ellipse at 29% 49%,rgba(82,130,198,.12),transparent 42%),
+    radial-gradient(ellipse at 74% 18%,rgba(151,111,187,.11),transparent 39%)!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-galaxy-canvas{
+  mix-blend-mode:multiply!important;
+  filter:none!important;
+  image-rendering:auto!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .galaxy-sky{
+  z-index:0!important;
+  opacity:.86!important;
+  filter:none!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .galaxy-nebula{
+  z-index:1!important;
+  opacity:.96!important;
+  filter:none!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .galaxy-stars{
+  z-index:2!important;
+  opacity:1!important;
+  filter:none!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-hero-visual::before,
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-hero-visual::after{
+  opacity:.92!important;
+  border-color:rgba(83,117,177,.34)!important;
+  box-shadow:0 0 20px rgba(98,130,190,.12)!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-emblem-ring{
+  border-color:rgba(67,103,165,.58)!important;
+  box-shadow:0 0 16px rgba(87,122,185,.20)!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-emblem-ring.ring-b{
+  border-color:rgba(139,102,169,.48)!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-galaxy-core-halo{
+  background:radial-gradient(circle,rgba(255,255,255,.36) 0%,rgba(114,151,205,.20) 22%,rgba(142,115,181,.12) 44%,transparent 72%)!important;
+  opacity:.9!important;
+  filter:blur(10px)!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .atrak-hero-emblem{
+  box-shadow:0 0 0 7px rgba(104,140,199,.11),0 0 0 17px rgba(153,125,184,.08),
+    0 0 34px rgba(91,129,190,.22),0 16px 36px rgba(54,73,117,.15),inset 0 1px 2px #fff!important;
+}
+html[data-theme="light"] body[data-theme="light"] #mainAppContent #atrakHero .premium-stat{
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(241,245,253,.78))!important;
+  border-color:rgba(102,129,184,.20)!important;
+  box-shadow:0 10px 26px rgba(67,88,137,.09),inset 0 1px 0 #fff!important;
+}
+</style>
 </body>
 </html>
