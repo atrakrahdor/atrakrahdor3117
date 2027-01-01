@@ -5379,7 +5379,7 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageN
   transform:none!important;
   border-radius:20px!important;
   /* clip-path is animated by keyframes; do not pin it with !important here. */
-  animation:atrakH3SingleSurfaceExpansion 1.14s cubic-bezier(.17,.76,.22,1) both!important;
+  animation:atrakH3SingleSurfaceExpansion 1.60s cubic-bezier(.17,.76,.22,1) both!important;
   will-change:clip-path!important;
 }
 
@@ -5397,9 +5397,9 @@ html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .compact-nav-
 
 /* The small circle appears first, holds briefly, then expands into the full rounded bar. */
 @keyframes atrakH3SingleSurfaceExpansion{
-  0%,12%{clip-path:circle(24px at 50% 50%);border-radius:50%}
-  39%{clip-path:circle(92px at 50% 50%);border-radius:38px}
-  72%{clip-path:circle(220px at 50% 50%);border-radius:26px}
+  0%,50%{clip-path:circle(24px at 50% 50%);border-radius:50%}
+  74%{clip-path:circle(112px at 50% 50%);border-radius:32px}
+  88%{clip-path:circle(230px at 50% 50%);border-radius:24px}
   100%{clip-path:circle(160% at 50% 50%);border-radius:20px}
 }
 
@@ -5437,6 +5437,8 @@ html body:has(#atrakHero) > #mainAppContent > .atrak-guide-home-entry{
     visibility:visible!important;
   }
 }
+
+</style>
 
 </body>
 </html>
