@@ -1,7 +1,6 @@
-/* Atrak — astral hero scene.
-   Three independent canvas layers create a slow spiral galaxy around the school mark.
-   Pointer movement shifts the scene, bends nearby particles, and adds a soft light field.
-   The implementation is isolated to #atrakHero and does not touch other site hover effects. */
+/* Atrak hero — interactive stellar dome.
+   Three canvas layers: a low-resolution sky field, luminous dome filaments,
+   and independently animated blue-white particles. Isolated to #atrakHero. */
 (function () {
   'use strict';
 
@@ -11,7 +10,7 @@
     screen: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 8h10M7 11h6"/></svg>'
   };
 
-  var activeScenes = new Set();
+  var scenes = new Set();
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function addSatellite(wrap, name, label, svg) {
@@ -23,7 +22,7 @@
     wrap.insertBefore(node, wrap.querySelector('.atrak-hero-emblem'));
   }
 
-  function randomGenerator(seed) {
+  function seededRandom(seed) {
     var value = seed >>> 0;
     return function () {
       value = (value * 1664525 + 1013904223) >>> 0;
@@ -31,38 +30,39 @@
     };
   }
 
-  function mountAstralScene(hero) {
+  function mountSky(hero) {
     if (!hero || hero.dataset.atrakAstralMounted === 'true') return null;
-
     var ambient = hero.querySelector('.atrak-hero-ambient');
-    var emblemWrap = hero.querySelector('.atrak-hero-emblem-wrap');
-    if (!ambient || !emblemWrap) return null;
+    if (!ambient) return null;
 
     hero.dataset.atrakAstralMounted = 'true';
 
-    var layers = [
-      { name: 'sky', className: 'atrak-hero-astral-canvas canvas-sky' },
-      { name: 'filaments', className: 'atrak-hero-astral-canvas canvas-filaments' },
-      { name: 'stars', className: 'atrak-hero-astral-canvas canvas-stars' }
-    ];
-    var canvases = {};
-    var contexts = {};
-    layers.forEach(function (layer) {
-      var canvas = document.createElement('canvas');
-      canvas.className = layer.className;
-      canvas.setAttribute('aria-hidden', 'true');
-      canvas.setAttribute('role', 'presentation');
-      canvas.dataset.astralLayer = layer.name;
-      ambient.insertBefore(canvas, ambient.firstChild);
-      canvases[layer.name] = canvas;
-      contexts[layer.name] = canvas.getContext('2d', { alpha: true });
-    });
+    /* Mirrors the reference structure: three separately rendered canvas layers. */
+    var skyCanvas = document.createElement('canvas');
+    skyCanvas.className = 'atrak-hero-astral-canvas canvas-sky';
+    skyCanvas.width = 192;
+    skyCanvas.height = 100;
+    skyCanvas.setAttribute('aria-hidden', 'true');
 
-    if (!contexts.sky || !contexts.filaments || !contexts.stars) {
-      layers.forEach(function (layer) {
-        if (canvases[layer.name] && canvases[layer.name].parentNode) {
-          canvases[layer.name].parentNode.removeChild(canvases[layer.name]);
-        }
+    var domeCanvas = document.createElement('canvas');
+    domeCanvas.className = 'atrak-hero-astral-canvas canvas-filaments';
+    domeCanvas.setAttribute('aria-hidden', 'true');
+
+    var starCanvas = document.createElement('canvas');
+    starCanvas.className = 'atrak-hero-astral-canvas canvas-stars';
+    starCanvas.setAttribute('aria-hidden', 'true');
+
+    ambient.insertBefore(skyCanvas, ambient.firstChild);
+    ambient.insertBefore(domeCanvas, ambient.firstChild);
+    ambient.insertBefore(starCanvas, ambient.firstChild);
+
+    var skyCtx = skyCanvas.getContext('2d', { alpha: true });
+    var domeCtx = domeCanvas.getContext('2d', { alpha: true });
+    var starCtx = starCanvas.getContext('2d', { alpha: true });
+
+    if (!skyCtx || !domeCtx || !starCtx) {
+      [skyCanvas, domeCanvas, starCanvas].forEach(function (canvas) {
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       });
       hero.dataset.atrakAstralMounted = 'false';
       return null;
@@ -71,68 +71,101 @@
     var width = 1;
     var height = 1;
     var dpr = 1;
-    var particles = [];
-    var backgroundStars = [];
-    var frameId = 0;
+    var random = seededRandom(0xA57A2027);
+    var stars = [];
+    var farStars = [];
+    var arcNodes = [];
+    var raf = 0;
     var running = false;
     var visible = true;
     var destroyed = false;
     var lastFrame = 0;
     var resizeObserver = null;
     var intersectionObserver = null;
-    var palette = ['#fff8ff', '#ffd0eb', '#e4caff', '#a8e9f2', '#ffe4d2'];
     var pointer = {
-      x: 0.5,
-      y: 0.5,
-      targetX: 0.5,
-      targetY: 0.5,
+      x: 0.5, y: 0.5,
+      targetX: 0.5, targetY: 0.5,
       active: false
     };
-    var random = randomGenerator(0xA71A2027);
 
-    function sceneGeometry() {
+    var colors = [
+      [233, 247, 255],
+      [190, 225, 255],
+      [145, 198, 255],
+      [218, 233, 255],
+      [167, 183, 255]
+    ];
+
+    function geometry() {
       var compact = width < 650;
-      var cx = compact ? width * 0.5 : width * 0.275;
-      var cy = compact ? Math.min(height * 0.29, 230) : height * 0.485;
-      var rx = compact ? Math.min(width * 0.47, 265) : Math.min(width * 0.315, 430);
-      var ry = compact ? Math.min(height * 0.205, 145) : Math.min(height * 0.405, 238);
-      return { x: cx, y: cy, rx: rx, ry: ry, compact: compact };
+      var cx = width * 0.5;
+      var base = compact ? height * 0.86 : height * 0.91;
+      var rx = width * (compact ? 0.56 : 0.545);
+      var ry = height * (compact ? 0.70 : 0.79);
+      return { cx: cx, base: base, rx: rx, ry: ry, compact: compact };
     }
 
-    function makeParticles() {
-      particles = [];
-      backgroundStars = [];
-      var count = width < 420 ? 320 : (width < 700 ? 500 : (width < 1100 ? 760 : 980));
+    function makeField() {
+      stars = [];
+      farStars = [];
+      arcNodes = [];
 
+      var count = width < 420 ? 460 : (width < 700 ? 680 : (width < 1100 ? 960 : 1320));
       for (var i = 0; i < count; i++) {
-        var arm = i % 3;
-        var radius = 0.035 + Math.pow(random(), 0.84) * 0.96;
-        var angle = arm * (Math.PI * 2 / 3) + radius * 5.05 + (random() - 0.5) * (0.17 + radius * 0.19);
-        particles.push({
-          arm: arm,
-          radius: radius,
-          angle: angle,
-          size: 0.28 + Math.pow(random(), 2.7) * 1.8,
-          alpha: 0.22 + random() * 0.68,
+        /* Uniform position across a half-dome, with extra density close to its rim. */
+        var u = random() * 2 - 1;
+        var edge = Math.sqrt(Math.max(0, 1 - u * u));
+        var depth = Math.pow(random(), 0.72);
+        var inward = 0.10 + Math.pow(random(), 1.8) * 0.57;
+        var color = colors[Math.floor(random() * colors.length)];
+        var cluster = random() > 0.91;
+        stars.push({
+          u: u,
+          edge: edge,
+          depth: depth,
+          inward: inward,
+          jitter: (random() - 0.5) * (0.009 + random() * 0.025),
+          size: 0.22 + Math.pow(random(), 2.2) * 1.75,
+          alpha: 0.25 + random() * 0.72,
           phase: random() * Math.PI * 2,
-          speed: 0.3 + random() * 1.15,
-          color: palette[Math.floor(random() * palette.length)],
-          sparkle: random() > 0.91,
-          glow: random() > 0.965,
-          depth: 0.25 + random() * 0.75
+          twinkle: 0.5 + random() * 1.7,
+          speed: (random() - 0.5) * 0.014,
+          color: color,
+          flare: random() > 0.989,
+          cluster: cluster
         });
       }
 
-      var farCount = width < 650 ? 85 : 190;
-      for (var j = 0; j < farCount; j++) {
-        backgroundStars.push({
-          x: random() * width,
-          y: random() * height,
-          size: 0.25 + random() * 0.85,
-          alpha: 0.12 + random() * 0.34,
+      var fieldCount = width < 650 ? 120 : 250;
+      for (var j = 0; j < fieldCount; j++) {
+        farStars.push({
+          x: random(),
+          y: random(),
+          z: 0.12 + random() * 0.88,
+          size: 0.2 + random() * 0.78,
+          alpha: 0.12 + random() * 0.42,
           phase: random() * Math.PI * 2,
-          color: random() > 0.76 ? '#e8d7ff' : '#fff8ff'
+          color: random() > 0.75 ? '208,229,255' : '238,246,255'
         });
+      }
+
+      /* Fine points on the outer dome arcs make the curved silhouette read clearly. */
+      for (var ring = 0; ring < 6; ring++) {
+        var scale = 1 - ring * 0.075;
+        var samples = Math.round((width < 650 ? 105 : 190) * (1 - ring * 0.035));
+        for (var k = 0; k < samples; k++) {
+          var t = k / (samples - 1);
+          var angle = Math.PI * (1 - t);
+          arcNodes.push({
+            angle: angle,
+            scale: scale,
+            ring: ring,
+            phase: random() * Math.PI * 2,
+            size: 0.25 + random() * (ring === 0 ? 1.15 : 0.75),
+            alpha: 0.12 + random() * (ring === 0 ? 0.47 : 0.24),
+            color: random() > 0.62 ? '188,220,255' : '232,244,255'
+          });
+        }
       }
     }
 
@@ -141,228 +174,294 @@
       var rect = hero.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(1.45, Math.max(1, window.devicePixelRatio || 1));
+      dpr = Math.min(1.6, Math.max(1, window.devicePixelRatio || 1));
 
-      layers.forEach(function (layer) {
-        var canvas = canvases[layer.name];
-        canvas.width = Math.max(1, Math.round(width * dpr));
-        canvas.height = Math.max(1, Math.round(height * dpr));
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        var ctx = contexts[layer.name];
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, width, height);
-      });
+      skyCanvas.style.width = '100%';
+      skyCanvas.style.height = '100%';
 
-      makeParticles();
+      domeCanvas.width = Math.max(1, Math.round(width * dpr));
+      domeCanvas.height = Math.max(1, Math.round(height * dpr));
+      starCanvas.width = Math.max(1, Math.round(width * dpr));
+      starCanvas.height = Math.max(1, Math.round(height * dpr));
+
+      domeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      skyCtx.setTransform(skyCanvas.width / width, 0, 0, skyCanvas.height / height, 0, 0);
+
+      makeField();
       draw(performance.now());
     }
 
-    function drawSky(time, geometry) {
-      var ctx = contexts.sky;
-      ctx.clearRect(0, 0, width, height);
+    function drawSky(time, g) {
+      skyCtx.clearRect(0, 0, width, height);
 
-      var center = ctx.createRadialGradient(geometry.x, geometry.y, 0, geometry.x, geometry.y, Math.max(geometry.rx, geometry.ry) * 1.42);
-      center.addColorStop(0, 'rgba(246, 187, 255, 0.23)');
-      center.addColorStop(0.16, 'rgba(171, 99, 235, 0.19)');
-      center.addColorStop(0.42, 'rgba(108, 67, 188, 0.11)');
-      center.addColorStop(0.74, 'rgba(58, 50, 111, 0.045)');
-      center.addColorStop(1, 'rgba(12, 10, 25, 0)');
-      ctx.fillStyle = center;
-      ctx.fillRect(0, 0, width, height);
+      var haze = skyCtx.createRadialGradient(g.cx, g.base - g.ry * 0.84, 0, g.cx, g.base - g.ry * 0.84, g.rx * 0.82);
+      haze.addColorStop(0, 'rgba(105,160,255,0.18)');
+      haze.addColorStop(0.28, 'rgba(64,119,218,0.12)');
+      haze.addColorStop(0.62, 'rgba(59,77,159,0.055)');
+      haze.addColorStop(1, 'rgba(8,12,28,0)');
+      skyCtx.fillStyle = haze;
+      skyCtx.fillRect(0, 0, width, height);
 
-      var secondary = ctx.createRadialGradient(
-        geometry.x + geometry.rx * 0.58,
-        geometry.y - geometry.ry * 0.46,
-        0,
-        geometry.x + geometry.rx * 0.58,
-        geometry.y - geometry.ry * 0.46,
-        geometry.rx * 0.8
-      );
-      secondary.addColorStop(0, 'rgba(235, 105, 187, 0.105)');
-      secondary.addColorStop(0.44, 'rgba(127, 88, 213, 0.055)');
-      secondary.addColorStop(1, 'rgba(127, 88, 213, 0)');
-      ctx.fillStyle = secondary;
-      ctx.fillRect(0, 0, width, height);
+      var apex = skyCtx.createRadialGradient(g.cx, g.base - g.ry, 0, g.cx, g.base - g.ry, g.ry * 0.42);
+      apex.addColorStop(0, 'rgba(224,243,255,0.26)');
+      apex.addColorStop(0.14, 'rgba(117,183,255,0.16)');
+      apex.addColorStop(0.5, 'rgba(73,134,236,0.065)');
+      apex.addColorStop(1, 'rgba(73,134,236,0)');
+      skyCtx.fillStyle = apex;
+      skyCtx.fillRect(0, 0, width, height);
+
+      var ambient = skyCtx.createLinearGradient(0, 0, width, height);
+      ambient.addColorStop(0, 'rgba(20,31,67,0.02)');
+      ambient.addColorStop(0.5, 'rgba(7,13,31,0.11)');
+      ambient.addColorStop(1, 'rgba(22,33,70,0.015)');
+      skyCtx.fillStyle = ambient;
+      skyCtx.fillRect(0, 0, width, height);
 
       if (pointer.active) {
-        var mx = pointer.x * width;
-        var my = pointer.y * height;
-        var cursorGlow = ctx.createRadialGradient(mx, my, 0, mx, my, Math.min(230, width * 0.24));
-        cursorGlow.addColorStop(0, 'rgba(255, 217, 247, 0.12)');
-        cursorGlow.addColorStop(0.32, 'rgba(189, 134, 255, 0.065)');
-        cursorGlow.addColorStop(1, 'rgba(189, 134, 255, 0)');
-        ctx.fillStyle = cursorGlow;
-        ctx.fillRect(0, 0, width, height);
+        var px = pointer.x * width;
+        var py = pointer.y * height;
+        var cursorLight = skyCtx.createRadialGradient(px, py, 0, px, py, Math.min(250, width * 0.25));
+        cursorLight.addColorStop(0, 'rgba(194,226,255,0.11)');
+        cursorLight.addColorStop(0.35, 'rgba(90,164,255,0.055)');
+        cursorLight.addColorStop(1, 'rgba(90,164,255,0)');
+        skyCtx.fillStyle = cursorLight;
+        skyCtx.fillRect(0, 0, width, height);
       }
 
-      var pulse = 0.5 + Math.sin(time * 0.00042) * 0.5;
-      var core = ctx.createRadialGradient(
-        geometry.x, geometry.y, 0,
-        geometry.x, geometry.y, Math.max(18, geometry.rx * 0.22)
-      );
-      core.addColorStop(0, 'rgba(255, 255, 255, ' + (0.085 + pulse * 0.035) + ')');
-      core.addColorStop(0.18, 'rgba(255, 189, 236, 0.075)');
-      core.addColorStop(1, 'rgba(255, 189, 236, 0)');
-      ctx.fillStyle = core;
-      ctx.fillRect(0, 0, width, height);
+      var pulse = 0.5 + Math.sin(time * 0.00055) * 0.5;
+      var lowerBloom = skyCtx.createRadialGradient(g.cx, g.base - g.ry * 0.22, 0, g.cx, g.base - g.ry * 0.22, g.rx * 0.7);
+      lowerBloom.addColorStop(0, 'rgba(62,112,207,' + (0.03 + pulse * 0.025) + ')');
+      lowerBloom.addColorStop(1, 'rgba(62,112,207,0)');
+      skyCtx.fillStyle = lowerBloom;
+      skyCtx.fillRect(0, 0, width, height);
     }
 
-    function drawFilaments(time, geometry) {
-      var ctx = contexts.filaments;
-      ctx.clearRect(0, 0, width, height);
-      var drift = time * 0.000012;
-      var mx = (pointer.x - 0.5) * 14;
-      var my = (pointer.y - 0.5) * 10;
+    function drawDome(time, g) {
+      domeCtx.clearRect(0, 0, width, height);
+      var mx = (pointer.x - 0.5) * 23;
+      var my = (pointer.y - 0.5) * 15;
+      var tilt = (pointer.x - 0.5) * 0.045;
 
-      ctx.save();
-      ctx.translate(geometry.x + mx, geometry.y + my);
+      domeCtx.save();
+      domeCtx.translate(g.cx + mx, g.base + my);
+      domeCtx.transform(1, 0, tilt, 1, 0, 0);
+      domeCtx.globalCompositeOperation = 'lighter';
 
-      for (var arm = 0; arm < 3; arm++) {
-        ctx.beginPath();
-        for (var step = 0; step <= 128; step++) {
-          var t = step / 128;
-          var r = 0.025 + t * 0.98;
-          var a = arm * (Math.PI * 2 / 3) + r * 5.05 + drift;
-          var x = Math.cos(a) * geometry.rx * r;
-          var y = Math.sin(a) * geometry.ry * r;
-          if (step === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        var filament = ctx.createLinearGradient(-geometry.rx, -geometry.ry, geometry.rx, geometry.ry);
-        filament.addColorStop(0, 'rgba(188, 151, 255, 0)');
-        filament.addColorStop(0.32, 'rgba(229, 175, 248, 0.14)');
-        filament.addColorStop(0.62, 'rgba(255, 197, 232, 0.19)');
-        filament.addColorStop(1, 'rgba(163, 146, 255, 0.015)');
-        ctx.strokeStyle = filament;
-        ctx.lineWidth = arm === 1 ? 0.9 : 0.65;
-        ctx.globalAlpha = 0.72;
-        ctx.stroke();
+      /* Nested dome arcs, not a spiral: a clean, luminous particle arch. */
+      for (var i = 0; i < 7; i++) {
+        var scale = 1 - i * 0.075;
+        domeCtx.beginPath();
+        domeCtx.ellipse(0, 0, g.rx * scale, g.ry * scale, 0, Math.PI, Math.PI * 2, false);
+        var arcAlpha = 0.035 + (1 - i / 7) * 0.09;
+        domeCtx.strokeStyle = 'rgba(141,196,255,' + arcAlpha + ')';
+        domeCtx.lineWidth = i === 0 ? 1.05 : 0.55;
+        domeCtx.setLineDash(i % 2 ? [1, 8] : [1, 5]);
+        domeCtx.stroke();
       }
 
-      for (var ring = 0; ring < 3; ring++) {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, geometry.rx * (0.12 + ring * 0.065), geometry.ry * (0.12 + ring * 0.065), drift * 0.6, 0, Math.PI * 2);
-        ctx.strokeStyle = ring === 0 ? 'rgba(255,255,255,0.10)' : 'rgba(206,174,255,0.045)';
-        ctx.lineWidth = 0.55;
-        ctx.setLineDash(ring === 0 ? [1.2, 5.5] : [1, 9]);
-        ctx.stroke();
+      domeCtx.setLineDash([]);
+      /* Radial meridians add a subtle 3D dome/shell, visible mostly near the apex. */
+      for (var meridian = 0; meridian < 15; meridian++) {
+        var angle = Math.PI + (Math.PI * meridian / 14);
+        var x = Math.cos(angle) * g.rx;
+        var y = Math.sin(angle) * g.ry;
+        domeCtx.beginPath();
+        domeCtx.moveTo(0, -g.ry);
+        domeCtx.quadraticCurveTo(x * 0.44, y * 0.52 - g.ry * 0.2, x, 0);
+        domeCtx.strokeStyle = 'rgba(126,181,255,' + (0.018 + (meridian % 3) * 0.008) + ')';
+        domeCtx.lineWidth = 0.45;
+        domeCtx.stroke();
       }
 
-      ctx.restore();
-      ctx.setLineDash([]);
+      /* Fine arc nodes follow the same shell, each with its own twinkle. */
+      arcNodes.forEach(function (node) {
+        var angle = node.angle + Math.sin(time * 0.0003 + node.phase) * 0.0018;
+        var x = Math.cos(angle) * g.rx * node.scale;
+        var y = -Math.sin(angle) * g.ry * node.scale;
+        var twinkle = 0.62 + 0.38 * Math.sin(time * 0.0008 + node.phase);
+        domeCtx.globalAlpha = node.alpha * twinkle;
+        domeCtx.fillStyle = 'rgba(' + node.color + ',1)';
+        domeCtx.beginPath();
+        domeCtx.arc(x, y, node.size, 0, Math.PI * 2);
+        domeCtx.fill();
+      });
+
+      domeCtx.globalAlpha = 1;
+      domeCtx.restore();
+      domeCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function starPosition(star, g, time) {
+      var u = star.u + Math.sin(time * 0.00012 + star.phase) * star.speed;
+      u = Math.max(-1, Math.min(1, u));
+      var edge = Math.sqrt(Math.max(0, 1 - u * u));
+      var depthScale = 0.72 + star.inward * 0.28;
+      var x = g.cx + u * g.rx * (0.94 + star.depth * 0.06);
+      var y = g.base - edge * g.ry * depthScale;
+
+      /* A barely perceptible breathing motion makes the cloud feel alive. */
+      y += Math.sin(time * 0.00028 + star.phase) * (0.8 + star.depth * 1.2);
+      x += (pointer.x - 0.5) * (7 + star.depth * 31);
+      y += (pointer.y - 0.5) * (4 + star.depth * 22);
+      return { x: x, y: y };
+    }
+
+    function drawFlare(ctx, x, y, strength, time, size) {
+      var pulse = 0.8 + 0.2 * Math.sin(time * 0.0011);
+      var radius = size * pulse;
+      var glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 8);
+      glow.addColorStop(0, 'rgba(255,255,255,' + (0.78 * strength) + ')');
+      glow.addColorStop(0.055, 'rgba(219,240,255,' + (0.46 * strength) + ')');
+      glow.addColorStop(0.22, 'rgba(104,174,255,' + (0.16 * strength) + ')');
+      glow.addColorStop(1, 'rgba(74,145,255,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - radius * 8, y - radius * 8, radius * 16, radius * 16);
+
+      ctx.globalAlpha = strength * 0.9;
+      ctx.strokeStyle = 'rgba(238,248,255,0.95)';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 5, y);
+      ctx.lineTo(x + radius * 5, y);
+      ctx.moveTo(x, y - radius * 5);
+      ctx.lineTo(x, y + radius * 5);
+      ctx.stroke();
+
+      ctx.globalAlpha = strength * 0.48;
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 2.8, y - radius * 2.8);
+      ctx.lineTo(x + radius * 2.8, y + radius * 2.8);
+      ctx.moveTo(x + radius * 2.8, y - radius * 2.8);
+      ctx.lineTo(x - radius * 2.8, y + radius * 2.8);
+      ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
-    function drawStars(time, geometry) {
-      var ctx = contexts.stars;
-      ctx.clearRect(0, 0, width, height);
-      var rotation = time * 0.000014;
+    function drawStars(time, g) {
+      starCtx.clearRect(0, 0, width, height);
+      starCtx.globalCompositeOperation = 'lighter';
 
-      backgroundStars.forEach(function (star) {
-        var alpha = star.alpha * (0.7 + Math.sin(time * 0.0008 + star.phase) * 0.3);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = star.color;
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fill();
+      farStars.forEach(function (star) {
+        var alpha = star.alpha * (0.72 + Math.sin(time * 0.00065 + star.phase) * 0.28);
+        var x = star.x * width + (pointer.x - 0.5) * star.z * 22;
+        var y = star.y * height + (pointer.y - 0.5) * star.z * 15;
+        starCtx.globalAlpha = alpha;
+        starCtx.fillStyle = 'rgba(' + star.color + ',1)';
+        starCtx.beginPath();
+        starCtx.arc(x, y, star.size, 0, Math.PI * 2);
+        starCtx.fill();
       });
 
-      var px = pointer.x * width;
-      var py = pointer.y * height;
+      var pointerX = pointer.x * width;
+      var pointerY = pointer.y * height;
+      var localRadius = Math.max(90, Math.min(width * 0.12, 170));
 
-      particles.forEach(function (particle) {
-        var angle = particle.angle + rotation * particle.speed + (pointer.x - 0.5) * 0.055 * particle.depth;
-        var r = particle.radius * (1 + Math.sin(time * 0.00031 + particle.phase) * 0.002);
-        var x = geometry.x + Math.cos(angle) * geometry.rx * r;
-        var y = geometry.y + Math.sin(angle) * geometry.ry * r;
+      stars.forEach(function (star) {
+        var pos = starPosition(star, g, time);
+        var x = pos.x;
+        var y = pos.y;
 
-        x += (pointer.x - 0.5) * 18 * particle.depth;
-        y += (pointer.y - 0.5) * 13 * particle.depth;
-
-        var dx = px - x;
-        var dy = py - y;
-        var distance2 = dx * dx + dy * dy;
-        var pull = pointer.active ? Math.exp(-distance2 / 14500) * 0.052 : 0;
-        x += dx * pull;
-        y += dy * pull;
-
-        var twinkle = 0.64 + 0.36 * Math.sin(time * (0.00075 + particle.speed * 0.00024) + particle.phase);
-        var alpha = Math.min(1, particle.alpha * twinkle);
-        var size = particle.size * (0.82 + twinkle * 0.26);
-
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = particle.color;
-        if (particle.glow) {
-          ctx.shadowBlur = 10 + size * 5;
-          ctx.shadowColor = particle.color;
+        if (pointer.active) {
+          var dx = pointerX - x;
+          var dy = pointerY - y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          var influence = Math.max(0, 1 - dist / localRadius);
+          var force = influence * influence * 0.13 * (0.35 + star.depth * 0.65);
+          x += dx * force;
+          y += dy * force;
         }
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
 
-        if (particle.sparkle) {
-          var glint = size * (2.2 + twinkle);
-          ctx.globalAlpha = alpha * 0.6;
-          ctx.strokeStyle = particle.color;
-          ctx.lineWidth = 0.55;
-          ctx.beginPath();
-          ctx.moveTo(x - glint, y);
-          ctx.lineTo(x + glint, y);
-          ctx.moveTo(x, y - glint);
-          ctx.lineTo(x, y + glint);
-          ctx.stroke();
+        var twinkle = 0.54 + 0.46 * Math.sin(time * (0.00065 + star.twinkle * 0.00032) + star.phase);
+        var alpha = star.alpha * twinkle;
+        var radius = star.size * (0.77 + twinkle * 0.42);
+
+        starCtx.globalAlpha = alpha;
+        starCtx.fillStyle = 'rgba(' + star.color.join(',') + ',1)';
+        if (star.flare || star.cluster) {
+          starCtx.shadowColor = 'rgba(166,211,255,0.95)';
+          starCtx.shadowBlur = 5 + radius * 4;
+        }
+        starCtx.beginPath();
+        starCtx.arc(x, y, radius, 0, Math.PI * 2);
+        starCtx.fill();
+        starCtx.shadowBlur = 0;
+
+        if (star.flare) {
+          starCtx.globalAlpha = alpha * 0.52;
+          starCtx.strokeStyle = 'rgba(224,243,255,0.9)';
+          starCtx.lineWidth = 0.55;
+          starCtx.beginPath();
+          starCtx.moveTo(x - radius * 3.2, y);
+          starCtx.lineTo(x + radius * 3.2, y);
+          starCtx.moveTo(x, y - radius * 3.2);
+          starCtx.lineTo(x, y + radius * 3.2);
+          starCtx.stroke();
         }
       });
 
-      var coreGlow = ctx.createRadialGradient(geometry.x, geometry.y, 0, geometry.x, geometry.y, Math.max(10, geometry.rx * 0.13));
-      coreGlow.addColorStop(0, 'rgba(255,255,255,0.30)');
-      coreGlow.addColorStop(0.2, 'rgba(255,218,246,0.12)');
-      coreGlow.addColorStop(1, 'rgba(255,218,246,0)');
-      ctx.globalAlpha = 0.8;
-      ctx.fillStyle = coreGlow;
-      ctx.fillRect(geometry.x - geometry.rx * 0.15, geometry.y - geometry.rx * 0.15, geometry.rx * 0.3, geometry.rx * 0.3);
-      ctx.globalAlpha = 1;
+      /* The brightest star sits at the dome's apex, as in the reference. */
+      var apexX = g.cx + (pointer.x - 0.5) * 34;
+      var apexY = g.base - g.ry + (pointer.y - 0.5) * 16;
+      drawFlare(starCtx, apexX, apexY, 1, time, width < 650 ? 3.2 : 4.1);
+
+      /* A few restrained highlights travel along the outer arc. */
+      for (var i = 0; i < 3; i++) {
+        var phase = time * 0.00008 + i * 2.1;
+        var angle = Math.PI + (phase % 1) * Math.PI;
+        var fx = g.cx + Math.cos(angle) * g.rx * 0.96;
+        var fy = g.base + Math.sin(angle) * g.ry * 0.96;
+        drawFlare(starCtx, fx, fy, 0.20, time + i * 500, 1.5);
+      }
+
+      starCtx.globalAlpha = 1;
+      starCtx.globalCompositeOperation = 'source-over';
     }
 
     function draw(time) {
-      if (destroyed || !width || !height) return;
-      pointer.x += (pointer.targetX - pointer.x) * 0.075;
-      pointer.y += (pointer.targetY - pointer.y) * 0.075;
-      var geometry = sceneGeometry();
-      drawSky(time, geometry);
-      drawFilaments(time, geometry);
-      drawStars(time, geometry);
+      if (destroyed) return;
+      pointer.x += (pointer.targetX - pointer.x) * 0.072;
+      pointer.y += (pointer.targetY - pointer.y) * 0.072;
+      var g = geometry();
+      drawSky(time, g);
+      drawDome(time, g);
+      drawStars(time, g);
+
+      var tiltX = (pointer.y - 0.5) * -1.5;
+      var tiltY = (pointer.x - 0.5) * 2.1;
+      hero.style.setProperty('--astral-rotate-x', tiltX.toFixed(2) + 'deg');
+      hero.style.setProperty('--astral-rotate-y', tiltY.toFixed(2) + 'deg');
+      hero.style.setProperty('--astral-shift-x', ((pointer.x - 0.5) * 4).toFixed(1) + 'px');
+      hero.style.setProperty('--astral-shift-y', ((pointer.y - 0.5) * 3).toFixed(1) + 'px');
     }
 
-    function stopLoop() {
+    function stop() {
       running = false;
-      if (frameId) window.cancelAnimationFrame(frameId);
-      frameId = 0;
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
     }
 
-    function loop(time) {
+    function frame(time) {
       if (destroyed || !hero.isConnected) {
         destroy();
         return;
       }
       if (!visible || document.visibilityState === 'hidden') {
-        stopLoop();
+        stop();
         return;
       }
       if (time - lastFrame >= 1000 / 48) {
         draw(time);
         lastFrame = time;
       }
-      frameId = window.requestAnimationFrame(loop);
+      raf = window.requestAnimationFrame(frame);
     }
 
-    function startLoop() {
+    function start() {
       if (destroyed || running || !visible || document.visibilityState === 'hidden' || (reducedMotion && reducedMotion.matches)) return;
       running = true;
       lastFrame = 0;
-      frameId = window.requestAnimationFrame(loop);
+      raf = window.requestAnimationFrame(frame);
     }
 
     function onPointerMove(event) {
@@ -372,13 +471,6 @@
       pointer.targetX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       pointer.targetY = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
       pointer.active = true;
-
-      var tx = (pointer.targetX - 0.5);
-      var ty = (pointer.targetY - 0.5);
-      hero.style.setProperty('--astral-rotate-x', (ty * -2.4).toFixed(2) + 'deg');
-      hero.style.setProperty('--astral-rotate-y', (tx * 3.2).toFixed(2) + 'deg');
-      hero.style.setProperty('--astral-shift-x', (tx * 5).toFixed(1) + 'px');
-      hero.style.setProperty('--astral-shift-y', (ty * 4).toFixed(1) + 'px');
       if (reducedMotion && reducedMotion.matches) {
         pointer.x = pointer.targetX;
         pointer.y = pointer.targetY;
@@ -390,10 +482,6 @@
       pointer.targetX = 0.5;
       pointer.targetY = 0.5;
       pointer.active = false;
-      hero.style.setProperty('--astral-rotate-x', '0deg');
-      hero.style.setProperty('--astral-rotate-y', '0deg');
-      hero.style.setProperty('--astral-shift-x', '0px');
-      hero.style.setProperty('--astral-shift-y', '0px');
       if (reducedMotion && reducedMotion.matches) {
         pointer.x = 0.5;
         pointer.y = 0.5;
@@ -401,34 +489,32 @@
       }
     }
 
-    function onVisibilityChange() {
-      if (document.visibilityState === 'hidden') stopLoop();
-      else startLoop();
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') stop();
+      else start();
     }
 
     function destroy() {
       if (destroyed) return;
       destroyed = true;
-      stopLoop();
+      stop();
       if (resizeObserver) resizeObserver.disconnect();
       if (intersectionObserver) intersectionObserver.disconnect();
       hero.removeEventListener('pointermove', onPointerMove);
       hero.removeEventListener('pointerleave', onPointerLeave);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
-      layers.forEach(function (layer) {
-        var canvas = canvases[layer.name];
+      [skyCanvas, domeCanvas, starCanvas].forEach(function (canvas) {
         if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
       });
-      activeScenes.delete(scene);
+      scenes.delete(scene);
     }
 
     var scene = { hero: hero, destroy: destroy };
-    activeScenes.add(scene);
-
+    scenes.add(scene);
     hero.addEventListener('pointermove', onPointerMove, { passive: true });
     hero.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('visibilitychange', onVisibility);
 
     if ('ResizeObserver' in window) {
       resizeObserver = new ResizeObserver(resize);
@@ -441,24 +527,22 @@
       intersectionObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           visible = entry.isIntersecting;
-          if (visible) startLoop();
-          else stopLoop();
+          if (visible) start();
+          else stop();
         });
       }, { threshold: 0.02 });
       intersectionObserver.observe(hero);
     }
 
     resize();
-    startLoop();
+    start();
     return scene;
   }
 
   function enhance(hero) {
     if (!hero) return;
     var wrap = hero.querySelector('.atrak-hero-emblem-wrap');
-    if (!wrap || !wrap.querySelector('.atrak-hero-emblem img')) return;
-
-    if (hero.dataset.atrakHeroEnhanced !== 'true') {
+    if (wrap && wrap.querySelector('.atrak-hero-emblem img') && hero.dataset.atrakHeroEnhanced !== 'true') {
       hero.dataset.atrakHeroEnhanced = 'true';
       hero.classList.add('atrak-hero-enhanced');
 
@@ -480,8 +564,7 @@
         if (hero.isConnected) hero.classList.add('atrak-hero-ready');
       });
     }
-
-    mountAstralScene(hero);
+    mountSky(hero);
   }
 
   function scan(root) {
@@ -490,8 +573,8 @@
     scope.querySelectorAll('#atrakHero').forEach(enhance);
   }
 
-  function cleanDetachedScenes() {
-    activeScenes.forEach(function (scene) {
+  function cleanupDetached() {
+    scenes.forEach(function (scene) {
       if (!scene.hero.isConnected) scene.destroy();
     });
   }
@@ -503,22 +586,23 @@
 
     var observer = new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
-        var mutation = mutations[i];
-        if (mutation.type !== 'childList') continue;
-        mutation.addedNodes.forEach(function (node) {
+        mutations[i].addedNodes.forEach(function (node) {
           if (node.nodeType === 1) scan(node);
         });
       }
-      cleanDetachedScenes();
+      cleanupDetached();
       scan(host);
     });
     observer.observe(host, { childList: true, subtree: true });
     window.addEventListener('pageshow', function () {
       scan(host);
-      cleanDetachedScenes();
+      cleanupDetached();
     }, { passive: true });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-  else boot();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
 })();
