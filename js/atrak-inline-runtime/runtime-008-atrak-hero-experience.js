@@ -207,36 +207,61 @@
       }
     }
 
-    /* A fast, moving vortex field. It follows the live pointer and never attracts stars to its centre. */
+    /* Cursor wake: a compact, direction-led eddy trails the pointer instead of forming a radial force ring. */
     function flowPoint(state, point, dt, maxFlow) {
-      var dx = point.x - pointer.x * W;
-      var dy = point.y - pointer.y * H;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(132, Math.min(292, Math.min(W, H) * .39));
       var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
-      var influence = motion * Math.exp(-(dist * dist) / (2 * radius * radius));
-      var safeDist = Math.max(1, dist);
-      var nx = dx / safeDist, ny = dy / safeDist;
+      var targetX = 0, targetY = 0;
 
-      /* Tangential motion creates the vortex; cursor velocity carries it along the mouse path. */
-      var tangentX = -ny, tangentY = nx;
-      var swirl = 1.22;
-      var sweep = .62 + .30 * motion;
-      var targetX = (tangentX * swirl + pointer.dirX * sweep) * maxFlow * influence;
-      var targetY = (tangentY * swirl + pointer.dirY * sweep) * maxFlow * influence;
+      if (motion > .006) {
+        var dx = point.x - pointer.x * W;
+        var dy = point.y - pointer.y * H;
+        var dirX = pointer.dirX, dirY = pointer.dirY;
+        var normalX = -dirY, normalY = dirX;
 
-      /* Fast critically damped response: react now, then glide home naturally. */
-      var step = Math.min(.022, Math.max(.001, dt || 1/60));
-      var spring = 520, damping = 38;
+        /* The active patch is elongated along travel and offset behind the cursor.
+           This asymmetry prevents a circular halo and makes the flow follow curved mouse paths. */
+        var scale = Math.min(W, H);
+        var length = Math.max(96, Math.min(158, scale * .235));
+        var width = Math.max(50, Math.min(88, scale * .145));
+        var along = (dx * dirX + dy * dirY + 34) / length;
+        var side = (dx * normalX + dy * normalY) / width;
+        var q = along * along + side * side;
+
+        /* A smooth, finite elliptical envelope: stars outside the small wake are not moved. */
+        if (q < 4) {
+          var edge = 1 - q * .25;
+          var envelope = edge * edge * (3 - 2 * edge) * motion;
+
+          /* A forward drift plus a restrained curl creates a travelling eddy,
+             not attraction, repulsion, or rotation around a fixed cursor-centred circle. */
+          var drift = .60;
+          var curl = .40;
+          var localAlong = drift - side * curl;
+          var localSide = along * curl;
+          var targetAlong = localAlong * maxFlow * envelope;
+          var targetSide = localSide * maxFlow * envelope;
+          targetX = dirX * targetAlong + normalX * targetSide;
+          targetY = dirY * targetAlong + normalY * targetSide;
+        }
+      }
+
+      /* Critically damped spring returns each star to its own undisturbed orbit. */
+      var step = Math.min(.020, Math.max(.001, dt || 1/60));
+      var spring = 600, damping = 48.9;
       var ax = (targetX - state.flowX) * spring - state.flowVX * damping;
       var ay = (targetY - state.flowY) * spring - state.flowVY * damping;
-      state.flowVX = Math.max(-2400, Math.min(2400, state.flowVX + ax * step));
-      state.flowVY = Math.max(-2400, Math.min(2400, state.flowVY + ay * step));
+      state.flowVX = Math.max(-1600, Math.min(1600, state.flowVX + ax * step));
+      state.flowVY = Math.max(-1600, Math.min(1600, state.flowVY + ay * step));
       state.flowX += state.flowVX * step;
       state.flowY += state.flowVY * step;
-      state.flowX = Math.max(-maxFlow, Math.min(maxFlow, state.flowX));
-      state.flowY = Math.max(-maxFlow, Math.min(maxFlow, state.flowY));
 
+      /* Clamp the actual vector magnitude, not each axis independently. */
+      var offsetLength = Math.sqrt(state.flowX * state.flowX + state.flowY * state.flowY);
+      if (offsetLength > maxFlow) {
+        var ratio = maxFlow / offsetLength;
+        state.flowX *= ratio;
+        state.flowY *= ratio;
+      }
       if (!Number.isFinite(state.flowX) || !Number.isFinite(state.flowY) ||
           !Number.isFinite(state.flowVX) || !Number.isFinite(state.flowVY)) {
         state.flowX = state.flowY = state.flowVX = state.flowVY = 0;
@@ -357,7 +382,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?20:30);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?7:11);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -374,7 +399,7 @@
         var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=flowPoint(part,pos,dt,W<650?58:(W<1050?104:142));
+        pos=flowPoint(part,pos,dt,W<650?24:(W<1050?38:46));
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -438,8 +463,8 @@
       var wantedMotion=(time-pointer.lastMoveAt)<135?pointer.tmotion:0;
       pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?50:24);
       if(pointer.motion<.004)pointer.motion=0;
-      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,44);
-      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,44);
+      pointer.dirX=pointer.tdirX;
+      pointer.dirY=pointer.tdirY;
       var directionLength=Math.max(.001,Math.sqrt(pointer.dirX*pointer.dirX+pointer.dirY*pointer.dirY));
       pointer.dirX/=directionLength;pointer.dirY/=directionLength;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
