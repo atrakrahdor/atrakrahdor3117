@@ -4883,15 +4883,25 @@ html body:has(#atrakHero)>#mainAppContent>#atrakHero+#pageNavigationBar{scroll-m
 'use strict';
 var refs={},markers={},dock=null,observer=null,resizeObserver=null,observedStack=null,queued=false;
 function capture(){
- if(refs.header)return true;
- var header=document.querySelector('body > header.top-navbar');
- if(!header)return false;
- refs.header=header;
- refs.social=header.querySelector('.nav-right');
- refs.theme=header.querySelector('.theme-toggle-btn');
- refs.admin=header.querySelector('.admin-quick-btn');
- refs.secondNav=document.querySelector('body > #atrakSecondNavbar');
- refs.pageNav=document.querySelector('body > #pageNavigationBar');
+ if(!refs.header){
+  var header=document.querySelector('body > header.top-navbar')||
+             document.querySelector('header.top-navbar');
+  if(!header)return false;
+  refs.header=header;
+  refs.social=header.querySelector('.nav-right');
+  refs.theme=header.querySelector('.theme-toggle-btn');
+  refs.admin=header.querySelector('.admin-quick-btn');
+ }
+ /* The third navigation is nested in the pinned-header wrapper in the actual
+    document, so never restrict its lookup to a direct body child. */
+ if(!refs.secondNav){
+  refs.secondNav=document.getElementById('atrakSecondNavbar')||
+                  document.querySelector('.atrak-second-navbar');
+ }
+ if(!refs.pageNav){
+  refs.pageNav=document.getElementById('pageNavigationBar')||
+                document.querySelector('.page-navigation-bar');
+ }
  return true;
 }
 function move(key,node,target){
