@@ -305,6 +305,7 @@
       drawSky(time); drawNebula(time); drawParticles(time);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
       hero.style.setProperty('--galaxy-y',(pointer.y-.5).toFixed(3));
+      hero.style.setProperty('--galaxy-shift-x',((pointer.x-.5)*8).toFixed(2)+'px');
       hero.style.setProperty('--galaxy-tilt-x',(pointer.pitch*3.2).toFixed(2)+'deg');
       hero.style.setProperty('--galaxy-tilt-y',(pointer.yaw*4.2).toFixed(2)+'deg');
     }
