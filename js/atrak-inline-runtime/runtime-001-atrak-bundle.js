@@ -10474,29 +10474,7 @@ views['site-guide'] = `
   </header>
 
   <div class="atrak-guide-layout">
-    <details class="atrak-guide-index" aria-label="فهرست راهنمای سایت">
-      <summary class="atrak-guide-index-summary">
-        <span class="atrak-guide-index-summary-icon" aria-hidden="true">☷</span>
-        <span class="atrak-guide-index-summary-copy"><strong>پرش سریع به بخش موردنظر</strong><small>برای دیدن فهرست، این قسمت را باز کنید</small></span>
-        <span class="atrak-guide-index-count">۱۳ بخش</span>
-        <span class="atrak-guide-index-chevron" aria-hidden="true">⌄</span>
-      </summary>
-      <nav class="atrak-guide-index-links" aria-label="بخش‌های راهنما">
-        <a href="#guide-start" onclick="this.closest('details').open=false">شروع سریع</a>
-        <a href="#guide-header" onclick="this.closest('details').open=false">سربرگ و منوها</a>
-        <a href="#guide-home" onclick="this.closest('details').open=false">صفحه اصلی</a>
-        <a href="#guide-education" onclick="this.closest('details').open=false">مقاطع و مسیرهای تحصیلی</a>
-        <a href="#guide-lms" onclick="this.closest('details').open=false">سامانه دانش‌آموزی و LMS</a>
-        <a href="#guide-resources" onclick="this.closest('details').open=false">منابع و محتوای درسی</a>
-        <a href="#guide-exams" onclick="this.closest('details').open=false">آزمون و تمرین</a>
-        <a href="#guide-tools" onclick="this.closest('details').open=false">ابزارهای هوشمند و آزمایشگاه</a>
-        <a href="#guide-news" onclick="this.closest('details').open=false">اخبار و وضعیت مدرسه</a>
-        <a href="#guide-store" onclick="this.closest('details').open=false">اشتراک‌ها و حساب کاربری</a>
-        <a href="#guide-communication" onclick="this.closest('details').open=false">مشاوره و پشتیبانی</a>
-        <a href="#guide-other" onclick="this.closest('details').open=false">سایر صفحات و امکانات</a>
-        <a href="#guide-admin" onclick="this.closest('details').open=false">امکانات مدیریت</a>
-      </nav>
-    </details>
+    
 
     <div class="atrak-guide-content">
       <section class="atrak-guide-start" id="guide-start">
