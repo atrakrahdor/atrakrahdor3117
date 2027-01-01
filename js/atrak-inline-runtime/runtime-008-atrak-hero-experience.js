@@ -82,12 +82,12 @@
       } else {
         center.x = W * .5; center.y = H * .48;
       }
-      /* Fit a genuine 360-degree galaxy around the emblem with equal clearance. */
       var edge = Math.max(18, Math.min(30, W * .022));
       var freeX = Math.max(30, Math.min(center.x - edge, W - center.x - edge));
       var freeY = Math.max(28, Math.min(center.y - edge, H - center.y - edge));
-      center.rx = Math.max(24, freeX * .91);
-      center.ry = Math.max(22, Math.min(freeY * .90, center.rx * .78));
+      /* A compact but full-bodied ellipse with identical horizontal clearance. */
+      center.rx = Math.max(22, freeX * .67);
+      center.ry = Math.max(20, Math.min(freeY * .76, center.rx * .78));
     }
 
     function buildField() {
@@ -207,31 +207,31 @@
       }
     }
 
-    /* Cursor-driven vortex flow: stars swirl sideways around the pointer, never toward it. */
+    /* A fast, moving vortex field. It follows the live pointer and never attracts stars to its centre. */
     function flowPoint(state, point, dt, maxFlow) {
       var dx = point.x - pointer.x * W;
       var dy = point.y - pointer.y * H;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(168, Math.min(390, Math.min(W, H) * .405));
+      var radius = Math.max(132, Math.min(292, Math.min(W, H) * .39));
       var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
       var influence = motion * Math.exp(-(dist * dist) / (2 * radius * radius));
       var safeDist = Math.max(1, dist);
       var nx = dx / safeDist, ny = dy / safeDist;
 
-      /* Tangential vector creates a soft vortex; cursor direction adds a moving wake. */
+      /* Tangential motion creates the vortex; cursor velocity carries it along the mouse path. */
       var tangentX = -ny, tangentY = nx;
-      var sweep = .46 + .24 * Math.min(1, motion);
-      var swirl = .88;
+      var swirl = 1.22;
+      var sweep = .62 + .30 * motion;
       var targetX = (tangentX * swirl + pointer.dirX * sweep) * maxFlow * influence;
       var targetY = (tangentY * swirl + pointer.dirY * sweep) * maxFlow * influence;
 
-      /* Stable spring returns each star to its own exact base position after the field passes. */
-      var step = Math.min(.032, Math.max(.001, dt || 1/60));
-      var spring = 78, damping = 17.8;
+      /* Fast critically damped response: react now, then glide home naturally. */
+      var step = Math.min(.022, Math.max(.001, dt || 1/60));
+      var spring = 360, damping = 34;
       var ax = (targetX - state.flowX) * spring - state.flowVX * damping;
       var ay = (targetY - state.flowY) * spring - state.flowVY * damping;
-      state.flowVX = Math.max(-680, Math.min(680, state.flowVX + ax * step));
-      state.flowVY = Math.max(-680, Math.min(680, state.flowVY + ay * step));
+      state.flowVX = Math.max(-2400, Math.min(2400, state.flowVX + ax * step));
+      state.flowVY = Math.max(-2400, Math.min(2400, state.flowVY + ay * step));
       state.flowX += state.flowVX * step;
       state.flowY += state.flowVY * step;
       state.flowX = Math.max(-maxFlow, Math.min(maxFlow, state.flowX));
@@ -357,7 +357,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,28);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?20:30);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -374,7 +374,7 @@
         var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=flowPoint(part,pos,dt,84);
+        pos=flowPoint(part,pos,dt,W<650?58:(W<1050?104:142));
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -430,16 +430,16 @@
     function render(time,dt){
       if(dead)return;
       dt=Math.min(.032,Math.max(.001,dt||1/60));
-      pointer.x=smooth(pointer.x,pointer.tx,dt,9);
-      pointer.y=smooth(pointer.y,pointer.ty,dt,9);
+      pointer.x=pointer.tx;
+      pointer.y=pointer.ty;
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
-      pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?5.2:2.35);
-      var wantedMotion=(time-pointer.lastMoveAt)<185?pointer.tmotion:0;
-      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?22:11);
+      pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?26:18);
+      var wantedMotion=(time-pointer.lastMoveAt)<135?pointer.tmotion:0;
+      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?44:24);
       if(pointer.motion<.004)pointer.motion=0;
-      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,12);
-      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,12);
+      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,38);
+      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,38);
       var directionLength=Math.max(.001,Math.sqrt(pointer.dirX*pointer.dirX+pointer.dirY*pointer.dirY));
       pointer.dirX/=directionLength;pointer.dirY/=directionLength;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
@@ -480,15 +480,15 @@
       var ny=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
       var now=performance.now();
       if(pointer.lastMoveAt>0){
-        var elapsed=Math.max(8,now-pointer.lastMoveAt);
+        var elapsed=Math.max(6,now-pointer.lastMoveAt);
         var dx=e.clientX-pointer.lastClientX;
         var dy=e.clientY-pointer.lastClientY;
         var distance=Math.sqrt(dx*dx+dy*dy);
         var speed=distance/elapsed;
-        if(distance>.45){
+        if(distance>.12){
           pointer.tdirX=dx/distance;
           pointer.tdirY=dy/distance;
-          pointer.tmotion=Math.min(1,Math.pow(speed/.28,.55));
+          pointer.tmotion=Math.min(1,Math.pow(speed/.20,.48));
         }else{
           pointer.tmotion=0;
         }
@@ -497,6 +497,7 @@
       }
       pointer.lastClientX=e.clientX;pointer.lastClientY=e.clientY;pointer.lastMoveAt=now;
       pointer.tx=nx;pointer.ty=ny;
+      pointer.x=nx;pointer.y=ny;
       pointer.tyaw=(nx-.5)*.42;
       pointer.tpitch=(ny-.5)*.26;
       pointer.active=true;pointer.tpower=1;
