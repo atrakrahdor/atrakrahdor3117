@@ -2801,10 +2801,14 @@ function generatePageTableOfContents() {
             item.appendChild(arrow);
 
             item.addEventListener('click', function () {
-                heading.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+                if (window.AtrakGuideEffects && typeof window.AtrakGuideEffects.navigate === 'function') {
+                    window.AtrakGuideEffects.navigate(item, heading);
+                } else {
+                    heading.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
             });
 
             list.appendChild(item);
