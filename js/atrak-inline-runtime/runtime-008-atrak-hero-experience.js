@@ -46,11 +46,33 @@
     var rand = rng(0xA7A7C0DE), particles = [], dust = [], distant = [], flares = [];
     var raf = 0, running = false, visible = true, dead = false, last = 0;
     var ro = null, io = null;
-    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false };
+    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, motion:0, tmotion:0, lastMoveAt:0, lastClientX:0, lastClientY:0 };
     var lightMode = !!(document.documentElement && document.documentElement.getAttribute('data-theme') === 'light');
     var paletteNight = [[237,247,255],[200,225,255],[153,191,255],[126,150,255],[216,204,255],[245,218,247],[255,255,255]];
     var paletteDay = [[35,62,112],[49,83,145],[65,105,174],[91,104,174],[119,91,161],[62,126,169],[37,86,135]];
+
     var palette = lightMode ? paletteDay : paletteNight;
+    var starSprites = [];
+    function rebuildStarSprites() {
+      starSprites = palette.map(function(color) {
+        var sprite = document.createElement('canvas');
+        sprite.width = 64; sprite.height = 64;
+        var ctx = sprite.getContext('2d');
+        if (!ctx) return sprite;
+        var g = ctx.createRadialGradient(32,32,0,32,32,31);
+        g.addColorStop(0,'rgba(255,255,255,1)');
+        g.addColorStop(.075,'rgba(255,255,255,.98)');
+        g.addColorStop(.18,'rgba('+color.join(',')+',.86)');
+        g.addColorStop(.36,'rgba('+color.join(',')+',.42)');
+        g.addColorStop(.62,'rgba('+color.join(',')+',.13)');
+        g.addColorStop(.84,'rgba('+color.join(',')+',.035)');
+        g.addColorStop(1,'rgba('+color.join(',')+',0)');
+        ctx.fillStyle=g;
+        ctx.fillRect(0,0,64,64);
+        return sprite;
+      });
+    }
+    rebuildStarSprites();
 
     function locateCenter() {
       var a = hero.getBoundingClientRect(), b = wrap.getBoundingClientRect();
@@ -64,7 +86,7 @@
       var freeX = Math.max(34, Math.min(center.x - edge, W - center.x - edge));
       var freeY = Math.max(28, Math.min(center.y - edge, H - center.y - edge));
       /* A broad, symmetric galactic volume with enough vertical body to avoid a flattened banana. */
-      center.rx = Math.max(28, Math.min(freeX * .84, (freeY / .70) * .84));
+      center.rx = Math.max(26, Math.min(freeX * .70, (freeY / .70) * .70));
       center.ry = center.rx * .70;
     }
 
@@ -76,12 +98,12 @@
       var arms = 8;
 
       for (var i = 0; i < count; i++) {
-        var isCore = i < count * .21;
+        var isCore = i < count * .12;
         var arm = i % arms;
         var randomRadius = rand();
         var radius = isCore
-          ? .012 + Math.pow(randomRadius, 1.72) * .235
-          : .075 + Math.pow(randomRadius, .83) * 1.02;
+          ? .045 + Math.pow(randomRadius, 1.58) * .34
+          : .225 + Math.pow(randomRadius, .72) * 1.10;
         var baseAngle = arm * Math.PI * 2 / arms;
         var pitch = .292 + (arm % 2 ? .012 : -.012);
         var spiralTurns = Math.log((radius + .075) / .075) / pitch;
@@ -169,28 +191,33 @@
       var dx = pointer.x * W - point.x;
       var dy = pointer.y * H - point.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(86, Math.min(176, Math.min(W, H) * .19));
-      var influence = pointer.active
-        ? pointer.power * Math.exp(-(dist * dist) / (2 * radius * radius))
-        : 0;
-      var pull = maxPull * influence * (1 - Math.exp(-dist / 26));
+      var radius = Math.max(92, Math.min(184, Math.min(W, H) * .205));
+      var moving = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
+      var influence = moving * Math.exp(-(dist * dist) / (2 * radius * radius));
+      var pull = maxPull * influence * (1 - Math.exp(-dist / 30));
       var targetX = dist > .001 ? (dx / dist) * pull : 0;
       var targetY = dist > .001 ? (dy / dist) * pull : 0;
-      var spring = 58;
-      var damping = 15.2;
+
+      /* Bounded, damped spring: stable over long sessions and on dropped frames. */
+      var step = Math.min(.032, Math.max(.001, dt || 1/60));
+      var spring = 54, damping = 15.4;
       var ax = (targetX - state.pullX) * spring - state.pullVX * damping;
       var ay = (targetY - state.pullY) * spring - state.pullVY * damping;
-      state.pullVX += ax * dt;
-      state.pullVY += ay * dt;
-      state.pullX += state.pullVX * dt;
-      state.pullY += state.pullVY * dt;
-      state.pullX = Math.max(-maxPull * 1.25, Math.min(maxPull * 1.25, state.pullX));
-      state.pullY = Math.max(-maxPull * 1.25, Math.min(maxPull * 1.25, state.pullY));
+      state.pullVX = Math.max(-260, Math.min(260, state.pullVX + ax * step));
+      state.pullVY = Math.max(-260, Math.min(260, state.pullVY + ay * step));
+      state.pullX += state.pullVX * step;
+      state.pullY += state.pullVY * step;
+      state.pullX = Math.max(-maxPull, Math.min(maxPull, state.pullX));
+      state.pullY = Math.max(-maxPull, Math.min(maxPull, state.pullY));
+
+      if (!Number.isFinite(state.pullX) || !Number.isFinite(state.pullY) ||
+          !Number.isFinite(state.pullVX) || !Number.isFinite(state.pullVY)) {
+        state.pullX = state.pullY = state.pullVX = state.pullVY = 0;
+      }
       point.x += state.pullX;
       point.y += state.pullY;
       return point;
     }
-
 
     function resize() {
       if (dead) return;
@@ -299,54 +326,59 @@
     }
 
     function drawParticles(time, dt) {
-      pctx.clearRect(0,0,W,H); pctx.globalCompositeOperation=lightMode?'source-over':'lighter';
+      pctx.clearRect(0,0,W,H);
+      pctx.globalCompositeOperation=lightMode?'screen':'lighter';
+
       distant.forEach(function(d){
-        var distantPoint = attractPoint(d, {x:d.x*W, y:d.y*H}, dt, 9);
-        pctx.globalAlpha=d.alpha*(.75+.25*Math.sin(time*.0007+d.phase));
-        pctx.fillStyle=lightMode?(d.z>.65?'rgba(42,69,119,1)':'rgba(85,103,153,1)'):(d.z>.65?'rgba(218,235,255,1)':'rgba(184,205,255,1)');
-        pctx.beginPath(); pctx.arc(distantPoint.x,distantPoint.y,d.size,0,Math.PI*2); pctx.fill();
+        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,11);
+        var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
+        var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
+        pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
+        pctx.drawImage(sprite,pos.x-diameter/2,pos.y-diameter/2,diameter,diameter);
       });
-      var spin=time*.000036+pointer.yaw*.3;
-      var bins=[]; for(var c=0;c<palette.length*4;c++) bins[c]=[];
+
+      /* Keep the phase bounded so the spiral never accumulates huge angles. */
+      var spin=((time*.000036)%(Math.PI*2))+pointer.yaw*.3;
       particles.forEach(function(part){
         var a=part.a+spin*part.direction*(.22+part.r*.58);
         var x=Math.cos(a)*part.r;
         var y=Math.sin(a)*part.r+part.y*.16;
-        var z=part.z+Math.sin(time*.00024+part.phase)*.018;
-        var pos = project(x,y,z,spin*.3);
-        pos = attractPoint(part, pos, dt, 17);
-        part.drawX = pos.x; part.drawY = pos.y;
-        var tw=.58+.42*Math.sin(time*(.00065+part.twinkle*.00025)+part.phase);
-        var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42)*(1+pointer.power*.10));
+        var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
+        var pos=project(x,y,z,spin*.3);
+        pos=attractPoint(part,pos,dt,21);
+        var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
+        var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
-        var ab=Math.max(0,Math.min(3,Math.floor(alpha*4)));
-        bins[part.color*4+ab].push([pos.x,pos.y,size]);
-        if(part.flare && alpha>.28){
-          pctx.globalAlpha=alpha*.48; pctx.strokeStyle='rgba(235,246,255,.9)'; pctx.lineWidth=.5;
-          pctx.beginPath(); pctx.moveTo(pos.x-size*3.2,pos.y); pctx.lineTo(pos.x+size*3.2,pos.y); pctx.moveTo(pos.x,pos.y-size*3.2); pctx.lineTo(pos.x,pos.y+size*3.2); pctx.stroke();
+        var diameter=Math.max(2.0,Math.min(15.5,size*5.2));
+        var sprite=starSprites[part.color]||starSprites[0];
+
+        pctx.globalAlpha=alpha;
+        pctx.drawImage(sprite,pos.x-diameter/2,pos.y-diameter/2,diameter,diameter);
+
+        /* Rare diffraction glints, never a generic circle or cursor halo. */
+        if(part.flare && alpha>.34){
+          pctx.globalAlpha=alpha*.46;
+          pctx.strokeStyle=lightMode?'rgba(255,255,255,.78)':'rgba(238,247,255,.86)';
+          pctx.lineWidth=.55;
+          pctx.beginPath();
+          pctx.moveTo(pos.x-diameter*.72,pos.y);
+          pctx.lineTo(pos.x+diameter*.72,pos.y);
+          pctx.moveTo(pos.x,pos.y-diameter*.72);
+          pctx.lineTo(pos.x,pos.y+diameter*.72);
+          pctx.stroke();
+        }
+        if(part.glow && tw>.94){
+          flare(pos.x,pos.y,Math.max(.8,size*.42),.12,time%1000000);
         }
       });
-      bins.forEach(function(bin,index){
-        if(!bin.length)return;
-        var color=palette[Math.floor(index/4)], alpha=lightMode?(.34+(index%4)*.18):(.23+(index%4)*.23);
-        pctx.globalAlpha=alpha; pctx.fillStyle='rgb('+color.join(',')+')'; pctx.beginPath();
-        for(var k=0;k<bin.length;k++){var v=bin[k];pctx.moveTo(v[0]+v[2],v[1]);pctx.arc(v[0],v[1],v[2],0,Math.PI*2);}
-        pctx.fill();
-      });
-      pctx.globalAlpha=1;
-      particles.forEach(function(part){
-        if(!part.glow)return;
-        var a=part.a+spin*part.direction*(.22+part.r*.58);
-        var pos = {x:part.drawX, y:part.drawY};
-        var tw=.55+.45*Math.sin(time*.001+part.phase);
-        if(tw>.9) flare(pos.x,pos.y,1.0+part.size*.5,.14,time);
-      });
+
       flares.forEach(function(f){
-        var a=time*.00011+f.phase;
+        var a=((time*.00011+f.phase)%(Math.PI*2));
         var pos=project(f.x*Math.cos(a*.17)-f.z*Math.sin(a*.17),f.y,f.z,spin*.25);
-        flare(pos.x,pos.y,f.size,.22+.2*(.5+.5*Math.sin(time*.001+f.phase)),time);
+        flare(pos.x,pos.y,f.size,.22+.2*(.5+.5*Math.sin((time%1000000)*.001+f.phase)),time%1000000);
       });
-      var pulse=.5+.5*Math.sin(time*.0007);
+
+      var pulse=.5+.5*Math.sin((time%1000000)*.0007);
       var coreR=Math.max(52,Math.min(124,center.rx*.22));
       var core=pctx.createRadialGradient(center.x,center.y,0,center.x,center.y,coreR);
       if(lightMode){
@@ -355,24 +387,29 @@
         core.addColorStop(.42,'rgba(142,116,174,.065)');
         core.addColorStop(1,'rgba(142,116,174,0)');
       }else{
-        core.addColorStop(0,'rgba(255,255,255,'+(.22+pulse*.07+pointer.power*.07)+')');
+        core.addColorStop(0,'rgba(255,255,255,'+(.22+pulse*.07+pointer.motion*.035)+')');
         core.addColorStop(.15,'rgba(206,230,255,.18)');
         core.addColorStop(.42,'rgba(113,169,255,.09)');
         core.addColorStop(1,'rgba(113,169,255,0)');
       }
-      pctx.fillStyle=core; pctx.fillRect(center.x-coreR,center.y-coreR,coreR*2,coreR*2);
+      pctx.globalAlpha=1;
+      pctx.fillStyle=core;
+      pctx.fillRect(center.x-coreR,center.y-coreR,coreR*2,coreR*2);
       pctx.globalCompositeOperation='source-over';
     }
 
     function render(time,dt){
       if(dead)return;
-      dt=Math.min(.05,Math.max(.001,dt||1/60));
+      dt=Math.min(.032,Math.max(.001,dt||1/60));
       pointer.x=smooth(pointer.x,pointer.tx,dt,9);
       pointer.y=smooth(pointer.y,pointer.ty,dt,9);
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?5.2:2.35);
-      drawSky(time); drawNebula(time); drawParticles(time,dt);
+      var wantedMotion=(time-pointer.lastMoveAt)<105?pointer.tmotion:0;
+      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?11.5:18);
+      if(pointer.motion<.004)pointer.motion=0;
+      drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
       hero.style.setProperty('--galaxy-y',(pointer.y-.5).toFixed(3));
       hero.style.setProperty('--galaxy-shift-x',((pointer.x-.5)*8).toFixed(2)+'px');
@@ -385,6 +422,7 @@
       if(next===lightMode)return;
       lightMode=next;
       palette=lightMode?paletteDay:paletteNight;
+      rebuildStarSprites();
       rand=rng(lightMode?0xA7A7C0DF:0xA7A7C0DE);
       resize();
     }
@@ -399,20 +437,33 @@
     function start(){if(dead||running||!visible||document.visibilityState==='hidden'||(reduce&&reduce.matches))return;running=true;last=0;raf=requestAnimationFrame(frame);}
     function enter(e){
       if(e&&e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
-      pointer.active=true;pointer.tpower=1;hero.classList.add('atrak-galaxy-hover');
+      pointer.active=true;pointer.tpower=1;
+      hero.classList.add('atrak-galaxy-hover');
     }
     function move(e){
       if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
       var r=hero.getBoundingClientRect();if(!r.width||!r.height)return;
       var nx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
       var ny=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+      var now=performance.now();
+      if(pointer.lastMoveAt>0){
+        var elapsed=Math.max(8,now-pointer.lastMoveAt);
+        var dx=e.clientX-pointer.lastClientX;
+        var dy=e.clientY-pointer.lastClientY;
+        var distance=Math.sqrt(dx*dx+dy*dy);
+        var speed=distance/elapsed;
+        pointer.tmotion=distance>.45?Math.min(1,Math.pow(speed/.58,.70)):0;
+      }else{
+        pointer.tmotion=0;
+      }
+      pointer.lastClientX=e.clientX;pointer.lastClientY=e.clientY;pointer.lastMoveAt=now;
       pointer.tx=nx;pointer.ty=ny;
       pointer.tyaw=(nx-.5)*.42;
       pointer.tpitch=(ny-.5)*.26;
       pointer.active=true;pointer.tpower=1;
     }
     function leave(){
-      pointer.active=false;pointer.tpower=0;
+      pointer.active=false;pointer.tpower=0;pointer.tmotion=0;pointer.lastMoveAt=0;
       pointer.tx=.5;pointer.ty=.5;pointer.tyaw=0;pointer.tpitch=0;
       hero.classList.remove('atrak-galaxy-hover');
     }
