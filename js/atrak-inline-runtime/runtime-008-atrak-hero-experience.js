@@ -218,18 +218,18 @@
         var dirX = pointer.dirX, dirY = pointer.dirY;
         var normalX = -dirY, normalY = dirX;
 
-        /* The active patch is elongated along travel and offset behind the cursor.
-           This asymmetry prevents a circular halo and makes the flow follow curved mouse paths. */
+        /* Tight cursor-tip wake: a short directional patch, not a broad halo.
+           Only stars within a few dozen pixels of the pointer are allowed to react. */
         var scale = Math.min(W, H);
-        var length = Math.max(96, Math.min(158, scale * .235));
-        var width = Math.max(50, Math.min(88, scale * .145));
-        var along = (dx * dirX + dy * dirY + 34) / length;
+        var length = Math.max(44, Math.min(66, scale * .09));
+        var width = Math.max(24, Math.min(34, scale * .047));
+        var along = (dx * dirX + dy * dirY + 8) / length;
         var side = (dx * normalX + dy * normalY) / width;
         var q = along * along + side * side;
 
-        /* A smooth, finite elliptical envelope: stars outside the small wake are not moved. */
-        if (q < 4) {
-          var edge = 1 - q * .25;
+        /* Smooth compact falloff; outside this local ellipse the target displacement is zero. */
+        if (q < 1) {
+          var edge = 1 - q;
           var envelope = edge * edge * (3 - 2 * edge) * motion;
 
           /* A forward drift plus a restrained curl creates a travelling eddy,
