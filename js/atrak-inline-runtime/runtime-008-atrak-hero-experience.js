@@ -46,7 +46,7 @@
     var rand = rng(0xA7A7C0DE), particles = [], dust = [], distant = [], flares = [];
     var raf = 0, running = false, visible = true, dead = false, last = 0;
     var ro = null, io = null;
-    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, motion:0, tmotion:0, dirX:1, dirY:0, tdirX:1, tdirY:0, lastMoveAt:0, lastClientX:0, lastClientY:0 };
+    var pointer = { x:.5, y:.5, tx:.5, ty:.5, yaw:0, pitch:0, tyaw:0, tpitch:0, power:0, tpower:0, active:false, motion:0, tmotion:0, dirX:1, dirY:0, tdirX:1, tdirY:0, lastMoveAt:0, lastClientX:0, lastClientY:0, wakeSegments:[] };
     var lightMode = !!(document.documentElement && document.documentElement.getAttribute('data-theme') === 'light');
     var paletteNight = [[237,247,255],[200,225,255],[153,191,255],[126,150,255],[216,204,255],[245,218,247],[255,255,255]];
     var paletteDay = [[35,62,112],[49,83,145],[65,105,174],[91,104,174],[119,91,161],[62,126,169],[37,86,135]];
@@ -208,44 +208,63 @@
     }
 
     /* Cursor wake: a compact, direction-led eddy trails the pointer instead of forming a radial force ring. */
-    function flowPoint(state, point, dt, maxFlow) {
+    function flowPoint(state, point, dt, maxFlow, time) {
       var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
       var targetX = 0, targetY = 0;
+      var bestWeight = 0, bestDirX = 0, bestDirY = 0;
+      var bestSide = 0, bestAlong = 0, bestWidth = 1;
 
-      if (motion > .006) {
-        var dx = point.x - pointer.x * W;
-        var dy = point.y - pointer.y * H;
-        var dirX = pointer.dirX, dirY = pointer.dirY;
-        var normalX = -dirY, normalY = dirX;
-
-        /* V20: strict local cursor zone. The hard radial gate prevents whole-galaxy motion,
-           while the smaller directional ellipse gives the nearby stars a refined trailing wake. */
+      /* A short history of real mouse-path segments replaces the cursor-centred force ring.
+         Each star responds to its nearest moving stroke, so the wake bends with mouse movement. */
+      if (motion > .006 && pointer.wakeSegments.length) {
         var scale = Math.min(W, H);
-        var reach = Math.max(82, Math.min(124, scale * .165));
-        var distanceSq = dx * dx + dy * dy;
-        var length = reach * .82;
-        var width = reach * .52;
-        var trailOffset = Math.min(18, reach * .16);
-        var along = (dx * dirX + dy * dirY + trailOffset) / length;
-        var side = (dx * normalX + dy * normalY) / width;
-        var q = along * along + side * side;
+        var wakeWidth = Math.max(16, Math.min(28, scale * .036));
+        for (var wi = pointer.wakeSegments.length - 1; wi >= 0; wi--) {
+          var seg = pointer.wakeSegments[wi];
+          var age = Math.max(0, time - seg.at);
+          var ageUnit = Math.max(0, 1 - age / 150);
+          if (ageUnit <= 0) continue;
 
-        /* Both gates must pass: no star beyond reach pixels from the pointer can react. */
-        if (distanceSq < reach * reach && q < 1) {
-          var edge = 1 - q;
-          var envelope = edge * edge * (3 - 2 * edge) * motion;
+          var sx = seg.x1 - seg.x0, sy = seg.y1 - seg.y0;
+          var segLength = Math.sqrt(sx * sx + sy * sy);
+          if (segLength < 1) continue;
+          var dirX = sx / segLength, dirY = sy / segLength;
+          var normalX = -dirY, normalY = dirX;
+          var relX = point.x - seg.x0, relY = point.y - seg.y0;
+          var along = relX * dirX + relY * dirY;
+          var side = relX * normalX + relY * normalY;
 
-          /* A forward drift plus a restrained curl creates a travelling eddy,
-             not attraction, repulsion, or rotation around a fixed cursor-centred circle. */
-          var drift = .60;
-          var curl = .40;
-          var localAlong = drift - side * curl;
-          var localSide = along * curl;
-          var targetAlong = localAlong * maxFlow * envelope;
-          var targetSide = localSide * maxFlow * envelope;
-          targetX = dirX * targetAlong + normalX * targetSide;
-          targetY = dirY * targetAlong + normalY * targetSide;
+          /* A narrow ribbon with softened ends: no circular distance field around the pointer. */
+          if (along < 0 || along > segLength || Math.abs(side) >= wakeWidth) continue;
+          var alongUnit = along / segLength;
+          var crossUnit = 1 - Math.abs(side) / wakeWidth;
+          var crossFade = crossUnit * crossUnit * (3 - 2 * crossUnit);
+          var startUnit = Math.min(1, along / 19);
+          var endUnit = Math.min(1, (segLength - along) / 19);
+          startUnit = startUnit * startUnit * (3 - 2 * startUnit);
+          endUnit = endUnit * endUnit * (3 - 2 * endUnit);
+          var ageFade = ageUnit * ageUnit * (3 - 2 * ageUnit);
+          var weight = crossFade * startUnit * endUnit * ageFade * seg.power;
+          if (weight > bestWeight) {
+            bestWeight = weight;
+            bestDirX = dirX; bestDirY = dirY;
+            bestSide = side / wakeWidth;
+            bestAlong = alongUnit;
+            bestWidth = wakeWidth;
+          }
         }
+      }
+
+      if (bestWeight > .004) {
+        var normalX = -bestDirY, normalY = bestDirX;
+        var phase = Number.isFinite(state.phase) ? state.phase : (state.seed || 0);
+        /* Small per-star variations make the wake feel like fluid drag, not a rigid moving shape. */
+        var ripple = Math.sin(bestAlong * 6.2 + bestSide * 2.4 + phase) * .13;
+        var shear = Math.sin(bestAlong * 4.6 - bestSide * 3.3 + phase * .73) * .11;
+        var forward = .72 + ripple - bestSide * .09;
+        var lateral = -.20 * bestSide + shear;
+        targetX = (bestDirX * forward + normalX * lateral) * maxFlow * bestWeight;
+        targetY = (bestDirY * forward + normalY * lateral) * maxFlow * bestWeight;
       }
 
       /* Critically damped spring returns each star to its own undisturbed orbit. */
@@ -385,7 +404,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?21:33);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?21:33,time);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -402,7 +421,7 @@
         var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=flowPoint(part,pos,dt,W<650?72:(W<1050?114:138));
+        pos=flowPoint(part,pos,dt,W<650?72:(W<1050?114:138),time);
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -464,6 +483,7 @@
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?30:18);
       var wantedMotion=(time-pointer.lastMoveAt)<135?pointer.tmotion:0;
+      pointer.wakeSegments=pointer.wakeSegments.filter(function(seg){return time-seg.at<150;});
       pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?50:24);
       if(pointer.motion<.004)pointer.motion=0;
       pointer.dirX=pointer.tdirX;
@@ -506,6 +526,7 @@
       var r=hero.getBoundingClientRect();if(!r.width||!r.height)return;
       var nx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
       var ny=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+      var localX=e.clientX-r.left, localY=e.clientY-r.top;
       var now=performance.now();
       if(pointer.lastMoveAt>0){
         var elapsed=Math.max(6,now-pointer.lastMoveAt);
@@ -517,6 +538,19 @@
           pointer.tdirX=dx/distance;
           pointer.tdirY=dy/distance;
           pointer.tmotion=Math.min(1,Math.pow(speed/.20,.48));
+
+          /* Extend each real movement into a short trailing stroke. Several recent strokes
+             form a curved wake instead of one round influence zone. */
+          var trailLength=Math.max(48,Math.min(124,distance*2.8));
+          pointer.wakeSegments.push({
+            x0:localX-pointer.tdirX*trailLength,
+            y0:localY-pointer.tdirY*trailLength,
+            x1:localX,
+            y1:localY,
+            at:now,
+            power:pointer.tmotion
+          });
+          if(pointer.wakeSegments.length>6)pointer.wakeSegments.shift();
         }else{
           pointer.tmotion=0;
         }
@@ -531,7 +565,7 @@
       pointer.active=true;pointer.tpower=1;
     }
     function leave(){
-      pointer.active=false;pointer.tpower=0;pointer.tmotion=0;pointer.lastMoveAt=0;
+      pointer.active=false;pointer.tpower=0;pointer.tmotion=0;pointer.lastMoveAt=0;pointer.wakeSegments.length=0;
       pointer.tx=.5;pointer.ty=.5;pointer.tyaw=0;pointer.tpitch=0;
       hero.classList.remove('atrak-galaxy-hover');
     }
