@@ -455,3 +455,343 @@ html[data-theme="dark"] body .atrak-guide-steps p { color: #d5c0d9 !important; }
   .atrak-guide-feature-grid article,.atrak-guide-start-grid article,
   .atrak-guide-steps>div { transition: none !important; transform: none !important; }
 }
+
+/* ── Premium card-based guide navigation ── */
+#mainAppContent > .atrak-table-of-contents.atrak-guide-toc {
+  position: relative !important;
+  isolation: isolate !important;
+  display: block !important;
+  width: min(1180px,calc(100% - 30px)) !important;
+  max-width: 1180px !important;
+  margin: 18px auto 26px !important;
+  padding: clamp(16px,2.4vw,26px) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(183,111,173,.24) !important;
+  border-radius: 25px !important;
+  direction: rtl !important;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(232,117,188,.13),transparent 36%),
+    radial-gradient(ellipse at 100% 100%,rgba(144,111,220,.11),transparent 36%),
+    linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,248,253,.97) 52%,rgba(248,245,255,.97)) !important;
+  box-shadow: 0 15px 38px rgba(64,31,77,.075),inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#mainAppContent > .atrak-table-of-contents.atrak-guide-toc::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 0 auto !important;
+  height: 3px !important;
+  background: linear-gradient(90deg,#8a57cb 0%,#d64d9b 48%,#ef9fc8 100%) !important;
+}
+#mainAppContent > .atrak-table-of-contents.atrak-guide-toc::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  width: 230px !important;
+  height: 230px !important;
+  left: -105px !important;
+  bottom: -155px !important;
+  border: 1px solid rgba(171,111,194,.12) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 18px rgba(190,119,190,.025),0 0 0 38px rgba(190,119,190,.02) !important;
+  pointer-events: none !important;
+}
+.atrak-guide-toc-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  margin: 0 0 17px !important;
+  padding: 0 2px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(171,115,171,.18) !important;
+}
+.atrak-guide-toc-heading-copy { min-width: 0 !important; }
+.atrak-guide-toc-kicker {
+  display: block !important;
+  margin-bottom: 4px !important;
+  color: #a34b91 !important;
+  font-size: 9px !important;
+  font-weight: 950 !important;
+  letter-spacing: .16em !important;
+  direction: ltr !important;
+  text-align: right !important;
+}
+.atrak-guide-toc-heading-copy h2 {
+  margin: 0 0 4px !important;
+  color: #422047 !important;
+  font-family: var(--font-family,'Vazirmatn',Tahoma,sans-serif) !important;
+  font-size: clamp(16px,2vw,21px) !important;
+  font-weight: 950 !important;
+  line-height: 1.55 !important;
+}
+.atrak-guide-toc-heading-copy p {
+  margin: 0 !important;
+  color: #76617b !important;
+  font-size: 11px !important;
+  line-height: 1.8 !important;
+}
+.atrak-guide-toc-count {
+  flex: 0 0 auto !important;
+  min-width: 67px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: 8px 13px !important;
+  border: 1px solid rgba(185,113,178,.22) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#fff,#fcf2fa) !important;
+  box-shadow: 0 5px 14px rgba(99,44,100,.055),inset 0 1px 0 #fff !important;
+}
+.atrak-guide-toc-count strong {
+  color: #a23d8b !important;
+  font-size: 20px !important;
+  font-weight: 950 !important;
+  line-height: 1.25 !important;
+}
+.atrak-guide-toc-count span {
+  color: #836b88 !important;
+  font-size: 9px !important;
+  font-weight: 750 !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  align-items: stretch !important;
+  gap: 11px !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card {
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 82px !important;
+  margin: 0 !important;
+  padding: 12px 11px !important;
+  overflow: hidden !important;
+  border: 1px solid #eadfea !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg,#fff 0%,#fffafd 64%,#faf7ff 100%) !important;
+  color: #44264d !important;
+  text-align: right !important;
+  font-family: var(--font-family,'Vazirmatn',Tahoma,sans-serif) !important;
+  white-space: normal !important;
+  box-shadow: 0 5px 13px rgba(62,32,75,.045),inset 0 1px 0 #fff !important;
+  cursor: pointer !important;
+  transition: transform .24s cubic-bezier(.2,.75,.25,1),border-color .24s ease,box-shadow .24s ease,background .24s ease !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  background: radial-gradient(circle at 100% 0%,rgba(221,101,174,.12),transparent 55%) !important;
+  opacity: .55 !important;
+  transition: opacity .24s ease !important;
+  pointer-events: none !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: auto 12px 0 12px !important;
+  height: 2px !important;
+  border-radius: 2px 2px 0 0 !important;
+  background: linear-gradient(90deg,#8655c8,#d94e9c) !important;
+  transform: scaleX(.12) !important;
+  transform-origin: right center !important;
+  opacity: .35 !important;
+  transition: transform .24s ease,opacity .24s ease !important;
+}
+.atrak-guide-toc-number {
+  position: relative !important;
+  flex: 0 0 35px !important;
+  width: 35px !important;
+  height: 35px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(186,112,179,.18) !important;
+  border-radius: 12px !important;
+  color: #994386 !important;
+  background: linear-gradient(145deg,#faeaf5,#f0eaff) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95),0 3px 8px rgba(135,69,139,.06) !important;
+  font-size: 11px !important;
+  font-weight: 950 !important;
+  line-height: 1 !important;
+}
+.atrak-guide-toc-card-copy {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+.atrak-guide-toc-card-title {
+  display: block !important;
+  color: #47264e !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  line-height: 1.65 !important;
+  overflow-wrap: anywhere !important;
+}
+.atrak-guide-toc-card-description {
+  display: block !important;
+  color: #826f87 !important;
+  font-size: 9px !important;
+  font-weight: 550 !important;
+  line-height: 1.55 !important;
+}
+.atrak-guide-toc-arrow {
+  flex: 0 0 23px !important;
+  width: 23px !important;
+  height: 23px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(189,118,178,.18) !important;
+  border-radius: 8px !important;
+  color: #a04990 !important;
+  background: rgba(250,239,248,.9) !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  transition: transform .22s ease,background .22s ease,color .22s ease !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover,
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:focus-visible {
+  transform: translateY(-4px) !important;
+  border-color: #d6a4cf !important;
+  background: linear-gradient(145deg,#fff 0%,#fff7fc 60%,#f6f2ff 100%) !important;
+  color: #48204e !important;
+  box-shadow: 0 15px 27px rgba(106,48,112,.12),0 3px 8px rgba(170,73,145,.055),inset 0 1px 0 #fff !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover::before { opacity: 1 !important; }
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover::after {
+  transform: scaleX(1) !important;
+  opacity: .9 !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover .atrak-guide-toc-number {
+  color: #fff !important;
+  border-color: transparent !important;
+  background: linear-gradient(145deg,#d64d9a,#8754c8) !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover .atrak-guide-toc-arrow {
+  transform: translateX(-3px) !important;
+  color: #fff !important;
+  background: linear-gradient(145deg,#d64d9a,#8754c8) !important;
+  border-color: transparent !important;
+}
+#mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:focus-visible {
+  outline: 3px solid rgba(191,84,166,.28) !important;
+  outline-offset: 3px !important;
+}
+@supports (backdrop-filter: blur(14px)) {
+  #mainAppContent > .atrak-table-of-contents.atrak-guide-toc {
+    background-color: rgba(255,251,254,.9) !important;
+    backdrop-filter: blur(18px) saturate(1.28) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.28) !important;
+  }
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card {
+    background-color: rgba(255,255,255,.78) !important;
+  }
+}
+
+/* Dark theme */
+html[data-theme="dark"] body #mainAppContent > .atrak-table-of-contents.atrak-guide-toc,
+body[data-theme="dark"] #mainAppContent > .atrak-table-of-contents.atrak-guide-toc {
+  border-color: rgba(220,139,205,.22) !important;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(205,77,161,.15),transparent 36%),
+    radial-gradient(ellipse at 100% 100%,rgba(127,94,206,.13),transparent 36%),
+    linear-gradient(135deg,rgba(43,23,51,.98),rgba(39,22,47,.98) 52%,rgba(34,25,48,.98)) !important;
+  box-shadow: 0 17px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+html[data-theme="dark"] body .atrak-guide-toc-header,
+body[data-theme="dark"] .atrak-guide-toc-header { border-bottom-color: rgba(224,158,212,.15) !important; }
+html[data-theme="dark"] body .atrak-guide-toc-heading-copy h2,
+body[data-theme="dark"] .atrak-guide-toc-heading-copy h2 { color: #fff0fb !important; }
+html[data-theme="dark"] body .atrak-guide-toc-heading-copy p,
+body[data-theme="dark"] .atrak-guide-toc-heading-copy p { color: #d0b9d6 !important; }
+html[data-theme="dark"] body .atrak-guide-toc-count,
+body[data-theme="dark"] .atrak-guide-toc-count {
+  border-color: rgba(218,144,201,.2) !important;
+  background: linear-gradient(145deg,#3e2649,#31233f) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+html[data-theme="dark"] body .atrak-guide-toc-count strong,
+body[data-theme="dark"] .atrak-guide-toc-count strong { color: #f0a7d4 !important; }
+html[data-theme="dark"] body .atrak-guide-toc-count span,
+body[data-theme="dark"] .atrak-guide-toc-count span { color: #d0b7d4 !important; }
+html[data-theme="dark"] body #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card,
+body[data-theme="dark"] #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card {
+  border-color: rgba(219,151,206,.17) !important;
+  background: linear-gradient(145deg,rgba(63,39,70,.96),rgba(47,34,62,.96)) !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+html[data-theme="dark"] body .atrak-guide-toc-card-title,
+body[data-theme="dark"] .atrak-guide-toc-card-title { color: #fff0fb !important; }
+html[data-theme="dark"] body .atrak-guide-toc-card-description,
+body[data-theme="dark"] .atrak-guide-toc-card-description { color: #d3bdd8 !important; }
+html[data-theme="dark"] body .atrak-guide-toc-number,
+body[data-theme="dark"] .atrak-guide-toc-number {
+  color: #f1b4df !important;
+  border-color: rgba(220,149,205,.19) !important;
+  background: linear-gradient(145deg,rgba(191,91,162,.22),rgba(131,91,190,.22)) !important;
+}
+html[data-theme="dark"] body .atrak-guide-toc-arrow,
+body[data-theme="dark"] .atrak-guide-toc-arrow {
+  color: #ecb0dc !important;
+  border-color: rgba(220,149,205,.18) !important;
+  background: rgba(205,114,179,.11) !important;
+}
+html[data-theme="dark"] body #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover,
+body[data-theme="dark"] #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card:hover {
+  border-color: rgba(235,158,213,.48) !important;
+  background: linear-gradient(145deg,#503050,#382b4e) !important;
+  box-shadow: 0 15px 30px rgba(0,0,0,.26),0 0 0 1px rgba(228,119,189,.07) !important;
+}
+@media (max-width: 1100px) {
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 700px) {
+  #mainAppContent > .atrak-table-of-contents.atrak-guide-toc {
+    width: calc(100% - 20px) !important;
+    margin: 14px auto 20px !important;
+    padding: 14px !important;
+    border-radius: 19px !important;
+  }
+  .atrak-guide-toc-header { gap: 12px !important; margin-bottom: 12px !important; padding-bottom: 12px !important; }
+  .atrak-guide-toc-heading-copy h2 { font-size: 16px !important; }
+  .atrak-guide-toc-heading-copy p { font-size: 10px !important; }
+  .atrak-guide-toc-count { min-width: 54px !important; padding: 6px 8px !important; border-radius: 12px !important; }
+  .atrak-guide-toc-count strong { font-size: 17px !important; }
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card {
+    min-height: 77px !important;
+    gap: 8px !important;
+    padding: 9px !important;
+    border-radius: 13px !important;
+  }
+  .atrak-guide-toc-number { flex-basis: 29px !important; width: 29px !important; height: 29px !important; border-radius: 9px !important; font-size: 10px !important; }
+  .atrak-guide-toc-card-title { font-size: 10px !important; }
+  .atrak-guide-toc-card-description { font-size: 8px !important; }
+  .atrak-guide-toc-arrow { flex-basis: 19px !important; width: 19px !important; height: 19px !important; }
+}
+@media (max-width: 390px) {
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-grid { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card,
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card::before,
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-card::after,
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-arrow,
+  #mainAppContent > .atrak-guide-toc .atrak-guide-toc-number { transition: none !important; }
+}
+.atrak-site-guide [id^="guide-"] { scroll-margin-top: 210px !important; }
