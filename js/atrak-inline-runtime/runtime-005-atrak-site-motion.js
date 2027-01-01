@@ -15,7 +15,7 @@
   document.documentElement.classList.add('atrak-motion-enabled');
 
   var revealSelector = [
-    '#mainAppContent > section:not(.seo-noscript-fallback):not(.atrak-hero)',
+    '#mainAppContent > section:not(.seo-noscript-fallback):not(.atrak-hero):not(.atrak-site-guide)',
     '#mainAppContent > .four-feature-cards',
     '#mainAppContent > .services-grid',
     '#mainAppContent > .atrak-home-news-section',
