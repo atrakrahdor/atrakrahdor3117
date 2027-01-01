@@ -159,7 +159,7 @@
 #atrakHero .atrak-stat-card:hover { border-color:rgba(181,221,255,.4) !important; box-shadow:0 15px 34px rgba(0,0,0,.24),0 0 27px rgba(113,175,255,.14) !important; }
 #mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap,
 #atrakHero.atrak-galaxy-hover .atrak-hero-emblem-wrap {
-  transform:translate3d(calc(var(--galaxy-x)*8px),-5px,24px) rotateX(var(--galaxy-tilt-x)) rotateY(var(--galaxy-tilt-y)) scale(1.045) !important;
+  transform:translate3d(var(--galaxy-shift-x),-5px,24px) rotateX(var(--galaxy-tilt-x)) rotateY(var(--galaxy-tilt-y)) scale(1.045) !important;
   filter:drop-shadow(0 22px 44px rgba(91,159,255,.38)) !important;
 }
 #mainAppContent #atrakHero.atrak-galaxy-hover .atrak-hero-emblem,
