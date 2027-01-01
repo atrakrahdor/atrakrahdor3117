@@ -5405,6 +5405,14 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageN
   animation:atrakH3PointIgnition 1.18s ease-out both!important;
 }
 
+/* Keep the real controls above the centered ignition glow. */
+html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .nav-history-controls,
+html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .atrak-history-area,
+html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar > .compact-nav-left{
+  position:relative!important;
+  z-index:2!important;
+}
+
 /* The three existing content groups stay hidden during the circle hold. */
 html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar .nav-history-controls,
 html body:has(#atrakHero) > #mainAppContent > #pageNavigationBar .atrak-history-area,
