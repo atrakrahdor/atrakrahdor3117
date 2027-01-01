@@ -109,7 +109,7 @@
         var radialUnit = isCore ? 0 : Math.min(.999, (slot + .16 + rand() * .68) / perArmCount);
         var radius = isCore
           ? .012 + Math.sqrt(rand()) * .205
-          : .225 + radialUnit * 1.10;
+          : .225 + radialUnit * 1.18;
         var baseAngle = arm * Math.PI * 2 / arms;
         var pitch = .295;
         var spiralTurns = Math.log((radius + .075) / .075) / pitch;
@@ -193,7 +193,7 @@
       var dx = pointer.x * W - point.x;
       var dy = pointer.y * H - point.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(126, Math.min(258, Math.min(W, H) * .285));
+      var radius = Math.max(154, Math.min(326, Math.min(W, H) * .355));
       var moving = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
       var influence = moving * Math.exp(-(dist * dist) / (2 * radius * radius));
       var pull = maxPull * influence * (1 - Math.exp(-dist / 30));
@@ -202,11 +202,11 @@
 
       /* Bounded, damped spring: stable over long sessions and on dropped frames. */
       var step = Math.min(.032, Math.max(.001, dt || 1/60));
-      var spring = 76, damping = 18.0;
+      var spring = 102, damping = 20.5;
       var ax = (targetX - state.pullX) * spring - state.pullVX * damping;
       var ay = (targetY - state.pullY) * spring - state.pullVY * damping;
-      state.pullVX = Math.max(-420, Math.min(420, state.pullVX + ax * step));
-      state.pullVY = Math.max(-420, Math.min(420, state.pullVY + ay * step));
+      state.pullVX = Math.max(-620, Math.min(620, state.pullVX + ax * step));
+      state.pullVY = Math.max(-620, Math.min(620, state.pullVY + ay * step));
       state.pullX += state.pullVX * step;
       state.pullY += state.pullVY * step;
       state.pullX = Math.max(-maxPull, Math.min(maxPull, state.pullX));
@@ -332,7 +332,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,22);
+        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,38);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -340,14 +340,16 @@
       });
 
       /* Keep the phase bounded so the spiral never accumulates huge angles. */
-      var spin=((time*.000050)%(Math.PI*2))+pointer.yaw*.3;
+      var spin=((time*.000085)%(Math.PI*2))+pointer.yaw*.3;
       particles.forEach(function(part){
-        var a=part.a+spin*part.direction*(.22+part.r*.58);
-        var x=Math.cos(a)*part.r;
-        var y=Math.sin(a)*part.r+part.y*.16;
+        var a=part.a+spin*part.direction;
+        var radialBreath=Math.sin((time%1000000)*.00042+part.arm*.24+part.r*2.6)*(.008+part.r*.018);
+        var orbitRadius=Math.max(.01,part.r+radialBreath);
+        var x=Math.cos(a)*orbitRadius;
+        var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=attractPoint(part,pos,dt,52);
+        pos=attractPoint(part,pos,dt,96);
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -408,8 +410,8 @@
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?5.2:2.35);
-      var wantedMotion=(time-pointer.lastMoveAt)<145?pointer.tmotion:0;
-      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?16:13);
+      var wantedMotion=(time-pointer.lastMoveAt)<185?pointer.tmotion:0;
+      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?22:11);
       if(pointer.motion<.004)pointer.motion=0;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
@@ -454,7 +456,7 @@
         var dy=e.clientY-pointer.lastClientY;
         var distance=Math.sqrt(dx*dx+dy*dy);
         var speed=distance/elapsed;
-        pointer.tmotion=distance>.45?Math.min(1,Math.min(1,Math.pow(speed/.42,.62))):0;
+        pointer.tmotion=distance>.45?Math.min(1,Math.pow(speed/.28,.55)):0;
       }else{
         pointer.tmotion=0;
       }
