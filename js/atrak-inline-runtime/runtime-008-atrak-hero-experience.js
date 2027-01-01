@@ -278,7 +278,7 @@
       arcNodes.forEach(function (node) {
         var angle = node.angle + Math.sin(time * 0.0003 + node.phase) * 0.0018;
         var x = Math.cos(angle) * g.rx * node.scale;
-        var y = -Math.sin(angle) * g.ry * node.scale;
+        var y = Math.sin(angle) * g.ry * node.scale;
         var twinkle = 0.62 + 0.38 * Math.sin(time * 0.0008 + node.phase);
         domeCtx.globalAlpha = node.alpha * twinkle;
         domeCtx.fillStyle = 'rgba(' + node.color + ',1)';
