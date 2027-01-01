@@ -135,3 +135,323 @@ html.atrak-motion-enabled body #mainAppContent > .atrak-site-guide.atrak-motion-
   transform: none !important;
   filter: none !important;
 }
+ 
+
+/* ── Atrak Guide refinement: compact index, strong light theme, premium cards ── */
+.atrak-guide-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.atrak-guide-index {
+  position: relative !important;
+  top: auto !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 1px solid #e8d7e8 !important;
+  border-radius: 17px !important;
+  background: linear-gradient(110deg,#fff 0%,#fff9fd 62%,#f8f5ff 100%) !important;
+  box-shadow: 0 5px 18px rgba(68,37,79,.055), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.atrak-guide-index-summary {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 64px !important;
+  padding: 10px 16px !important;
+  list-style: none !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  border-radius: inherit !important;
+}
+.atrak-guide-index-summary::-webkit-details-marker { display: none !important; }
+.atrak-guide-index-summary-icon {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 12px !important;
+  color: #9c367f !important;
+  background: linear-gradient(145deg,#fce8f4,#eee7ff) !important;
+  border: 1px solid #f0d9eb !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+.atrak-guide-index-summary-copy {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+.atrak-guide-index-summary-copy strong {
+  color: #452047 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  line-height: 1.6 !important;
+}
+.atrak-guide-index-summary-copy small {
+  color: #806b83 !important;
+  font-size: 10px !important;
+  line-height: 1.6 !important;
+}
+.atrak-guide-index-count {
+  flex: 0 0 auto !important;
+  padding: 5px 10px !important;
+  border: 1px solid #ead6e9 !important;
+  border-radius: 999px !important;
+  color: #844275 !important;
+  background: #fff6fc !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+.atrak-guide-index-chevron {
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  height: 25px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 8px !important;
+  color: #8e4c88 !important;
+  background: #f8edf6 !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  transition: transform .22s ease,background .22s ease !important;
+}
+.atrak-guide-index[open] .atrak-guide-index-chevron {
+  transform: rotate(180deg) !important;
+  background: #f0dff0 !important;
+}
+.atrak-guide-index[open] .atrak-guide-index-summary {
+  border-bottom: 1px solid #eee0ed !important;
+  border-radius: 17px 17px 0 0 !important;
+}
+.atrak-guide-index-links {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 8px !important;
+  max-height: 245px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  padding: 12px !important;
+}
+.atrak-guide-index-links a {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  border: 1px solid #eee1ee !important;
+  border-radius: 10px !important;
+  color: #56385e !important;
+  background: #fff !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  line-height: 1.65 !important;
+  text-decoration: none !important;
+  transition: transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease,color .2s ease !important;
+}
+.atrak-guide-index-links a::before {
+  content: "" !important;
+  flex: 0 0 6px !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin-left: 8px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg,#d94a9e,#8b57ca) !important;
+  box-shadow: 0 0 0 3px rgba(211,77,159,.09) !important;
+}
+.atrak-guide-index-links a:hover,
+.atrak-guide-index-links a:focus-visible {
+  color: #8b286f !important;
+  border-color: #dca8cf !important;
+  background: linear-gradient(115deg,#fff5fb,#f8f3ff) !important;
+  box-shadow: 0 7px 17px rgba(135,57,125,.10) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Make section anchors land below the multi-row sticky site header. */
+.atrak-site-guide [id^="guide-"] { scroll-margin-top: 190px !important; }
+
+/* Clean, high-contrast light palette. */
+html[data-theme="light"] body .atrak-site-guide,
+body[data-theme="light"] .atrak-site-guide {
+  color: #38213e !important;
+}
+html[data-theme="light"] body .atrak-guide-hero,
+body[data-theme="light"] .atrak-guide-hero {
+  border-color: #ead5e7 !important;
+  background:
+    radial-gradient(circle at 5% 0%,rgba(231,121,186,.16),transparent 34%),
+    linear-gradient(115deg,#fff 0%,#fff8fc 58%,#f7f3ff 100%) !important;
+  box-shadow: 0 13px 35px rgba(75,36,82,.075),inset 0 1px 0 #fff !important;
+}
+html[data-theme="light"] body .atrak-guide-hero h1,
+body[data-theme="light"] .atrak-guide-hero h1 { color: #3c1944 !important; }
+html[data-theme="light"] body .atrak-guide-hero p,
+body[data-theme="light"] .atrak-guide-hero p { color: #66506d !important; }
+html[data-theme="light"] body .atrak-guide-hero-meta,
+body[data-theme="light"] .atrak-guide-hero-meta { color: #705776 !important; }
+
+html[data-theme="light"] body .atrak-guide-start,
+html[data-theme="light"] body .atrak-guide-section,
+body[data-theme="light"] .atrak-guide-start,
+body[data-theme="light"] .atrak-guide-section {
+  border-color: #e9dce9 !important;
+  background: linear-gradient(145deg,#fff 0%,#fff 66%,#fdf9fd 100%) !important;
+  box-shadow: 0 8px 24px rgba(70,34,81,.055),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html[data-theme="light"] body .atrak-guide-section-heading h2,
+body[data-theme="light"] .atrak-guide-section-heading h2 { color: #3f2047 !important; }
+html[data-theme="light"] body .atrak-guide-eyebrow,
+body[data-theme="light"] .atrak-guide-eyebrow { color: #9a3c83 !important; }
+html[data-theme="light"] body .atrak-guide-feature-grid article,
+html[data-theme="light"] body .atrak-guide-start-grid article,
+html[data-theme="light"] body .atrak-guide-steps>div,
+body[data-theme="light"] .atrak-guide-feature-grid article,
+body[data-theme="light"] .atrak-guide-start-grid article,
+body[data-theme="light"] .atrak-guide-steps>div {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border: 1px solid #eadfea !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#fff 0%,#fffafd 70%,#faf7ff 100%) !important;
+  box-shadow: 0 4px 12px rgba(64,32,74,.035),inset 0 1px 0 #fff !important;
+  transition: transform .24s cubic-bezier(.2,.75,.25,1),border-color .24s ease,box-shadow .24s ease,background .24s ease !important;
+}
+html[data-theme="light"] body .atrak-guide-feature-grid article::before,
+html[data-theme="light"] body .atrak-guide-start-grid article::before,
+body[data-theme="light"] .atrak-guide-feature-grid article::before,
+body[data-theme="light"] .atrak-guide-start-grid article::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 14px auto 14px 0 !important;
+  width: 3px !important;
+  border-radius: 0 4px 4px 0 !important;
+  background: linear-gradient(180deg,#d8499c,#8f57ca) !important;
+  opacity: .42 !important;
+  transform: scaleY(.3) !important;
+  transform-origin: center !important;
+  transition: transform .24s ease,opacity .24s ease !important;
+  pointer-events: none !important;
+}
+html[data-theme="light"] body .atrak-guide-feature-grid article:hover,
+html[data-theme="light"] body .atrak-guide-start-grid article:hover,
+html[data-theme="light"] body .atrak-guide-steps>div:hover,
+body[data-theme="light"] .atrak-guide-feature-grid article:hover,
+body[data-theme="light"] .atrak-guide-start-grid article:hover,
+body[data-theme="light"] .atrak-guide-steps>div:hover {
+  transform: translateY(-4px) !important;
+  border-color: #d9a6cd !important;
+  background: linear-gradient(145deg,#fff 0%,#fff8fc 58%,#f8f4ff 100%) !important;
+  box-shadow: 0 14px 28px rgba(112,49,112,.105),inset 0 1px 0 #fff !important;
+}
+html[data-theme="light"] body .atrak-guide-feature-grid article:hover::before,
+html[data-theme="light"] body .atrak-guide-start-grid article:hover::before,
+body[data-theme="light"] .atrak-guide-feature-grid article:hover::before,
+body[data-theme="light"] .atrak-guide-start-grid article:hover::before {
+  opacity: 1 !important;
+  transform: scaleY(1) !important;
+}
+html[data-theme="light"] body .atrak-guide-feature-grid h3,
+html[data-theme="light"] body .atrak-guide-start-grid h3,
+html[data-theme="light"] body .atrak-guide-steps h3,
+body[data-theme="light"] .atrak-guide-feature-grid h3,
+body[data-theme="light"] .atrak-guide-start-grid h3,
+body[data-theme="light"] .atrak-guide-steps h3 { color: #43244b !important; }
+html[data-theme="light"] body .atrak-guide-feature-grid p,
+html[data-theme="light"] body .atrak-guide-start-grid p,
+html[data-theme="light"] body .atrak-guide-steps p,
+html[data-theme="light"] body .atrak-guide-lead,
+body[data-theme="light"] .atrak-guide-feature-grid p,
+body[data-theme="light"] .atrak-guide-start-grid p,
+body[data-theme="light"] .atrak-guide-steps p,
+body[data-theme="light"] .atrak-guide-lead { color: #6c5873 !important; }
+html[data-theme="light"] body .atrak-guide-note,
+html[data-theme="light"] body .atrak-guide-callout,
+body[data-theme="light"] .atrak-guide-note,
+body[data-theme="light"] .atrak-guide-callout {
+  color: #624e69 !important;
+  border-right-color: #c653a0 !important;
+  background: linear-gradient(100deg,#fbf4fa,#f7f3ff) !important;
+}
+html[data-theme="light"] body .atrak-guide-note strong,
+html[data-theme="light"] body .atrak-guide-callout strong,
+body[data-theme="light"] .atrak-guide-note strong,
+body[data-theme="light"] .atrak-guide-callout strong { color: #43204b !important; }
+html[data-theme="light"] body .atrak-guide-final,
+body[data-theme="light"] .atrak-guide-final {
+  border-color: #e5d1e6 !important;
+  background: linear-gradient(110deg,#fff7fc,#f5f0ff) !important;
+  box-shadow: 0 10px 24px rgba(70,35,85,.055) !important;
+}
+html[data-theme="light"] body .atrak-guide-final h2,
+body[data-theme="light"] .atrak-guide-final h2 { color: #42214a !important; }
+html[data-theme="light"] body .atrak-guide-final p,
+body[data-theme="light"] .atrak-guide-final p { color: #6d5576 !important; }
+
+html[data-theme="dark"] body .atrak-guide-index {
+  background: linear-gradient(110deg,#2b1832,#29182f 65%,#261d36) !important;
+  border-color: rgba(222,145,204,.20) !important;
+}
+html[data-theme="dark"] body .atrak-guide-index-summary-copy strong { color: #fff0fb !important; }
+html[data-theme="dark"] body .atrak-guide-index-summary-copy small { color: #d4b9d7 !important; }
+html[data-theme="dark"] body .atrak-guide-index-links a {
+  color: #f0dff1 !important;
+  border-color: rgba(222,145,204,.18) !important;
+  background: rgba(255,255,255,.045) !important;
+}
+html[data-theme="dark"] body .atrak-guide-index-links a:hover {
+  color: #fff !important;
+  border-color: rgba(237,150,209,.48) !important;
+  background: rgba(217,91,169,.15) !important;
+}
+html[data-theme="dark"] body .atrak-guide-feature-grid article,
+html[data-theme="dark"] body .atrak-guide-start-grid article,
+html[data-theme="dark"] body .atrak-guide-steps>div {
+  border-color: rgba(218,145,203,.18) !important;
+  background: linear-gradient(145deg,rgba(57,30,64,.96),rgba(42,27,54,.96)) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+html[data-theme="dark"] body .atrak-guide-feature-grid article:hover,
+html[data-theme="dark"] body .atrak-guide-start-grid article:hover,
+html[data-theme="dark"] body .atrak-guide-steps>div:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(238,154,211,.48) !important;
+  box-shadow: 0 14px 28px rgba(0,0,0,.22),0 0 0 1px rgba(220,100,178,.06) !important;
+}
+html[data-theme="dark"] body .atrak-guide-feature-grid h3,
+html[data-theme="dark"] body .atrak-guide-start-grid h3,
+html[data-theme="dark"] body .atrak-guide-steps h3 { color: #fff0fb !important; }
+html[data-theme="dark"] body .atrak-guide-feature-grid p,
+html[data-theme="dark"] body .atrak-guide-start-grid p,
+html[data-theme="dark"] body .atrak-guide-steps p { color: #d5c0d9 !important; }
+
+@media (max-width: 900px) {
+  .atrak-guide-layout { grid-template-columns: minmax(0,1fr) !important; }
+  .atrak-guide-index-links { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 620px) {
+  .atrak-guide-index-summary { min-height: 58px !important; padding: 9px 11px !important; gap: 9px !important; }
+  .atrak-guide-index-summary-icon { flex-basis: 34px !important; width: 34px !important; height: 34px !important; }
+  .atrak-guide-index-summary-copy strong { font-size: 11px !important; }
+  .atrak-guide-index-summary-copy small { font-size: 9px !important; }
+  .atrak-guide-index-count { padding: 4px 7px !important; font-size: 9px !important; }
+  .atrak-guide-index-links { grid-template-columns: minmax(0,1fr) !important; max-height: 210px !important; gap: 6px !important; padding: 9px !important; }
+  .atrak-guide-index-links a { min-height: 35px !important; font-size: 10px !important; }
+  .atrak-site-guide [id^="guide-"] { scroll-margin-top: 225px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atrak-guide-index-chevron,.atrak-guide-index-links a,
+  .atrak-guide-feature-grid article,.atrak-guide-start-grid article,
+  .atrak-guide-steps>div { transition: none !important; transform: none !important; }
+}
