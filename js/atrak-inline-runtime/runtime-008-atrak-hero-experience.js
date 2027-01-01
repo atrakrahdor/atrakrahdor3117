@@ -75,29 +75,40 @@
       particles = []; dust = []; distant = []; flares = [];
       var mobile = W < 650;
       var cores = navigator.hardwareConcurrency || 4;
-      var count = mobile ? 1000 : (W < 1050 ? 2500 : (cores <= 4 ? 3000 : 3900));
-      var arms = 5;
+      var count = mobile ? 1100 : (W < 1050 ? 2900 : (cores <= 4 ? 3800 : 4800));
+      var arms = 4;
       for (var i = 0; i < count; i++) {
+        var isCore = i < count * .19;
         var arm = Math.floor(rand() * arms);
-        var radius = .035 + Math.pow(rand(), .70) * 1.28;
-        var theta = arm * Math.PI * 2 / arms + radius * 6.05 + gauss(rand) * (.065 + radius * .085);
-        var diffuse = i > count * (lightMode ? .91 : .84);
-        var spread = diffuse ? (lightMode ? .12 : .25) : (.018 + radius * (lightMode ? .065 : .105));
+        var radius = isCore
+          ? .012 + Math.pow(rand(), 1.72) * .245
+          : .055 + Math.pow(rand(), .88) * 1.10;
+        var theta = isCore
+          ? rand() * Math.PI * 2
+          : arm * Math.PI * 2 / arms + radius * 6.45 + gauss(rand) * (.018 + radius * .026);
+        var diffuse = !isCore && i > count * .965;
+        var spread = isCore
+          ? .012 + radius * .025
+          : (diffuse ? (lightMode ? .085 : .12) : (.006 + radius * (lightMode ? .025 : .038)));
         var color = Math.floor(rand() * palette.length);
         var special = rand();
         particles.push({
           r: radius, a: theta, arm: arm,
           x: Math.cos(theta) * radius,
-          y: Math.sin(theta) * radius * (.39 + rand() * .12) + gauss(rand) * spread,
-          z: gauss(rand) * (.075 + radius * .23) + (diffuse ? gauss(rand) * .21 : 0),
-          size: lightMode ? (diffuse ? .24 + Math.pow(rand(), 2) * .75 : .48 + Math.pow(rand(), 2.0) * 1.65) : (diffuse ? .3 + Math.pow(rand(), 2) * 1.25 : .28 + Math.pow(rand(), 2.15) * 1.75),
-          alpha: lightMode ? (diffuse ? .045 + rand() * .10 : .40 + rand() * .48) : (diffuse ? .13 + rand() * .43 : .26 + rand() * .68),
+          y: Math.sin(theta) * radius * (isCore ? .34 : (.35 + rand() * .08)) + gauss(rand) * spread,
+          z: gauss(rand) * (isCore ? .035 : (.045 + radius * .105)) + (diffuse ? gauss(rand) * .075 : 0),
+          size: lightMode
+            ? (diffuse ? .32 + Math.pow(rand(), 2) * .82 : .52 + Math.pow(rand(), 1.7) * 1.75)
+            : (diffuse ? .38 + Math.pow(rand(), 2) * 1.15 : .42 + Math.pow(rand(), 1.75) * 2.05),
+          alpha: lightMode
+            ? (diffuse ? .10 + rand() * .18 : .48 + rand() * .45)
+            : (diffuse ? .20 + rand() * .28 : .42 + rand() * .54),
           color: color, phase: rand() * Math.PI * 2,
           twinkle: .45 + rand() * 2.1,
           speed: .035 + (1 - radius / 1.2) * .095,
           direction: rand() > .5 ? 1 : -1,
-          glow: special > .975, flare: special > .996,
-          diffuse: diffuse, seed: rand() * 6.28
+          glow: special > .965, flare: special > .992,
+          diffuse: diffuse, seed: rand() * 6.28, core: isCore
         });
       }
       var dustCount = lightMode ? (mobile ? 14 : 30) : (mobile ? 58 : 126);
@@ -227,57 +238,23 @@
 
     function drawNebula(time) {
       nctx.clearRect(0,0,W,H);
-      nctx.save(); nctx.globalCompositeOperation=lightMode?'source-over':'lighter';
-      var spin=time*.000036 + pointer.yaw*.30;
+      nctx.save();
+      nctx.globalCompositeOperation=lightMode?'source-over':'lighter';
+
+      /* Diffuse gas only. No orbital ellipses or drawn spiral tracks:
+         the spiral structure is made exclusively from the stars themselves. */
       dust.forEach(function(d){
-        var p=project(d.x,d.y,d.z,spin*.25), pulse=.88+Math.sin(time*.00032+d.phase)*.12;
+        var p=project(d.x,d.y,d.z,time*.000009);
+        var pulse=.88+Math.sin(time*.00032+d.phase)*.12;
         var size=d.r*center.rx*(1+p.z*.22), alpha=d.alpha*pulse;
         var grad=nctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(4,size));
         grad.addColorStop(0,'rgba('+d.hue+','+(alpha*(lightMode?1.15:1.8))+')');
         grad.addColorStop(.3,'rgba('+d.hue+','+(alpha*(lightMode?.52:.75))+')');
         grad.addColorStop(1,'rgba('+d.hue+',0)');
-        nctx.fillStyle=grad; nctx.fillRect(p.x-size,p.y-size,size*2,size*2);
+        nctx.fillStyle=grad;
+        nctx.fillRect(p.x-size,p.y-size,size*2,size*2);
       });
-      for(var arm=0;arm<5;arm++){
-        nctx.beginPath();
-        for(var j=0;j<=240;j++){
-          var t=j/240, r=.025+t*1.13;
-          var a=arm*Math.PI*2/5+r*6.35+spin+Math.sin(t*13+arm)*.018;
-          var z=Math.sin(a*1.7+arm)*(.07+r*.035);
-          var p=project(Math.cos(a)*r,Math.sin(a)*r*.42,z,spin*.23);
-          if(j===0)nctx.moveTo(p.x,p.y);else nctx.lineTo(p.x,p.y);
-        }
-        var ribbon=nctx.createLinearGradient(center.x-center.rx,center.y-center.ry,center.x+center.rx,center.y+center.ry);
-        if(lightMode){
-          ribbon.addColorStop(0,'rgba(69,105,170,0)');
-          ribbon.addColorStop(.18,'rgba(72,110,181,.18)');
-          ribbon.addColorStop(.43,'rgba(111,119,183,.34)');
-          ribbon.addColorStop(.68,'rgba(86,139,185,.22)');
-          ribbon.addColorStop(1,'rgba(69,105,170,0)');
-        }else{
-          ribbon.addColorStop(0,'rgba(80,137,255,0)');
-          ribbon.addColorStop(.22,'rgba(112,166,255,.05)');
-          ribbon.addColorStop(.49,'rgba(179,207,255,.17)');
-          ribbon.addColorStop(.72,'rgba(118,160,255,.08)');
-          ribbon.addColorStop(1,'rgba(80,137,255,0)');
-        }
-        nctx.strokeStyle=ribbon;
-        nctx.lineWidth=lightMode?(arm%2?7.2:4.5):(arm%2?5.5:3.4);
-        nctx.shadowBlur=lightMode?9:17;
-        nctx.shadowColor=lightMode?'rgba(82,103,163,.19)':'rgba(117,170,255,.27)';
-        nctx.stroke();
-      }
-      nctx.shadowBlur=0;
-      for(var ring=0;ring<4;ring++){
-        nctx.save(); nctx.translate(center.x,center.y); nctx.rotate((ring-1.5)*.055+pointer.yaw*.1);
-        nctx.beginPath(); nctx.ellipse(0,0,center.rx*(.38+ring*.17),center.ry*(.24+ring*.085),0,0,Math.PI*2);
-        nctx.strokeStyle=lightMode
-          ? 'rgba(77,106,166,'+(ring===1?.22:.12)+')'
-          : 'rgba(164,204,255,'+(ring===1?.13:.065)+')';
-        nctx.lineWidth=lightMode?1.05:.7;
-        nctx.setLineDash(ring%2?[2,8]:[2,11]); nctx.stroke(); nctx.restore();
-      }
-      nctx.setLineDash([]); nctx.restore();
+      nctx.restore();
     }
 
     function flare(x,y,size,strength,time){
