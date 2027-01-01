@@ -6469,232 +6469,112 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-tools{
 
 
 <style id="atrak-brand-cursor-v1">
-/* Atrak signature pointer — neon pink orbital glass cursor. */
+/* Compact Atrak pointer: minimal idle rendering, contextual micro-interactions. */
 @media (hover:hover) and (pointer:fine) {
-  html.atrak-brand-cursor-enabled,
-  html.atrak-brand-cursor-enabled body,
-  html.atrak-brand-cursor-enabled body * {
-    cursor:none!important;
-  }
+  html.atrak-brand-cursor-enabled,html.atrak-brand-cursor-enabled body,html.atrak-brand-cursor-enabled body *{cursor:none!important}
   html.atrak-brand-cursor-enabled input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-  html.atrak-brand-cursor-enabled textarea,
-  html.atrak-brand-cursor-enabled [contenteditable="true"] {
-    cursor:text!important;
-  }
-  #atrakBrandCursor {
-    position:fixed!important;
-    top:0!important;
-    left:0!important;
-    z-index:2147483647!important;
-    display:block!important;
-    width:96px!important;
-    height:96px!important;
-    margin:0!important;
-    padding:0!important;
-    border:0!important;
-    background:transparent!important;
-    pointer-events:none!important;
-    opacity:0!important;
-    visibility:hidden!important;
-    transform:translate3d(-120px,-120px,0);
-    transform-origin:0 0!important;
-    will-change:transform!important;
-    contain:layout style!important;
-  }
-  html.atrak-brand-cursor-enabled #atrakBrandCursor.is-visible {
-    opacity:1!important;
-    visibility:visible!important;
-  }
-  #atrakBrandCursor svg {
-    display:block!important;
-    width:96px!important;
-    height:96px!important;
-    overflow:visible!important;
-    transform-origin:5px 5px!important;
-    transition:transform .16s cubic-bezier(.2,.8,.2,1)!important;
-  }
-  #atrakBrandCursor .atrak-cursor-orbit {
-    transform-box:fill-box!important;
-    transform-origin:center!important;
-    animation:atrakCursorOrbit 13s linear infinite!important;
-  }
-  #atrakBrandCursor .atrak-cursor-orbit ellipse {
-    fill:none!important;
-    stroke:rgba(255,66,211,.94)!important;
-    stroke-width:1.7!important;
-  }
-  #atrakBrandCursor .atrak-cursor-orbit .orbit-highlight {
-    fill:none!important;
-    stroke:rgba(255,190,246,.76)!important;
-    stroke-width:1.1!important;
-    stroke-dasharray:17 112!important;
-    stroke-linecap:round!important;
-  }
-  #atrakBrandCursor .atrak-cursor-orbit .orbit-star {
-    fill:#fff0fc!important;
-    stroke:#ff42d3!important;
-    stroke-width:1.2!important;
-  }
-  #atrakBrandCursor .atrak-cursor-pointer {
-    fill:url(#atrakCursorPinkFill)!important;
-    stroke:url(#atrakCursorPinkStroke)!important;
-    stroke-width:2.4!important;
-    stroke-linejoin:round!important;
-    filter:drop-shadow(0 0 2px rgba(255,58,211,.72))!important;
-  }
-  #atrakBrandCursor .atrak-cursor-pointer-inner {
-    fill:none!important;
-    stroke:rgba(255,225,251,.84)!important;
-    stroke-width:1.15!important;
-    stroke-linecap:round!important;
-    stroke-linejoin:round!important;
-  }
-  #atrakBrandCursor .atrak-cursor-logo-disc {
-    fill:rgba(25,9,42,.94)!important;
-    stroke:rgba(255,117,226,.92)!important;
-    stroke-width:1.2!important;
-  }
-  #atrakBrandCursor .atrak-cursor-logo {
-    display:block!important;
-    width:15px!important;
-    height:15px!important;
-    max-width:15px!important;
-    max-height:15px!important;
-    object-fit:contain!important;
-    pointer-events:none!important;
-  }
-  #atrakBrandCursor.is-hover svg {
-    transform:scale(1.045)!important;
-  }
-  #atrakBrandCursor.is-hover .atrak-cursor-orbit ellipse {
-    stroke:#ffb1ee!important;
-  }
-  #atrakBrandCursor.is-down svg {
-    transform:scale(.96)!important;
-  }
-  html.atrak-brand-cursor-text #atrakBrandCursor {
-    opacity:0!important;
-    visibility:hidden!important;
-  }
+  html.atrak-brand-cursor-enabled textarea,html.atrak-brand-cursor-enabled [contenteditable="true"]{cursor:text!important}
+  #atrakBrandCursor{position:fixed!important;top:0!important;left:0!important;z-index:2147483647!important;display:block!important;width:54px!important;height:54px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;pointer-events:none!important;opacity:0!important;visibility:hidden!important;transform:translate3d(-100px,-100px,0);transform-origin:0 0!important;will-change:transform!important;contain:strict!important}
+  html.atrak-brand-cursor-enabled #atrakBrandCursor.is-visible{opacity:1!important;visibility:visible!important}
+  #atrakBrandCursor svg{display:block!important;width:54px!important;height:54px!important;overflow:visible!important}
+  #atrakBrandCursor .atrak-cursor-pointer,#atrakBrandCursor .atrak-cursor-orbit,#atrakBrandCursor .atrak-cursor-brand,#atrakBrandCursor .atrak-cursor-scroll,#atrakBrandCursor .atrak-cursor-hover-ring,#atrakBrandCursor .atrak-cursor-click-ripple{transform-box:fill-box!important;transform-origin:center!important}
+  #atrakBrandCursor .atrak-cursor-pointer{transition:opacity .12s ease,transform .12s ease!important}
+  #atrakBrandCursor .atrak-cursor-pointer-shape{fill:url(#atrakCursorPinkFill)!important;stroke:url(#atrakCursorPinkStroke)!important;stroke-width:1.65!important;stroke-linejoin:round!important}
+  #atrakBrandCursor .atrak-cursor-pointer-inner{fill:none!important;stroke:rgba(255,235,252,.94)!important;stroke-width:.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  #atrakBrandCursor .atrak-cursor-orbit ellipse{fill:none!important;stroke:rgba(255,76,211,.88)!important;stroke-width:1.15!important}
+  #atrakBrandCursor .atrak-cursor-orbit .orbit-highlight{stroke:rgba(255,220,248,.92)!important;stroke-width:.85!important;stroke-dasharray:9 54!important;stroke-linecap:round!important}
+  #atrakBrandCursor .atrak-cursor-orbit .orbit-star{fill:#fff1fc!important;stroke:#ff42d3!important;stroke-width:.8!important}
+  #atrakBrandCursor .atrak-cursor-logo-disc{fill:rgba(30,9,40,.96)!important;stroke:rgba(255,133,228,.96)!important;stroke-width:.85!important}
+  #atrakBrandCursor .atrak-cursor-logo{display:block!important;width:7px!important;height:7px!important;max-width:7px!important;max-height:7px!important;object-fit:contain!important;pointer-events:none!important}
+  #atrakBrandCursor .atrak-cursor-hover-ring{opacity:0!important;transform:scale(.68)!important;transition:opacity .13s ease,transform .16s cubic-bezier(.2,.8,.2,1)!important}
+  #atrakBrandCursor .atrak-cursor-hover-ring circle{fill:none!important;stroke:#ff8ce5!important;stroke-width:1.35!important}
+  #atrakBrandCursor .atrak-cursor-hover-ring path{fill:none!important;stroke:#ffe0f8!important;stroke-width:1.1!important;stroke-linecap:round!important}
+  #atrakBrandCursor .atrak-cursor-click-ripple{opacity:0!important;transform:scale(.45)!important}
+  #atrakBrandCursor.is-hover .atrak-cursor-hover-ring{opacity:1!important;transform:scale(1)!important}
+  #atrakBrandCursor.is-hover .atrak-cursor-orbit ellipse{stroke:#ffb5ed!important}
+  #atrakBrandCursor.is-down .atrak-cursor-click-ripple{opacity:1!important;animation:atrakCursorClick .34s ease-out both!important}
+  #atrakBrandCursor.is-down .atrak-cursor-pointer{transform:scale(.91)!important}
+  #atrakBrandCursor .atrak-cursor-scroll{opacity:0!important;transform:scale(.72)!important;transition:opacity .1s ease,transform .14s ease!important}
+  #atrakBrandCursor .atrak-cursor-scroll-shell{fill:rgba(45,8,49,.94)!important;stroke:#ff7bdd!important;stroke-width:1.25!important}
+  #atrakBrandCursor .atrak-cursor-scroll-arrow{fill:none!important;stroke:#ffe1f8!important;stroke-width:1.4!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  #atrakBrandCursor .atrak-cursor-scroll-wheel{fill:#ff8be6!important}
+  #atrakBrandCursor.is-scroll-up .atrak-cursor-pointer,#atrakBrandCursor.is-scroll-down .atrak-cursor-pointer,#atrakBrandCursor.is-scroll-up .atrak-cursor-orbit,#atrakBrandCursor.is-scroll-down .atrak-cursor-orbit,#atrakBrandCursor.is-scroll-up .atrak-cursor-brand,#atrakBrandCursor.is-scroll-down .atrak-cursor-brand{opacity:0!important}
+  #atrakBrandCursor.is-scroll-up .atrak-cursor-scroll,#atrakBrandCursor.is-scroll-down .atrak-cursor-scroll{opacity:1!important;transform:scale(1)!important}
+  #atrakBrandCursor.is-scroll-down .atrak-cursor-scroll-wheel{animation:atrakCursorScrollDown .38s ease-in-out infinite alternate!important}
+  #atrakBrandCursor.is-scroll-up .atrak-cursor-scroll-wheel{animation:atrakCursorScrollUp .38s ease-in-out infinite alternate!important}
+  html.atrak-brand-cursor-text #atrakBrandCursor{opacity:0!important;visibility:hidden!important}
 }
-@keyframes atrakCursorOrbit {
-  from { transform:rotate(0deg); }
-  to { transform:rotate(360deg); }
-}
-@media (prefers-reduced-motion:reduce) {
-  #atrakBrandCursor .atrak-cursor-orbit { animation:none!important; }
-  #atrakBrandCursor svg { transition:none!important; }
-}
+@keyframes atrakCursorClick{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+@keyframes atrakCursorScrollDown{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@keyframes atrakCursorScrollUp{from{transform:translateY(4px)}to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#atrakBrandCursor *{animation:none!important;transition:none!important}}
 </style>
 <script id="atrak-brand-cursor-runtime-v1">
 (function(){
   'use strict';
-  var finePointer=window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if(!finePointer || !document.body || document.getElementById('atrakBrandCursor')) return;
-
-  var root=document.documentElement;
-  var cursor=document.createElement('div');
-  cursor.id='atrakBrandCursor';
-  cursor.setAttribute('aria-hidden','true');
+  var finePointer=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(!finePointer||!document.body||document.getElementById('atrakBrandCursor'))return;
+  var root=document.documentElement,cursor=document.createElement('div');
+  cursor.id='atrakBrandCursor';cursor.setAttribute('aria-hidden','true');
   cursor.innerHTML=
-    '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">'+
+    '<svg viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">'+
       '<defs>'+
-        '<linearGradient id="atrakCursorPinkFill" x1="0" y1="0" x2="1" y2="1">'+
-          '<stop offset="0" stop-color="#ffb6f0" stop-opacity=".90"/>'+
-          '<stop offset=".48" stop-color="#d72cba" stop-opacity=".82"/>'+
-          '<stop offset="1" stop-color="#5c207e" stop-opacity=".96"/>'+
-        '</linearGradient>'+
-        '<linearGradient id="atrakCursorPinkStroke" x1="0" y1="0" x2="1" y2="1">'+
-          '<stop offset="0" stop-color="#fff0fc"/>'+
-          '<stop offset=".42" stop-color="#ff62dc"/>'+
-          '<stop offset="1" stop-color="#d52bff"/>'+
-        '</linearGradient>'+
+        '<linearGradient id="atrakCursorPinkFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0f4"/><stop offset=".5" stop-color="#ed4acb"/><stop offset="1" stop-color="#8d27a6"/></linearGradient>'+
+        '<linearGradient id="atrakCursorPinkStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4fd"/><stop offset=".55" stop-color="#ff65da"/><stop offset="1" stop-color="#d52bff"/></linearGradient>'+
       '</defs>'+
-      '<g class="atrak-cursor-orbit">'+
-        '<ellipse cx="53" cy="49" rx="38" ry="20" transform="rotate(-29 53 49)"/>'+
-        '<ellipse class="orbit-highlight" cx="53" cy="49" rx="38" ry="20" transform="rotate(-29 53 49)"/>'+
-        '<circle class="orbit-star" cx="83" cy="32" r="2.4"/>'+
-      '</g>'+
-      '<path class="atrak-cursor-pointer" d="M3 2 L70 39 L47 44 L59 68 L48 74 L35 50 L15 69 Z"/>'+
-      '<path class="atrak-cursor-pointer-inner" d="M8 9 L61 38 L43 42"/>'+
-      '<circle class="atrak-cursor-logo-disc" cx="52" cy="48" r="11.5"/>'+
-      '<image class="atrak-cursor-logo" href="assets/images/atrak-school-logo.webp" x="44.5" y="40.5" width="15" height="15" preserveAspectRatio="xMidYMid meet"/>'+
-      '<circle cx="52" cy="48" r="14.2" fill="none" stroke="rgba(255,151,232,.50)" stroke-width=".8"/>'+
+      '<g class="atrak-cursor-orbit"><ellipse cx="31" cy="28.5" rx="19" ry="10" transform="rotate(-29 31 28.5)"/><ellipse class="orbit-highlight" cx="31" cy="28.5" rx="19" ry="10" transform="rotate(-29 31 28.5)"/><circle class="orbit-star" cx="46" cy="20" r="1.45"/></g>'+
+      '<g class="atrak-cursor-pointer"><path class="atrak-cursor-pointer-shape" d="M2 2 L36 21 L24 25 L31 38 L25 41 L18 28 L8 37 Z"/><path class="atrak-cursor-pointer-inner" d="M5.5 6 L30.5 20.5 L22.2 23.6"/></g>'+
+      '<g class="atrak-cursor-brand"><circle class="atrak-cursor-logo-disc" cx="31" cy="28.5" r="5.5"/><image class="atrak-cursor-logo" href="assets/images/atrak-school-logo.webp" x="27.5" y="25" width="7" height="7" preserveAspectRatio="xMidYMid meet"/></g>'+
+      '<g class="atrak-cursor-hover-ring"><circle cx="31" cy="28.5" r="10.2"/><path d="M31 14.5 V17 M31 40 V42.5 M17 28.5 H19.5 M42.5 28.5 H45"/></g>'+
+      '<circle class="atrak-cursor-click-ripple" cx="31" cy="28.5" r="8" fill="none" stroke="#fff0fc" stroke-width="1.2"/>'+
+      '<g class="atrak-cursor-scroll"><rect class="atrak-cursor-scroll-shell" x="21.5" y="8" width="19" height="37" rx="9.5"/><path class="atrak-cursor-scroll-arrow" d="M31 13 L27.8 16.2 M31 13 L34.2 16.2 M27.8 37 L31 40.2 L34.2 37"/><rect class="atrak-cursor-scroll-wheel" x="29.3" y="21" width="3.4" height="7" rx="1.7"/></g>'+
     '</svg>';
-
-  document.body.appendChild(cursor);
-  root.classList.add('atrak-brand-cursor-enabled');
-
-  var frame=0, visible=false, pressed=false, lastTime=0;
-  var targetX=-120, targetY=-120, currentX=-120, currentY=-120;
-  var interactiveSelector='a,button,[role="button"],[role="link"],summary,label,select,input[type="button"],input[type="submit"],input[type="reset"],.nav-social-link,.atrak-second-nav-item';
-  var textSelector='textarea,input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),[contenteditable="true"]';
-
-  function getElement(target){
-    if(!target) return null;
-    return target.nodeType===1?target:target.parentElement;
+  document.body.appendChild(cursor);root.classList.add('atrak-brand-cursor-enabled');
+  var frame=0,visible=false,pressed=false,lastTime=0,targetX=-100,targetY=-100,currentX=-100,currentY=-100,scrollTimer=0;
+  var interactiveSelector='a[href],button:not([disabled]),[role="button"],[role="link"],summary,label,select,input[type="button"],input[type="submit"],input[type="reset"],input[type="range"],.nav-social-link,.atrak-second-nav-item,[data-cursor="interactive"]';
+  var textSelector='textarea,input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),[contenteditable="true"]';
+  function elementOf(target){if(!target)return null;return target.nodeType===1?target:target.parentElement}
+  function updateContext(target){
+    var node=elementOf(target),textEntry=!!(node&&node.closest&&node.closest(textSelector)),interactive=!!(node&&node.closest&&node.closest(interactiveSelector));
+    root.classList.toggle('atrak-brand-cursor-text',textEntry);cursor.classList.toggle('is-hover',interactive&&!textEntry);
   }
-  function updateState(target){
-    var node=getElement(target);
-    var textEntry=!!(node&&node.closest&&node.closest(textSelector));
-    var interactive=!!(node&&node.closest&&node.closest(interactiveSelector));
-    root.classList.toggle('atrak-brand-cursor-text',textEntry);
-    cursor.classList.toggle('is-hover',interactive&&!textEntry);
-  }
+  function scheduleRender(){if(!frame)frame=requestAnimationFrame(render)}
   function render(timestamp){
-    frame=0;
-    var dt=lastTime?Math.min(timestamp-lastTime,32):16.7;
-    lastTime=timestamp;
-    /* Time-based easing keeps the trail consistent on 60 Hz and high-refresh displays. */
-    var ease=1-Math.exp(-dt/15);
-    currentX+=(targetX-currentX)*ease;
-    currentY+=(targetY-currentY)*ease;
+    frame=0;var dt=lastTime?Math.min(timestamp-lastTime,40):16.7;lastTime=timestamp;
+    var ease=1-Math.exp(-dt/6.5);currentX+=(targetX-currentX)*ease;currentY+=(targetY-currentY)*ease;
     cursor.style.transform='translate3d('+currentX.toFixed(2)+'px,'+currentY.toFixed(2)+'px,0)';
-    var dx=targetX-currentX, dy=targetY-currentY;
-    if(dx*dx+dy*dy>0.04){
-      frame=requestAnimationFrame(render);
-    }else{
-      currentX=targetX;
-      currentY=targetY;
-      cursor.style.transform='translate3d('+targetX+'px,'+targetY+'px,0)';
-      lastTime=0;
-    }
+    var dx=targetX-currentX,dy=targetY-currentY;
+    if(dx*dx+dy*dy>.12){frame=requestAnimationFrame(render)}
+    else{currentX=targetX;currentY=targetY;cursor.style.transform='translate3d('+targetX+'px,'+targetY+'px,0)';lastTime=0}
+  }
+  function setPosition(x,y){
+    if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    targetX=x;targetY=y;
+    if(!visible){visible=true;currentX=x;currentY=y;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';cursor.classList.add('is-visible')}
+    scheduleRender();
   }
   function onMove(event){
-    if(event.pointerType && event.pointerType!=='mouse' && event.pointerType!=='pen') return;
-    targetX=event.clientX;
-    targetY=event.clientY;
-    if(!visible){
-      visible=true;
-      currentX=targetX;
-      currentY=targetY;
-      cursor.style.transform='translate3d('+targetX+'px,'+targetY+'px,0)';
-      cursor.classList.add('is-visible');
-    }
-    updateState(event.target);
-    if(!frame) frame=requestAnimationFrame(render);
+    if(event.pointerType&&event.pointerType!=='mouse'&&event.pointerType!=='pen')return;
+    setPosition(event.clientX,event.clientY);updateContext(event.target);
   }
-  function onDown(event){
-    if(event.pointerType && event.pointerType!=='mouse' && event.pointerType!=='pen') return;
-    pressed=true;
-    cursor.classList.add('is-down');
+  function showScroll(direction,event){
+    if(event&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)&&(event.clientX!==0||event.clientY!==0)){setPosition(event.clientX,event.clientY);updateContext(event.target)}
+    cursor.classList.remove('is-scroll-up','is-scroll-down');cursor.classList.add(direction==='up'?'is-scroll-up':'is-scroll-down');
+    if(scrollTimer)clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(function(){cursor.classList.remove('is-scroll-up','is-scroll-down');scrollTimer=0},480);
   }
-  function onUp(){
-    if(!pressed) return;
-    pressed=false;
-    cursor.classList.remove('is-down');
-  }
+  function onWheel(event){showScroll(event.deltaY<0?'up':'down',event)}
+  function onDown(event){if(event.pointerType&&event.pointerType!=='mouse'&&event.pointerType!=='pen')return;pressed=true;cursor.classList.add('is-down')}
+  function onUp(){if(!pressed)return;pressed=false;cursor.classList.remove('is-down')}
   function onLeave(){
-    visible=false;
-    cursor.classList.remove('is-visible','is-hover','is-down');
-    root.classList.remove('atrak-brand-cursor-text');
-    if(frame){ cancelAnimationFrame(frame); frame=0; }
-    lastTime=0;
+    visible=false;cursor.classList.remove('is-visible','is-hover','is-down','is-scroll-up','is-scroll-down');root.classList.remove('atrak-brand-cursor-text');
+    if(frame){cancelAnimationFrame(frame);frame=0}if(scrollTimer){clearTimeout(scrollTimer);scrollTimer=0}lastTime=0;
   }
   document.addEventListener('pointermove',onMove,{passive:true});
   document.addEventListener('pointerdown',onDown,{passive:true});
   document.addEventListener('pointerup',onUp,{passive:true});
   document.addEventListener('pointercancel',onUp,{passive:true});
+  document.addEventListener('wheel',onWheel,{passive:true});
   document.documentElement.addEventListener('pointerleave',onLeave,{passive:true});
   window.addEventListener('blur',onLeave,{passive:true});
 })();
