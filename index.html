@@ -4716,6 +4716,163 @@ html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-box{
   html body:has(#atrakHero)>#mainAppContent #atrakHero{min-height:760px!important}
   html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{min-height:330px!important;padding-top:12px!important}
 }
+
+
+/* =========================================================
+   ATRAК FINAL STRUCTURE: HERO -> STICKY ROUNDED NAV -> DOCK
+   The third navigation is a following sibling, never a hero child.
+   ========================================================= */
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:12px!important;
+  inset-block-start:12px!important;
+  z-index:8500!important;
+  display:grid!important;
+  grid-template-columns:76px minmax(0,1fr) 112px!important;
+  grid-template-areas:"history route actions"!important;
+  align-items:center!important;
+  gap:clamp(8px,1.2vw,16px)!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:56px!important;
+  height:56px!important;
+  max-height:64px!important;
+  margin:20px auto 18px!important;
+  padding:6px clamp(12px,2vw,24px)!important;
+  border:1px solid rgba(159,181,232,.18)!important;
+  border-radius:18px!important;
+  outline:0!important;
+  background:linear-gradient(145deg,rgba(20,31,55,.91),rgba(12,20,39,.88))!important;
+  background-color:rgba(15,24,44,.90)!important;
+  box-shadow:0 12px 30px rgba(5,10,24,.20),inset 0 1px 0 rgba(255,255,255,.075)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.2)!important;
+  backdrop-filter:blur(20px) saturate(1.2)!important;
+  transform:none!important;
+  translate:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  overflow:visible!important;
+  transition:background .24s ease,border-color .24s ease,box-shadow .24s ease!important;
+  will-change:box-shadow!important;
+}
+html body.atrak-h3-stuck:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  top:12px!important;
+  background:linear-gradient(145deg,rgba(14,23,43,.96),rgba(9,16,32,.94))!important;
+  border-color:rgba(165,190,245,.24)!important;
+  box-shadow:0 16px 36px rgba(4,8,20,.27),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar::before,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar::after{content:none!important;display:none!important}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.nav-history-controls{
+  grid-area:history!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:5px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.atrak-history-area{
+  grid-area:route!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;
+  margin:0!important;padding:0 10px!important;overflow:hidden!important;
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(186,203,245,.09)!important;
+  border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar #atrakHistoryRail,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .atrak-history-rail{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex-flow:row nowrap!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;
+  margin:0!important;padding:0!important;gap:8px!important;overflow:hidden!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumbs,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar #breadcrumbTrail,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumb-item,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-school-title{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumbs,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumb-item{color:rgba(234,240,255,.86)!important}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.compact-nav-left{
+  grid-area:actions!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:9px!important;width:112px!important;min-width:112px!important;max-width:112px!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .nav-arrow-btn,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-theme-toggle,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-button,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .atrak-notification-trigger{
+  color:rgba(236,242,255,.9)!important;background:transparent!important;border:0!important;border-radius:50%!important;
+  box-shadow:none!important;outline:0!important;transition:color .2s ease,background .2s ease,transform .2s ease!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .nav-arrow-btn:hover,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-theme-toggle:hover,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-button:hover,
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .atrak-notification-trigger:hover{
+  color:#fff!important;background:rgba(151,174,231,.14)!important;transform:translateY(-2px)!important;
+}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,244,255,.94))!important;
+  background-color:rgba(247,250,255,.96)!important;
+  border-color:rgba(112,137,191,.22)!important;
+  box-shadow:0 12px 28px rgba(69,86,134,.12),inset 0 1px 0 #fff!important;
+}
+html body[data-theme="light"].atrak-h3-stuck:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,244,255,.97))!important;
+  border-color:rgba(104,132,190,.28)!important;
+  box-shadow:0 15px 34px rgba(69,86,134,.16),inset 0 1px 0 #fff!important;
+}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumbs,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .breadcrumb-item{color:#4e6082!important}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.atrak-history-area{
+  background:rgba(255,255,255,.63)!important;border-color:rgba(118,142,193,.16)!important;
+  box-shadow:inset 0 1px 0 #fff!important;
+}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .nav-arrow-btn,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-theme-toggle,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-button,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .atrak-notification-trigger{color:#4f6387!important}
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .nav-arrow-btn:hover,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .compact-theme-toggle:hover,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-button:hover,
+html body[data-theme="light"]:has(#atrakHero)>#mainAppContent>#pageNavigationBar .atrak-notification-trigger:hover{
+  color:#334e7c!important;background:rgba(91,119,177,.10)!important;
+}
+html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar .site-search-box{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+
+/* Keep the rail sticky through the content after the hero, not inside it. */
+html body:has(#atrakHero)>#mainAppContent>#atrakHero+#pageNavigationBar{scroll-margin-top:12px!important}
+
+/* Lift the first header row, but retain a deliberate breathing margin. */
+@media(min-width:761px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack{
+    position:relative!important;top:-54px!important;margin-bottom:-54px!important;padding-top:14px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>header.top-navbar{
+    margin-top:0!important;padding-top:8px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#atrakSecondNavbar{margin-top:0!important}
+}
+@media(max-width:760px){
+  html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar{
+    grid-template-columns:58px minmax(0,1fr) 100px!important;
+    grid-template-areas:"history route actions"!important;
+    width:100%!important;min-height:54px!important;height:54px!important;max-height:60px!important;
+    margin:16px auto 16px!important;padding:5px 8px!important;border-radius:16px!important;gap:5px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.nav-history-controls{
+    width:58px!important;min-width:58px!important;max-width:58px!important;gap:3px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent>#pageNavigationBar>.compact-nav-left{
+    width:100px!important;min-width:100px!important;max-width:100px!important;gap:4px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack{
+    position:relative!important;top:-18px!important;margin-bottom:-18px!important;padding-top:10px!important;
+  }
+}
 </style>
 
 
@@ -4745,6 +4902,19 @@ function move(key,node,target){
  }
  if(node.parentNode!==target)target.appendChild(node);
 }
+
+function moveAfter(key,node,target,after){
+ if(!node||!target||!after||after.parentNode!==target)return;
+ if(!markers[key]&&node.parentNode){
+  markers[key]=document.createComment('atrak-origin-'+key);
+  node.parentNode.insertBefore(markers[key],node);
+ }
+ var next=after.nextSibling;
+ if(node.parentNode!==target||node.previousElementSibling!==after){
+  target.insertBefore(node,next);
+ }
+}
+
 function moveBefore(key,node,target,before){
  if(!node||!target||!before)return;
  if(!markers[key]&&node.parentNode){
@@ -4792,7 +4962,10 @@ function makeDock(hero){
     '</div>'+
    '</div>';
  }
- if(hero&&hero.parentNode&&dock.previousElementSibling!==hero)hero.parentNode.insertBefore(dock,hero.nextSibling);
+ if(hero&&hero.parentNode){
+  var after=refs.pageNav&&refs.pageNav.parentNode===hero.parentNode&&refs.pageNav.previousElementSibling===hero?refs.pageNav:hero;
+  if(dock.previousElementSibling!==after)hero.parentNode.insertBefore(dock,after.nextSibling);
+ }
  if(!dock.dataset.atrakObserved){
   dock.dataset.atrakObserved='1';
   if('IntersectionObserver' in window){
@@ -4841,7 +5014,7 @@ function mount(hero){
  move('header',refs.header,stack);
  move('secondNav',refs.secondNav,stack);
  var main=hero.closest('#mainAppContent');
- moveBefore('pageNav',refs.pageNav,main,hero);
+ moveAfter('pageNav',refs.pageNav,main,hero);
  if(refs.header)refs.header.style.removeProperty('display');
  var d=makeDock(hero);
  move('social',refs.social,d.querySelector('.atrak-posthero-social-mount'));
@@ -4871,12 +5044,14 @@ function syncUtilityReveal(hero){
 
 function syncStickyNavigation(hero){
  if(!document.body)return;
- if(!hero||!refs.pageNav){document.body.classList.remove('atrak-h3-stuck');return;}
- var stack=hero.querySelector(':scope > .atrak-hero-top-stack');
- var offset=stack?Math.ceil(stack.getBoundingClientRect().height||0):132;
- refs.pageNav.style.setProperty('--atrak-h3-initial-offset',Math.max(96,offset)+'px');
- document.body.classList.toggle('atrak-h3-stuck',(window.scrollY||window.pageYOffset||0)>=Math.max(96,offset-4));
+ if(!hero||!refs.pageNav||!refs.pageNav.isConnected){
+  document.body.classList.remove('atrak-h3-stuck');
+  return;
+ }
+ var railTop=refs.pageNav.getBoundingClientRect().top;
+ document.body.classList.toggle('atrak-h3-stuck',railTop<=14);
 }
+
 var utilityRevealFrame=0;
 function queueUtilityReveal(){
  if(utilityRevealFrame)return;
