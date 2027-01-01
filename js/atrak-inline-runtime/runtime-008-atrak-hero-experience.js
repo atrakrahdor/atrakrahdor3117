@@ -115,7 +115,7 @@
             : (lightMode ? .45 + rand()*.48 : .49 + rand()*.49);
         var thickness = core ? .10 : diffuse ? (.10 + radius*.11) : (.075 + radius*.16);
         return {
-          r: radius, a: angle, arm: arm,
+          r: radius, a: angle, ca: Math.cos(angle), sa: Math.sin(angle), arm: arm,
           y: gauss(rand) * (core ? .016 + radius*.018 : diffuse ? .022 + radius*.018 : .012 + radius*.021),
           z: gauss(rand) * thickness,
           size: size, alpha: alpha, color: color, phase: rand() * Math.PI * 2,
@@ -208,9 +208,19 @@
     }
 
     /* Cursor wake: a compact, direction-led eddy trails the pointer instead of forming a radial force ring. */
-    function flowPoint(state, point, dt, maxFlow, time) {
-      var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
+    function flowPoint(state, point, dt, maxFlow, time, motion) {
+      motion = motion || 0;
       var targetX = 0, targetY = 0;
+
+      /* Most frames have no active cursor wake. In that case, skip the spring
+         math for every star; settle only sub-pixel residuals that cannot be seen. */
+      if (motion <= .006 && pointer.wakeSegments.length === 0) {
+        if (Math.abs(state.flowX) < .01 && Math.abs(state.flowY) < .01 &&
+            Math.abs(state.flowVX) < .05 && Math.abs(state.flowVY) < .05) {
+          state.flowX = state.flowY = state.flowVX = state.flowVY = 0;
+          return point;
+        }
+      }
       var blendedX = 0, blendedY = 0, totalWeight = 0;
 
       /* Feathered path wake: each recent mouse stroke casts a soft, Gaussian-like shadow.
@@ -316,11 +326,23 @@
       locateCenter(); buildField(); render(performance.now(), 1/60);
     }
 
+    var cachedProjectSpin = NaN, cachedProjectCos = 1, cachedProjectSin = 0;
+    var cachedProjectPitch = NaN, cachedProjectCosPitch = 1, cachedProjectSinPitch = 0;
     function project(x, y, z, spin) {
-      var c = Math.cos(spin), s = Math.sin(spin);
-      var X = x*c - z*s, Z = x*s + z*c;
-      var cp = Math.cos(pointer.pitch), sp = Math.sin(pointer.pitch);
-      var Y = y*cp - Z*sp; Z = y*sp + Z*cp;
+      if (spin !== cachedProjectSpin) {
+        cachedProjectSpin = spin;
+        cachedProjectCos = Math.cos(spin);
+        cachedProjectSin = Math.sin(spin);
+      }
+      if (pointer.pitch !== cachedProjectPitch) {
+        cachedProjectPitch = pointer.pitch;
+        cachedProjectCosPitch = Math.cos(pointer.pitch);
+        cachedProjectSinPitch = Math.sin(pointer.pitch);
+      }
+      var X = x*cachedProjectCos - z*cachedProjectSin;
+      var Z = x*cachedProjectSin + z*cachedProjectCos;
+      var Y = y*cachedProjectCosPitch - Z*cachedProjectSinPitch;
+      Z = y*cachedProjectSinPitch + Z*cachedProjectCosPitch;
       var perspective = 1 / Math.max(.55, 1 + Z*.44);
       var px = center.x + X * center.rx * perspective + pointer.yaw * 5 * (1-Z);
       var py = center.y + Y * center.ry * perspective + pointer.pitch * 4 * (1-Z);
@@ -404,12 +426,12 @@
       pctx.beginPath(); pctx.moveTo(x-r*4.5,y); pctx.lineTo(x+r*4.5,y); pctx.moveTo(x,y-r*4.5); pctx.lineTo(x,y+r*4.5); pctx.stroke(); pctx.globalAlpha=1;
     }
 
-    function drawParticles(time, dt) {
+    function drawParticles(time, dt, frameMotion) {
       pctx.clearRect(0,0,W,H);
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?21:33,time);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?21:33,time,frameMotion);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -418,15 +440,26 @@
 
       /* Keep the phase bounded so the spiral never accumulates huge angles. */
       var spin=((time*.000085)%(Math.PI*2))+pointer.yaw*.3;
+      var spinCos = Math.cos(spin), spinSin = Math.sin(spin);
+      var particleProjectionSpin = spin * .3;
       particles.forEach(function(part){
-        var a=part.a+spin*part.direction;
+        var direction = part.direction;
+        var angleCos, angleSin;
+        if (direction === 1) {
+          angleCos = part.ca*spinCos - part.sa*spinSin;
+          angleSin = part.sa*spinCos + part.ca*spinSin;
+        } else {
+          var angle = part.a + spin*direction;
+          angleCos = Math.cos(angle);
+          angleSin = Math.sin(angle);
+        }
         var radialBreath=Math.sin((time%1000000)*.00042+part.arm*.24+part.r*2.6)*(.008+part.r*.018);
         var orbitRadius=Math.max(.01,part.r+radialBreath);
-        var x=Math.cos(a)*orbitRadius;
-        var y=Math.sin(a)*orbitRadius+part.y*.16;
+        var x=angleCos*orbitRadius;
+        var y=angleSin*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
-        var pos=project(x,y,z,spin*.3);
-        pos=flowPoint(part,pos,dt,W<650?72:(W<1050?114:138),time);
+        var pos=project(x,y,z,particleProjectionSpin);
+        pos=flowPoint(part,pos,dt,W<650?72:(W<1050?114:138),time,frameMotion);
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -495,7 +528,8 @@
       pointer.dirY=pointer.tdirY;
       var directionLength=Math.max(.001,Math.sqrt(pointer.dirX*pointer.dirX+pointer.dirY*pointer.dirY));
       pointer.dirX/=directionLength;pointer.dirY/=directionLength;
-      drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
+      var frameMotion = Math.max(0,Math.min(1,pointer.motion))*pointer.power;
+      drawSky(time); drawNebula(time%1000000); drawParticles(time,dt,frameMotion);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
       hero.style.setProperty('--galaxy-y',(pointer.y-.5).toFixed(3));
       hero.style.setProperty('--galaxy-shift-x',((pointer.x-.5)*8).toFixed(2)+'px');
