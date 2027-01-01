@@ -214,7 +214,7 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
 <link rel="stylesheet" href="assets/css/atrak-news-intelligence.css?v=atrak-news-official-image-recovery-20261229-1"/>
 <link rel="stylesheet" href="css/atrak-news-fallback.css?v=news-fallback-20270101-1"/>
 <link rel="stylesheet" href="css/atrak-site-guide.css?v=guide-sidebar-sticky-20270101-1"/>
-<link rel="stylesheet" href="assets/css/atrak-galaxy-hero.css?v=atrak-galaxy-unified-20270101-1"/>
+<link rel="stylesheet" href="assets/css/atrak-galaxy-hero.css?v=atrak-fullbleed-final-20270101-2"/>
 </head>
 <body data-theme="light">
 <a class="atrak-skip-link" href="#mainAppContent">رفتن به محتوای اصلی</a>
@@ -1004,7 +1004,7 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
 <script data-atrak-runtime="005" data-inlined-from="js/atrak-site-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js" defer src="js/atrak-inline-runtime/runtime-005-atrak-site-motion.js?site-guide-blur-fix-20270101-1"></script>
 <script data-atrak-runtime="006" data-inlined-from="js/atrak-mobile-menu.js" data-standalone-source="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js" defer src="js/atrak-inline-runtime/runtime-006-atrak-mobile-menu.js"></script>
 <script data-atrak-runtime="007" data-inlined-from="js/atrak-feedback.js" data-standalone-source="js/atrak-inline-runtime/runtime-007-atrak-feedback.js" defer src="js/atrak-inline-runtime/runtime-007-atrak-feedback.js"></script>
-<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-galaxy-unified-20270101-1"></script>
+<script data-atrak-runtime="008" data-inlined-from="js/atrak-hero-experience.js" data-standalone-source="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js" defer src="js/atrak-inline-runtime/runtime-008-atrak-hero-experience.js?v=atrak-fullbleed-final-20270101-2"></script>
 <script data-atrak-runtime="009" data-inlined-from="js/atrak-study-mode.js" data-standalone-source="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js" defer src="js/atrak-inline-runtime/runtime-009-atrak-study-mode.js"></script>
 <script data-atrak-runtime="010" data-inlined-from="js/atrak-v101-paper-motion.js" data-standalone-source="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js" defer src="js/atrak-inline-runtime/runtime-010-atrak-v101-paper-motion.js"></script>
 <script data-atrak-runtime="011" data-inlined-from="js/atrak-v97-nav-links.js" data-standalone-source="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js" defer src="js/atrak-inline-runtime/runtime-011-atrak-v97-nav-links.js"></script>
@@ -1229,5 +1229,227 @@ html::-moz-selection, html *::-moz-selection, body::-moz-selection, body *::-moz
 <script defer src="js/atrak-news-image-fallback.js?v=news-fallback-20270101-1"></script>
 <link rel="stylesheet" href="css/atrak-school-status.css?v=20270101-4">
 <script defer src="js/atrak-school-status.js?v=20270101-3"></script>
+
+<style id="atrak-international-shell-final-20270101">
+
+/* FINAL Atrak seamless site shell: loaded after every external stylesheet. */
+:root{--atrak-shell-dark:linear-gradient(108deg,#07101f 0%,#10172b 50%,#0a1425 100%);--atrak-shell-light:linear-gradient(108deg,#f8f8ff 0%,#f3f1fb 52%,#f6f8ff 100%)}
+html,body{
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  overflow-x:clip!important;
+}
+body{background:var(--atrak-shell-light)!important}
+body > .top-navbar,
+body > #atrakSecondNavbar,
+body > #pageNavigationBar{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100vw!important;max-width:none!important;min-width:0!important;
+  margin:0 calc(50% - 50vw)!important;
+  border-inline:0!important;border-top:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  background:var(--atrak-shell-dark)!important;
+}
+body > .top-navbar{
+  position:relative!important;top:auto!important;
+  min-height:72px!important;height:auto!important;max-height:none!important;
+  padding:7px clamp(14px,3vw,52px)!important;
+  border-bottom:1px solid rgba(190,204,255,.10)!important;
+  color:#f4f4ff!important;z-index:1100!important;
+}
+body > .top-navbar .brand-title,
+body > .top-navbar .brand-sub,
+body > .top-navbar .phone-contact,
+body > .top-navbar .nav-social-link,
+body > .top-navbar .theme-toggle-btn,
+body > .top-navbar .admin-quick-btn,
+body > .top-navbar .student-login-btn{color:#f4f4ff!important}
+body > #atrakSecondNavbar{
+  position:relative!important;top:auto!important;
+  min-height:54px!important;height:auto!important;
+  padding:0!important;overflow:visible!important;
+  border-bottom:1px solid rgba(190,204,255,.10)!important;
+  z-index:1050!important;
+}
+body > #atrakSecondNavbar .atrak-second-navbar-inner{
+  box-sizing:border-box!important;width:100%!important;max-width:1600px!important;
+  min-height:54px!important;height:auto!important;margin:0 auto!important;
+  padding:5px clamp(12px,3vw,48px)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+body > #atrakSecondNavbar .atrak-second-nav-item{
+  color:#eff0ff!important;border-radius:10px!important;
+}
+body > #atrakSecondNavbar .atrak-second-nav-item:hover{
+  color:#fff!important;background:rgba(176,163,255,.14)!important;
+}
+body > #pageNavigationBar{
+  position:relative!important;top:auto!important;
+  min-height:44px!important;height:auto!important;
+  padding:4px clamp(12px,3vw,48px)!important;
+  border-bottom:1px solid rgba(190,204,255,.10)!important;
+  color:#e3e8fa!important;z-index:1000!important;
+}
+body > #pageNavigationBar .breadcrumbs,
+body > #pageNavigationBar .breadcrumb-item,
+body > #pageNavigationBar .compact-school-title{color:#dbe2fa!important}
+body > #pageNavigationBar .nav-arrow-btn{
+  color:#f3f4ff!important;background:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(195,205,255,.16)!important;box-shadow:none!important;
+}
+body > #mainAppContent,
+body > main#mainAppContent{
+  display:block!important;position:relative!important;
+  box-sizing:border-box!important;
+  width:100vw!important;max-width:none!important;min-width:0!important;
+  margin:0 calc(50% - 50vw)!important;padding:0!important;
+  overflow:visible!important;
+}
+body > #mainAppContent #atrakHero,
+body > main#mainAppContent #atrakHero{
+  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;max-height:none!important;
+  min-height:max(620px,calc(100svh - 170px))!important;
+  margin:0!important;padding:clamp(26px,4vh,54px) clamp(18px,5.5vw,92px) 28px!important;
+  border:0!important;border-inline:0!important;border-top:0!important;
+  border-radius:0!important;overflow:hidden!important;isolation:isolate!important;
+  color:#f4f6ff!important;background:var(--atrak-shell-dark)!important;
+  box-shadow:none!important;
+}
+body > #mainAppContent #atrakHero .atrak-hero-content,
+body > #mainAppContent #atrakHero .atrak-hero-stats{
+  position:relative!important;z-index:4!important;
+  width:100%!important;max-width:1500px!important;margin-inline:auto!important;
+}
+body > #mainAppContent #atrakHero .atrak-hero-content{flex:1 1 auto!important}
+body > #mainAppContent #atrakHero .atrak-hero-copy,
+body > #mainAppContent #atrakHero #atrakHeroTitle{color:#f3f6ff!important}
+body > #mainAppContent #atrakHero .atrak-hero-lead,
+body > #mainAppContent #atrakHero .atrak-hero-trust-row,
+body > #mainAppContent #atrakHero .atrak-hero-trust-row span{color:rgba(224,234,250,.86)!important}
+body > #mainAppContent #atrakHero .atrak-hero-ambient{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+body > #mainAppContent #atrakHero .atrak-galaxy-canvas{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;pointer-events:none!important;
+}
+body[data-theme="dark"]{background:#070c19!important}
+body[data-theme="dark"] > .top-navbar,
+body[data-theme="dark"] > #atrakSecondNavbar,
+body[data-theme="dark"] > #pageNavigationBar,
+body[data-theme="dark"] > #mainAppContent #atrakHero{background:var(--atrak-shell-dark)!important}
+body[data-theme="light"]{background:#f6f7fd!important}
+body[data-theme="light"] > .top-navbar,
+body[data-theme="light"] > #atrakSecondNavbar,
+body[data-theme="light"] > #pageNavigationBar,
+body[data-theme="light"] > #mainAppContent #atrakHero{
+  background:var(--atrak-shell-light)!important;
+  border-color:rgba(131,139,190,.18)!important;
+}
+body[data-theme="light"] > .top-navbar .brand-title,
+body[data-theme="light"] > .top-navbar .brand-sub,
+body[data-theme="light"] > .top-navbar .phone-contact,
+body[data-theme="light"] > .top-navbar .nav-social-link,
+body[data-theme="light"] > .top-navbar .theme-toggle-btn,
+body[data-theme="light"] > .top-navbar .admin-quick-btn,
+body[data-theme="light"] > .top-navbar .student-login-btn{color:#514269!important}
+body[data-theme="light"] > #atrakSecondNavbar .atrak-second-nav-item{color:#50456b!important}
+body[data-theme="light"] > #atrakSecondNavbar .atrak-second-nav-item:hover{background:rgba(142,115,195,.12)!important;color:#704d9b!important}
+body[data-theme="light"] > #pageNavigationBar{color:#4c4d70!important}
+body[data-theme="light"] > #pageNavigationBar .breadcrumbs,
+body[data-theme="light"] > #pageNavigationBar .breadcrumb-item,
+body[data-theme="light"] > #pageNavigationBar .compact-school-title{color:#5d6081!important}
+body[data-theme="light"] > #pageNavigationBar .nav-arrow-btn{color:#65558c!important;background:rgba(255,255,255,.76)!important;border-color:rgba(136,129,188,.23)!important}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-copy,
+body[data-theme="light"] > #mainAppContent #atrakHero #atrakHeroTitle{color:#293653!important;text-shadow:none!important}
+body[data-theme="light"] > #mainAppContent #atrakHero #atrakHeroTitle span{
+  background:linear-gradient(105deg,#664ba6 0%,#a34e9c 56%,#5d76bd 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-lead,
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-trust-row,
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-trust-row span{color:#596785!important}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-eyebrow,
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-quality-note{
+  color:#4d4d70!important;background:rgba(255,255,255,.78)!important;
+  border-color:rgba(135,144,196,.22)!important;box-shadow:0 8px 22px rgba(90,100,155,.06)!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-primary{
+  color:#fff!important;background:linear-gradient(110deg,#7654bb,#a84fa8 58%,#c75e9c)!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-secondary{
+  color:#554774!important;background:rgba(255,255,255,.82)!important;border-color:rgba(139,130,190,.25)!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-galaxy-canvas{
+  mix-blend-mode:multiply!important;opacity:.82!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-hero-emblem-wrap{
+  filter:drop-shadow(0 15px 36px rgba(90,111,190,.20))!important;
+}
+body[data-theme="light"] > #mainAppContent #atrakHero .atrak-emblem-ring{border-color:rgba(113,132,200,.48)!important}
+@media(max-width:700px){
+  body > .top-navbar,body > #atrakSecondNavbar,body > #pageNavigationBar,
+  body > #mainAppContent{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
+  body > .top-navbar{min-height:0!important;padding:8px 10px!important}
+  body > #atrakSecondNavbar{min-height:50px!important}
+  body > #atrakSecondNavbar .atrak-second-navbar-inner{min-height:50px!important;padding:5px 8px!important;justify-content:flex-start!important}
+  body > #pageNavigationBar{min-height:42px!important;padding:4px 9px!important}
+  body > #mainAppContent #atrakHero{min-height:0!important;height:auto!important;padding:22px 15px 20px!important}
+  body > #mainAppContent #atrakHero .atrak-hero-content,
+  body > #mainAppContent #atrakHero .atrak-hero-stats{max-width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body > .top-navbar,body > #atrakSecondNavbar,body > #pageNavigationBar{scroll-behavior:auto!important}
+}
+
+</style>
+<script id="atrak-international-shell-runtime">
+
+(function(){
+  'use strict';
+  function forceFullBleed(){
+    var nodes=[
+      document.querySelector('body > .top-navbar'),
+      document.querySelector('body > #atrakSecondNavbar'),
+      document.querySelector('body > #pageNavigationBar'),
+      document.querySelector('body > #mainAppContent')
+    ];
+    nodes.forEach(function(el){
+      if(!el)return;
+      el.style.setProperty('width','100vw','important');
+      el.style.setProperty('max-width','none','important');
+      el.style.setProperty('margin-left','calc(50% - 50vw)','important');
+      el.style.setProperty('margin-right','calc(50% - 50vw)','important');
+      el.style.setProperty('box-sizing','border-box','important');
+    });
+    var hero=document.querySelector('body > #mainAppContent #atrakHero');
+    if(hero){
+      hero.style.setProperty('width','100%','important');
+      hero.style.setProperty('max-width','none','important');
+      hero.style.setProperty('margin','0','important');
+      hero.style.setProperty('border-radius','0','important');
+      hero.style.setProperty('box-sizing','border-box','important');
+      hero.style.setProperty('overflow','hidden','important');
+    }
+  }
+  forceFullBleed();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',forceFullBleed,{once:true});
+  window.addEventListener('load',forceFullBleed,{once:true});
+  var queued=false;
+  if(window.MutationObserver&&document.body){
+    var observer=new MutationObserver(function(){
+      if(queued)return;queued=true;
+      requestAnimationFrame(function(){queued=false;forceFullBleed();});
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  window.addEventListener('resize',forceFullBleed,{passive:true});
+})();
+
+</script>
 </body>
 </html>
