@@ -2741,6 +2741,110 @@ function generatePageTableOfContents() {
                 <div class="atrak-guide-toc-heading-copy">
                     <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
                     <h2>دسترسی سریع</h2>
+                    <p>برای رفتن به هر قسمت، عنوان آن را انتخاب کن.</p>
+                </div>
+                <div class="atrak-guide-toc-count">
+                    <strong>${toFaDigits(validHeadings.length)}</strong>
+                    <span>بخش راهنما</span>
+                </div>
+            </div>
+            <nav class="atrak-toc-list atrak-guide-toc-grid" aria-label="بخش‌های راهنمای سایت"></nav>
+        `;
+
+        const list = toc.querySelector('.atrak-toc-list');
+        const descriptions = [
+            'مسیر پیشنهادی برای شروع کار با سایت',
+            'آشنایی با منوها و ابزارهای بالای سایت',
+            'شناخت صفحه ورودی و خدمات اصلی',
+            'انتخاب پایه، رشته و مسیر آموزشی',
+            'ورود به فضای اختصاصی یادگیری',
+            'کتابخانه، درس‌ها و منابع کمک‌آموزشی',
+            'شیوه استفاده از آزمون‌ها و تمرین‌ها',
+            'ابزارهای محاسباتی و محیط‌های مجازی',
+            'خبرها، اطلاعیه‌ها و وضعیت فعالیت مدرسه',
+            'طرح‌های عضویت و امکانات حساب',
+            'راه‌های دریافت راهنمایی و پاسخ‌گویی',
+            'صفحات تکمیلی و اطلاعات مدرسه',
+            'ابزارهای ویژه حساب مدیر'
+        ];
+
+        validHeadings.forEach(function (heading, index) {
+            const target = heading.closest('.atrak-guide-start, .atrak-guide-section') || heading;
+            if (!target.id) target.id = 'atrak-guide-section-' + (index + 1);
+
+            const item = document.createElement('a');
+            item.className = 'atrak-toc-item atrak-guide-toc-card';
+            item.href = '#' + target.id;
+            item.setAttribute('data-guide-target', target.id);
+            item.setAttribute('aria-label', 'رفتن به بخش ' + heading.textContent.trim());
+
+            const number = document.createElement('span');
+            number.className = 'atrak-guide-toc-number';
+            number.textContent = toFaDigits(index + 1);
+
+            const copy = document.createElement('span');
+            copy.className = 'atrak-guide-toc-card-copy';
+
+            const title = document.createElement('strong');
+            title.className = 'atrak-guide-toc-card-title';
+            title.textContent = heading.textContent.trim();
+
+            const description = document.createElement('small');
+            description.className = 'atrak-guide-toc-card-description';
+            description.textContent = descriptions[index] || 'مشاهده راهنمای این بخش';
+
+            const arrow = document.createElement('span');
+            arrow.className = 'atrak-guide-toc-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '←';
+
+            copy.appendChild(title);
+            copy.appendChild(description);
+            item.appendChild(number);
+            item.appendChild(copy);
+            item.appendChild(arrow);
+
+            item.addEventListener('click', function (event) {
+                event.preventDefault();
+                const destination = document.getElementById(target.id);
+                if (!destination) return;
+
+                list.querySelectorAll('.atrak-guide-toc-card[aria-current="location"]').forEach(function (active) {
+                    active.removeAttribute('aria-current');
+                });
+                item.setAttribute('aria-current', 'location');
+
+                if (window.AtrakGuideEffects && typeof window.AtrakGuideEffects.navigate === 'function') {
+                    window.AtrakGuideEffects.navigate(item, destination);
+                } else {
+                    try {
+                        destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } catch (error) {
+                        destination.scrollIntoView(true);
+                    }
+                }
+            });
+
+            list.appendChild(item);
+        });
+
+        const layout = container.querySelector('.atrak-site-guide > .atrak-guide-layout');
+        const content = layout && layout.querySelector('.atrak-guide-content');
+        if (layout && content) {
+            layout.insertBefore(toc, content);
+        } else {
+            const hero = container.querySelector('.atrak-site-guide > .atrak-guide-hero');
+            if (hero) hero.insertAdjacentElement('afterend', toc);
+            else container.insertBefore(toc, container.firstChild);
+        }
+        return;
+    }
+
+    toc.innerHTML = `
+            <div class="atrak-guide-toc-header">
+                <div class="atrak-guide-toc-heading-copy">
+                    <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
+                    <h2>دسترسی سریع</h2>
                     <p>برای رفتن به هر قسمت، کارت موردنظر را انتخاب کن.</p>
                 </div>
                 <div class="atrak-guide-toc-count">
@@ -10435,26 +10539,10 @@ views['site-guide'] = `
         <span><i></i> ویژه دانش‌آموزان و خانواده‌ها</span>
       </div>
     </div>
-    <div class="atrak-guide-site-preview" aria-label="پیش‌نمایش زنده وب‌سایت اترک">
-      <div class="atrak-guide-site-preview-window">
-        <div class="atrak-guide-site-preview-browser" aria-hidden="true">
-          <span class="atrak-guide-browser-dots"><i></i><i></i><i></i></span>
-          <span class="atrak-guide-browser-address">atrakrahdor.github.io</span>
-          <span class="atrak-guide-browser-lock">⌑</span>
-        </div>
-        <div class="atrak-guide-live-frame">
-          <iframe
-            src="https://atrakrahdor.github.io/atrakrahdor3117/"
-            title="پیش‌نمایش وب‌سایت مدرسه اترک"
-            loading="lazy"
-            tabindex="-1"
-            aria-hidden="true"
-            referrerpolicy="strict-origin-when-cross-origin"
-            sandbox="allow-scripts allow-same-origin allow-forms"
-          ></iframe>
-        </div>
-      </div>
-      <span class="atrak-guide-site-preview-glint" aria-hidden="true"></span>
+    <div class="atrak-guide-hero-mark" aria-hidden="true">
+      <span class="atrak-guide-orbit orbit-one"></span>
+      <span class="atrak-guide-orbit orbit-two"></span>
+      <span class="atrak-guide-book-mark">?</span>
     </div>
   </header>
 
