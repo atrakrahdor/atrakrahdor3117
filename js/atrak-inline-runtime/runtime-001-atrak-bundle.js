@@ -2668,34 +2668,16 @@ function generatePageTableOfContents() {
 
     const viewKey = state.currentView;
     const excludedViews = [
-        'home',
-        'lms-portal',
-        'lms-theory',
-        'lms-theory-m1',
-        'lms-theory-m2',
-        'lms-kardanesh',
-        'm1-p7',
-        'm1-p8',
-        'm1-p9',
-        'm2-riazi',
-        'm2-tajrobi',
-        'm2-ensani',
-        'm2-p10-riazi',
-        'm2-p11-riazi',
-        'm2-p12-riazi',
-        'm2-p10-tajrobi',
-        'm2-p11-tajrobi',
-        'm2-p12-tajrobi',
-        'm2-p10-ensani',
-        'm2-p11-ensani',
-        'm2-p12-ensani',
-        'content',
-        'questions'
+        'home','lms-portal','lms-theory','lms-theory-m1','lms-theory-m2',
+        'lms-kardanesh','m1-p7','m1-p8','m1-p9','m2-riazi','m2-tajrobi',
+        'm2-ensani','m2-p10-riazi','m2-p11-riazi','m2-p12-riazi',
+        'm2-p10-tajrobi','m2-p11-tajrobi','m2-p12-tajrobi',
+        'm2-p10-ensani','m2-p11-ensani','m2-p12-ensani','content','questions'
     ];
 
     if (excludedViews.includes(viewKey)) return;
     if (viewKey.startsWith('lms-')) return;
-    if (/^m1-p[789]-lesson\d+/.test(viewKey)) return;
+    if (/^m1-p[789]-lesson\\d+/.test(viewKey)) return;
     if (/^m2-/.test(viewKey)) return;
 
     const oldToc = container.querySelector('.atrak-table-of-contents');
@@ -2714,7 +2696,6 @@ function generatePageTableOfContents() {
     const validHeadings = headings.filter(function (heading) {
         return heading.textContent.trim() !== '';
     });
-
     if (validHeadings.length < 2) return;
 
     if (!isGuidePage) {
@@ -2723,7 +2704,7 @@ function generatePageTableOfContents() {
         });
     }
 
-    const toc = document.createElement(isGuidePage ? 'section' : 'aside');
+    const toc = document.createElement(isGuidePage ? 'aside' : 'aside');
     toc.className = isGuidePage
         ? 'atrak-table-of-contents atrak-guide-toc'
         : 'atrak-table-of-contents';
@@ -2829,100 +2810,13 @@ function generatePageTableOfContents() {
         });
 
         const layout = container.querySelector('.atrak-site-guide > .atrak-guide-layout');
-        const content = layout && layout.querySelector('.atrak-guide-content');
-        if (layout && content) {
-            layout.insertBefore(toc, content);
+        const guideContent = layout && layout.querySelector('.atrak-guide-content');
+        if (layout && guideContent) {
+            layout.insertBefore(toc, guideContent);
         } else {
             const hero = container.querySelector('.atrak-site-guide > .atrak-guide-hero');
             if (hero) hero.insertAdjacentElement('afterend', toc);
             else container.insertBefore(toc, container.firstChild);
-        }
-        return;
-    }
-
-    toc.innerHTML = `
-            <div class="atrak-guide-toc-header">
-                <div class="atrak-guide-toc-heading-copy">
-                    <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
-                    <h2>دسترسی سریع</h2>
-                    <p>برای رفتن به هر قسمت، کارت موردنظر را انتخاب کن.</p>
-                </div>
-                <div class="atrak-guide-toc-count">
-                    <strong>${toFaDigits(validHeadings.length)}</strong>
-                    <span>بخش راهنما</span>
-                </div>
-            </div>
-            <div class="atrak-toc-list atrak-guide-toc-grid"></div>
-        `;
-
-        const list = toc.querySelector('.atrak-toc-list');
-        const descriptions = [
-            'مسیر پیشنهادی برای شروع کار با سایت',
-            'آشنایی با منوها و ابزارهای بالای سایت',
-            'شناخت صفحه ورودی و خدمات اصلی',
-            'انتخاب پایه، رشته و مسیر آموزشی',
-            'ورود به فضای اختصاصی یادگیری',
-            'کتابخانه، درس‌ها و منابع کمک‌آموزشی',
-            'شیوه استفاده از آزمون‌ها و تمرین‌ها',
-            'ابزارهای محاسباتی و محیط‌های مجازی',
-            'خبرها، اطلاعیه‌ها و وضعیت فعالیت مدرسه',
-            'طرح‌های عضویت و امکانات حساب',
-            'راه‌های دریافت راهنمایی و پاسخ‌گویی',
-            'صفحات تکمیلی و اطلاعات مدرسه',
-            'ابزارهای ویژه حساب مدیر'
-        ];
-
-        validHeadings.forEach(function (heading, index) {
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'atrak-toc-item atrak-guide-toc-card';
-            item.setAttribute('aria-label', 'رفتن به بخش ' + heading.textContent.trim());
-
-            const number = document.createElement('span');
-            number.className = 'atrak-guide-toc-number';
-            number.textContent = toFaDigits(index + 1);
-
-            const copy = document.createElement('span');
-            copy.className = 'atrak-guide-toc-card-copy';
-
-            const title = document.createElement('strong');
-            title.className = 'atrak-guide-toc-card-title';
-            title.textContent = heading.textContent.trim();
-
-            const description = document.createElement('small');
-            description.className = 'atrak-guide-toc-card-description';
-            description.textContent = descriptions[index] || 'مشاهده راهنمای این بخش';
-
-            const arrow = document.createElement('span');
-            arrow.className = 'atrak-guide-toc-arrow';
-            arrow.setAttribute('aria-hidden', 'true');
-            arrow.textContent = '←';
-
-            copy.appendChild(title);
-            copy.appendChild(description);
-            item.appendChild(number);
-            item.appendChild(copy);
-            item.appendChild(arrow);
-
-            item.addEventListener('click', function () {
-                if (window.AtrakGuideEffects && typeof window.AtrakGuideEffects.navigate === 'function') {
-                    window.AtrakGuideEffects.navigate(item, heading);
-                } else {
-                    heading.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-
-            list.appendChild(item);
-        });
-
-        const hero = container.querySelector('.atrak-site-guide > .atrak-guide-hero');
-        if (hero) {
-            hero.insertAdjacentElement('afterend', toc);
-        } else {
-            container.insertBefore(toc, container.firstChild);
         }
         return;
     }
