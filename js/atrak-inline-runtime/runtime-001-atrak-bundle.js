@@ -2746,11 +2746,12 @@ function generatePageTableOfContents() {
             'طرح‌های عضویت و امکانات حساب',
             'راه‌های دریافت راهنمایی و پاسخ‌گویی',
             'صفحات تکمیلی و اطلاعات مدرسه',
-            'ابزارهای ویژه حساب مدیر'
+            'ابزارهای ویژه حساب مدیر',
+            'راه‌های ارتباط و دریافت پاسخ از اترک'
         ];
 
         validHeadings.forEach(function (heading, index) {
-            const target = heading.closest('.atrak-guide-start, .atrak-guide-section') || heading;
+            const target = heading.closest('.atrak-guide-start, .atrak-guide-section, .atrak-guide-final') || heading;
             if (!target.id) target.id = 'atrak-guide-section-' + (index + 1);
 
             const item = document.createElement('a');
