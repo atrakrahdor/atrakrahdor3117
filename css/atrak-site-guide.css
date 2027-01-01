@@ -119,3 +119,19 @@
 @media (prefers-reduced-motion: reduce) {
   .atrak-guide-index a,.atrak-guide-feature-grid button,.atrak-guide-home-entry>button { transition: none; }
 }
+
+/* The guide is a tall full-page document. Do not apply the global
+   IntersectionObserver reveal blur to the whole guide container. */
+html.atrak-motion-enabled body #mainAppContent > .atrak-site-guide.atrak-motion-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
+  will-change: auto !important;
+}
+html.atrak-motion-enabled body #mainAppContent > .atrak-site-guide.atrak-motion-reveal.atrak-motion-visible {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
