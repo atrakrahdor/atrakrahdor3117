@@ -64,7 +64,7 @@
       var freeX = Math.max(30, Math.min(center.x - edge, W - center.x - edge));
       var freeY = Math.max(24, Math.min(center.y - edge, H - center.y - edge));
       /* A symmetric, tilted galactic disk around the emblem; never stretch it into an egg. */
-      center.rx = Math.max(90, Math.min(freeX * .94, (freeY / .49) * .94));
+      center.rx = Math.max(24, Math.min(freeX * .88, (freeY / .49) * .88));
       center.ry = center.rx * .49;
     }
 
