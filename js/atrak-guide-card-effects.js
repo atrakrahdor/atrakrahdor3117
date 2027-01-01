@@ -12,32 +12,11 @@
   var boundPanels = new WeakSet();
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
-  var svgFilterInstalled = false;
   var scanQueued = false;
   var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (fn) { return window.setTimeout(fn,16); };
 
   function motionAllowed() {
     return !(reducedMotion && reducedMotion.matches);
-  }
-
-  function installSvgFilter() {
-    if (svgFilterInstalled || document.getElementById('atrakGuideSvgFilters')) return;
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('id', 'atrakGuideSvgFilters');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.setAttribute('width', '0');
-    svg.setAttribute('height', '0');
-    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
-    svg.innerHTML =
-      '<defs><filter id="atrakGuideAccentGlow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">' +
-        '<feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="softBlur"/>' +
-        '<feFlood flood-color="#cf58a8" flood-opacity=".22" result="glowColor"/>' +
-        '<feComposite in="glowColor" in2="softBlur" operator="in" result="softGlow"/>' +
-        '<feMerge><feMergeNode in="softGlow"/><feMergeNode in="SourceGraphic"/></feMerge>' +
-      '</filter></defs>';
-    document.body.appendChild(svg);
-    svgFilterInstalled = true;
   }
 
   function resetTilt(card) {
@@ -59,24 +38,6 @@
     card.style.setProperty('--pointer-x',(x*100).toFixed(1)+'%');
     card.style.setProperty('--pointer-y',(y*100).toFixed(1)+'%');
     card.setAttribute('data-guide-pointer-active','true');
-  }
-
-  function makeCanvas(panel) {
-    var canvas = panel.querySelector('.atrak-guide-canvas-trail');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.className = 'atrak-guide-canvas-trail';
-      canvas.setAttribute('aria-hidden','true');
-      canvas.setAttribute('role','presentation');
-      panel.insertBefore(canvas,panel.firstChild);
-    }
-    var ctx = null;
-    try { ctx = canvas.getContext('2d',{alpha:true,desynchronized:true}); } catch (e) {}
-    if (!ctx) {
-      canvas.classList.add('is-unavailable');
-      return null;
-    }
-    return { canvas:canvas,ctx:ctx };
   }
 
   function bindInteractivePanel(panel) {
@@ -234,7 +195,6 @@
   }
 
   function init() {
-    installSvgFilter();
     document.querySelectorAll(ROOT_SELECTOR).forEach(scan);
     var host=document.getElementById('mainAppContent');
     if (host && 'MutationObserver' in window) {
@@ -245,10 +205,6 @@
       reducedMotion.addEventListener('change',function(event){
         if (event.matches) {
           document.querySelectorAll(ROOT_SELECTOR+' '+CARD_SELECTOR).forEach(resetTilt);
-          document.querySelectorAll(ROOT_SELECTOR+' .atrak-guide-canvas-trail').forEach(function(canvas){
-            var ctx=canvas.getContext('2d');
-            if (ctx) ctx.clearRect(0,0,canvas.width,canvas.height);
-          });
         }
       });
     }
