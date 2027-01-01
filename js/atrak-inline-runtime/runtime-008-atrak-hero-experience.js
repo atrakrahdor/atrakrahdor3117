@@ -42,7 +42,7 @@
     var pctx = stars.getContext('2d', { alpha: true });
     if (!sctx || !nctx || !pctx) return;
 
-    var W = 1, H = 1, DPR = 1, center = { x: 0, y: 0, rx: 250, ry: 200 };
+    var W = 1, H = 1, DPR = 1, center = { x: 0, y: 0, rx: 250, ry: 200, leftRx: 120, rightRx: 120, topRy: 100, bottomRy: 100 };
     var rand = rng(0xA7A7C0DE), particles = [], dust = [], distant = [], flares = [];
     var raf = 0, running = false, visible = true, dead = false, last = 0;
     var ro = null, io = null;
@@ -61,15 +61,21 @@
         center.x = W * .30; center.y = H * .47;
       }
       var mobile = W < 650;
-      center.rx = Math.min(W * (mobile ? .47 : .43), mobile ? 260 : 570);
-      center.ry = Math.min(H * (mobile ? .55 : .58), mobile ? 224 : 330);
+      var edge = Math.max(12, Math.min(28, W * .018));
+      /* Unequal radii keep the galaxy centered on the emblem while fitting the hero frame. */
+      center.leftRx = Math.max(18, center.x - edge) / 1.62;
+      center.rightRx = Math.max(18, W - center.x - edge) / 1.62;
+      center.topRy = Math.max(16, center.y - edge) / (mobile ? .88 : .94);
+      center.bottomRy = Math.max(16, H - center.y - edge) / (mobile ? .88 : .94);
+      center.rx = Math.max(center.leftRx, center.rightRx);
+      center.ry = Math.max(center.topRy, center.bottomRy);
     }
 
     function buildField() {
       particles = []; dust = []; distant = []; flares = [];
       var mobile = W < 650;
       var cores = navigator.hardwareConcurrency || 4;
-      var count = mobile ? 900 : (W < 1050 ? 2100 : (cores <= 4 ? 2700 : 3500));
+      var count = mobile ? 1000 : (W < 1050 ? 2500 : (cores <= 4 ? 3000 : 3900));
       var arms = 5;
       for (var i = 0; i < count; i++) {
         var arm = Math.floor(rand() * arms);
@@ -104,9 +110,9 @@
           hue: lightMode ? (rand() > .5 ? '93,111,171' : '118,95,161') : (rand() > .78 ? '170,155,255' : (rand() > .42 ? '90,155,255' : '190,215,255'))
         });
       }
-      var farCount = lightMode ? (mobile ? 150 : 360) : (mobile ? 180 : 520);
+      var farCount = lightMode ? (mobile ? 220 : 1050) : (mobile ? 260 : (cores <= 4 ? 1050 : 1500));
       for (var f = 0; f < farCount; f++) {
-        distant.push({x:rand(), y:rand(), z:.1 + rand() * .9, size:lightMode ? .38 + rand() * 1.05 : .22 + rand() * .9, alpha:lightMode ? .19 + rand() * .43 : .12 + rand() * .37, phase:rand()*6.28});
+        distant.push({x:rand(), y:rand(), z:.1 + rand() * .9, size:lightMode ? .48 + rand() * 1.20 : .42 + rand() * 1.12, alpha:lightMode ? .28 + rand() * .42 : .28 + rand() * .48, phase:rand()*6.28});
       }
       for (var q = 0; q < 16; q++) {
         var a = rand() * 6.28, r = .65 + rand() * .43;
@@ -147,6 +153,9 @@
 
       point.x += nx * radial - ny * curl - directionX * plume - directionY * wake * 9;
       point.y += ny * radial + nx * curl - directionY * plume + directionX * wake * 9;
+      /* No particle is allowed to drift outside the actual hero canvas. */
+      point.x = Math.max(5, Math.min(W - 5, point.x));
+      point.y = Math.max(5, Math.min(H - 5, point.y));
       return point;
     }
 
@@ -174,11 +183,13 @@
       var cp = Math.cos(pointer.pitch), sp = Math.sin(pointer.pitch);
       var Y = y*cp - Z*sp; Z = y*sp + Z*cp;
       var perspective = 1 / Math.max(.62, 1 + Z*.24);
-      return warpPoint({
-        x:center.x + X*center.rx*perspective + pointer.yaw*14*(1-Z),
-        y:center.y + Y*center.ry*perspective + pointer.pitch*9*(1-Z),
-        z:Z, scale:perspective
-      }, Z);
+      var radiusX = X < 0 ? center.leftRx : center.rightRx;
+      var radiusY = Y < 0 ? center.topRy : center.bottomRy;
+      var px = center.x + X * radiusX * perspective + pointer.yaw * 10 * (1-Z);
+      var py = center.y + Y * radiusY * perspective + pointer.pitch * 7 * (1-Z);
+      px = Math.max(5, Math.min(W - 5, px));
+      py = Math.max(5, Math.min(H - 5, py));
+      return warpPoint({x:px,y:py,z:Z,scale:perspective}, Z);
     }
 
     function drawSky(time) {
@@ -310,7 +321,7 @@
         var z=part.z+Math.sin(time*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
         var tw=.58+.42*Math.sin(time*(.00065+part.twinkle*.00025)+part.phase);
-        var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42)*(1+near*.8));
+        var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42)*(1+pointer.power*.10));
         var size=part.size*pos.scale*(.78+tw*.38);
         var ab=Math.max(0,Math.min(3,Math.floor(alpha*4)));
         bins[part.color*4+ab].push([pos.x,pos.y,size]);
