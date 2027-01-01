@@ -87,7 +87,7 @@
       var freeY = Math.max(28, Math.min(center.y - edge, H - center.y - edge));
       /* A compact but full-bodied ellipse with identical horizontal clearance. */
       center.rx = Math.max(22, freeX * .67);
-      center.ry = Math.max(20, Math.min(freeY * .76, center.rx * .78));
+      center.ry = Math.max(20, Math.min(freeY * .70, center.rx * .78));
     }
 
     function buildField() {
@@ -227,7 +227,7 @@
 
       /* Fast critically damped response: react now, then glide home naturally. */
       var step = Math.min(.022, Math.max(.001, dt || 1/60));
-      var spring = 360, damping = 34;
+      var spring = 520, damping = 38;
       var ax = (targetX - state.flowX) * spring - state.flowVX * damping;
       var ay = (targetY - state.flowY) * spring - state.flowVY * damping;
       state.flowVX = Math.max(-2400, Math.min(2400, state.flowVX + ax * step));
@@ -434,12 +434,12 @@
       pointer.y=pointer.ty;
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
-      pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?26:18);
+      pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?30:18);
       var wantedMotion=(time-pointer.lastMoveAt)<135?pointer.tmotion:0;
-      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?44:24);
+      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?50:24);
       if(pointer.motion<.004)pointer.motion=0;
-      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,38);
-      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,38);
+      pointer.dirX=smooth(pointer.dirX,pointer.tdirX,dt,44);
+      pointer.dirY=smooth(pointer.dirY,pointer.tdirY,dt,44);
       var directionLength=Math.max(.001,Math.sqrt(pointer.dirX*pointer.dirX+pointer.dirY*pointer.dirY));
       pointer.dirX/=directionLength;pointer.dirY/=directionLength;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
