@@ -218,16 +218,20 @@
         var dirX = pointer.dirX, dirY = pointer.dirY;
         var normalX = -dirY, normalY = dirX;
 
-        /* Expanded directional cursor wake: five times the current V18 range, with no radial halo. */
+        /* V20: strict local cursor zone. The hard radial gate prevents whole-galaxy motion,
+           while the smaller directional ellipse gives the nearby stars a refined trailing wake. */
         var scale = Math.min(W, H);
-        var length = Math.max(880, Math.min(1320, scale * 1.8));
-        var width = Math.max(480, Math.min(680, scale * .94));
-        var along = (dx * dirX + dy * dirY + 160) / length;
+        var reach = Math.max(82, Math.min(124, scale * .165));
+        var distanceSq = dx * dx + dy * dy;
+        var length = reach * .82;
+        var width = reach * .52;
+        var trailOffset = Math.min(18, reach * .16);
+        var along = (dx * dirX + dy * dirY + trailOffset) / length;
         var side = (dx * normalX + dy * normalY) / width;
         var q = along * along + side * side;
 
-        /* Smooth directional falloff; stars outside this ellipse receive no new cursor displacement. */
-        if (q < 1) {
+        /* Both gates must pass: no star beyond reach pixels from the pointer can react. */
+        if (distanceSq < reach * reach && q < 1) {
           var edge = 1 - q;
           var envelope = edge * edge * (3 - 2 * edge) * motion;
 
