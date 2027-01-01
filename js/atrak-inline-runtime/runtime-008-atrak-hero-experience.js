@@ -211,18 +211,18 @@
     function flowPoint(state, point, dt, maxFlow, time) {
       var motion = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
       var targetX = 0, targetY = 0;
-      var bestWeight = 0, bestDirX = 0, bestDirY = 0;
-      var bestSide = 0, bestAlong = 0, bestWidth = 1;
+      var blendedX = 0, blendedY = 0, totalWeight = 0;
 
-      /* A short history of real mouse-path segments replaces the cursor-centred force ring.
-         Each star responds to its nearest moving stroke, so the wake bends with mouse movement. */
+      /* Feathered path wake: each recent mouse stroke casts a soft, Gaussian-like shadow.
+         There is no visible circular border; overlapping strokes blend naturally on curves. */
       if (motion > .006 && pointer.wakeSegments.length) {
         var scale = Math.min(W, H);
-        var wakeWidth = Math.max(16, Math.min(28, scale * .036));
+        var wakeWidth = Math.max(22, Math.min(36, scale * .045));
+        var endSoft = Math.max(18, wakeWidth * .72);
         for (var wi = pointer.wakeSegments.length - 1; wi >= 0; wi--) {
           var seg = pointer.wakeSegments[wi];
           var age = Math.max(0, time - seg.at);
-          var ageUnit = Math.max(0, 1 - age / 150);
+          var ageUnit = Math.max(0, 1 - age / 185);
           if (ageUnit <= 0) continue;
 
           var sx = seg.x1 - seg.x0, sy = seg.y1 - seg.y0;
@@ -233,38 +233,43 @@
           var relX = point.x - seg.x0, relY = point.y - seg.y0;
           var along = relX * dirX + relY * dirY;
           var side = relX * normalX + relY * normalY;
+          var before = Math.max(0, -along);
+          var after = Math.max(0, along - segLength);
 
-          /* A narrow ribbon with softened ends: no circular distance field around the pointer. */
-          if (along < 0 || along > segLength || Math.abs(side) >= wakeWidth) continue;
-          var alongUnit = along / segLength;
-          var crossUnit = 1 - Math.abs(side) / wakeWidth;
-          var crossFade = crossUnit * crossUnit * (3 - 2 * crossUnit);
-          var startUnit = Math.min(1, along / 19);
-          var endUnit = Math.min(1, (segLength - along) / 19);
-          startUnit = startUnit * startUnit * (3 - 2 * startUnit);
-          endUnit = endUnit * endUnit * (3 - 2 * endUnit);
+          /* This numerical cutoff is far into the invisible Gaussian tail, not a visual edge. */
+          if (Math.abs(side) > wakeWidth * 3.6 ||
+              before > endSoft * 3.6 || after > endSoft * 3.6) continue;
+
+          var sideUnit = side / wakeWidth;
+          var beforeUnit = before / endSoft;
+          var afterUnit = after / endSoft;
+          var gaussian = Math.exp(-.5 * (
+            sideUnit * sideUnit +
+            beforeUnit * beforeUnit +
+            afterUnit * afterUnit
+          ));
           var ageFade = ageUnit * ageUnit * (3 - 2 * ageUnit);
-          var weight = crossFade * startUnit * endUnit * ageFade * seg.power;
-          if (weight > bestWeight) {
-            bestWeight = weight;
-            bestDirX = dirX; bestDirY = dirY;
-            bestSide = side / wakeWidth;
-            bestAlong = alongUnit;
-            bestWidth = wakeWidth;
-          }
-        }
-      }
+          var weight = gaussian * ageFade * seg.power;
+          if (weight < .0015) continue;
 
-      if (bestWeight > .004) {
-        var normalX = -bestDirY, normalY = bestDirX;
-        var phase = Number.isFinite(state.phase) ? state.phase : (state.seed || 0);
-        /* Small per-star variations make the wake feel like fluid drag, not a rigid moving shape. */
-        var ripple = Math.sin(bestAlong * 6.2 + bestSide * 2.4 + phase) * .13;
-        var shear = Math.sin(bestAlong * 4.6 - bestSide * 3.3 + phase * .73) * .11;
-        var forward = .72 + ripple - bestSide * .09;
-        var lateral = -.20 * bestSide + shear;
-        targetX = (bestDirX * forward + normalX * lateral) * maxFlow * bestWeight;
-        targetY = (bestDirY * forward + normalY * lateral) * maxFlow * bestWeight;
+          var alongUnit = Math.max(0, Math.min(1, along / segLength));
+          var phase = Number.isFinite(state.phase) ? state.phase : (state.seed || 0);
+          /* Tiny per-star phase differences prevent a rigid sheet-like movement. */
+          var ripple = Math.sin(alongUnit * 6.2 + sideUnit * 2.4 + phase) * .14;
+          var shear = Math.sin(alongUnit * 4.6 - sideUnit * 3.3 + phase * .73) * .12;
+          var forward = .72 + ripple - sideUnit * .07;
+          var lateral = -.19 * sideUnit + shear;
+
+          blendedX += (dirX * forward + normalX * lateral) * weight;
+          blendedY += (dirY * forward + normalY * lateral) * weight;
+          totalWeight += weight;
+        }
+
+        if (totalWeight > .0015) {
+          var blend = 1 - Math.exp(-totalWeight * 1.25);
+          targetX = (blendedX / totalWeight) * maxFlow * blend * motion;
+          targetY = (blendedY / totalWeight) * maxFlow * blend * motion;
+        }
       }
 
       /* Critically damped spring returns each star to its own undisturbed orbit. */
@@ -483,7 +488,7 @@
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?30:18);
       var wantedMotion=(time-pointer.lastMoveAt)<135?pointer.tmotion:0;
-      pointer.wakeSegments=pointer.wakeSegments.filter(function(seg){return time-seg.at<150;});
+      pointer.wakeSegments=pointer.wakeSegments.filter(function(seg){return time-seg.at<185;});
       pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?50:24);
       if(pointer.motion<.004)pointer.motion=0;
       pointer.dirX=pointer.tdirX;
@@ -541,7 +546,7 @@
 
           /* Extend each real movement into a short trailing stroke. Several recent strokes
              form a curved wake instead of one round influence zone. */
-          var trailLength=Math.max(48,Math.min(124,distance*2.8));
+          var trailLength=Math.max(56,Math.min(150,distance*3.1));
           pointer.wakeSegments.push({
             x0:localX-pointer.tdirX*trailLength,
             y0:localY-pointer.tdirY*trailLength,
@@ -550,7 +555,7 @@
             at:now,
             power:pointer.tmotion
           });
-          if(pointer.wakeSegments.length>6)pointer.wakeSegments.shift();
+          if(pointer.wakeSegments.length>7)pointer.wakeSegments.shift();
         }else{
           pointer.tmotion=0;
         }
