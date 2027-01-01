@@ -2739,9 +2739,9 @@ function generatePageTableOfContents() {
         toc.innerHTML = `
             <div class="atrak-guide-toc-header">
                 <div class="atrak-guide-toc-heading-copy">
-                    <span class="atrak-guide-toc-kicker">ATRAK / QUICK NAVIGATION</span>
-                    <h2>از کدام بخش شروع کنیم؟</h2>
-                    <p>برای رفتن مستقیم به هر قسمت، کارت مربوط به آن را انتخاب کنید.</p>
+                    <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
+                    <h2>دسترسی سریع</h2>
+                    <p>یک بخش را انتخاب کن.</p>
                 </div>
                 <div class="atrak-guide-toc-count">
                     <strong>${toFaDigits(validHeadings.length)}</strong>
