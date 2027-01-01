@@ -5360,5 +5360,99 @@ html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail::after{
   display:none!important;
 }
 </style>
+
+<style id="atrak-h3-after-hero-opening-20270102">
+/* Third navigation: stay completely absent while the full-screen hero is active. */
+html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) > #mainAppContent > #pageNavigationBar{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:perspective(1100px) translate3d(0,30px,0) rotateX(-12deg) scale(.975)!important;
+  transform-origin:top center!important;
+  filter:blur(8px)!important;
+  clip-path:inset(0 0 30% 0 round 20px)!important;
+  transition:
+    opacity .72s cubic-bezier(.2,.75,.2,1),
+    transform .88s cubic-bezier(.16,1,.3,1),
+    filter .72s ease,
+    clip-path .88s cubic-bezier(.16,1,.3,1),
+    visibility 0s linear .88s!important;
+  will-change:opacity,transform,filter,clip-path!important;
+}
+/* The hero-end signal is raised only after its bottom edge has completely passed. */
+html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  transform-origin:top center!important;
+  filter:blur(0)!important;
+  clip-path:inset(0 0 0 0 round 20px)!important;
+  transition:
+    opacity .72s cubic-bezier(.2,.75,.2,1),
+    transform .88s cubic-bezier(.16,1,.3,1),
+    filter .72s ease,
+    clip-path .88s cubic-bezier(.16,1,.3,1),
+    visibility 0s!important;
+  will-change:opacity,transform,filter,clip-path!important;
+}
+/* A restrained stagger gives the navigation contents a composed, layered entrance. */
+@keyframes atrakH3ContentsUnfold{
+  from{opacity:0;transform:translate3d(0,7px,0);filter:blur(4px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .nav-history-controls{
+  animation:atrakH3ContentsUnfold .52s cubic-bezier(.2,.8,.2,1) .12s both!important;
+}
+html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .atrak-history-area{
+  animation:atrakH3ContentsUnfold .58s cubic-bezier(.2,.8,.2,1) .20s both!important;
+}
+html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .compact-nav-left{
+  animation:atrakH3ContentsUnfold .52s cubic-bezier(.2,.8,.2,1) .28s both!important;
+}
+
+/* Bring the guide closer without letting it touch the icon rail. */
+html body:has(#atrakHero) > #mainAppContent > .atrak-posthero-icon-rail{
+  margin-bottom:18px!important;
+  padding-top:18px!important;
+  padding-bottom:7px!important;
+}
+html body:has(#atrakHero) > #mainAppContent > .atrak-guide-home-entry{
+  margin-top:10px!important;
+  margin-bottom:22px!important;
+}
+@media(max-width:760px){
+  html body:has(#atrakHero) > #mainAppContent > .atrak-posthero-icon-rail{
+    margin-bottom:14px!important;
+    padding-top:15px!important;
+    padding-bottom:6px!important;
+  }
+  html body:has(#atrakHero) > #mainAppContent > .atrak-guide-home-entry{
+    margin-top:9px!important;
+    margin-bottom:18px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body:has(#atrakHero):not(.atrak-home-hero-tools-ready) > #mainAppContent > #pageNavigationBar{
+    transition:none!important;
+    transform:none!important;
+    filter:none!important;
+    clip-path:none!important;
+  }
+  html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar{
+    transition:none!important;
+    animation:none!important;
+    transform:none!important;
+    filter:none!important;
+    clip-path:none!important;
+  }
+  html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .nav-history-controls,
+  html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .atrak-history-area,
+  html body:has(#atrakHero).atrak-home-hero-tools-ready > #mainAppContent > #pageNavigationBar .compact-nav-left{
+    animation:none!important;
+  }
+}
+</style>
+
 </body>
 </html>
