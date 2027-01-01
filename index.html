@@ -2933,6 +2933,185 @@ html[data-theme="light"] body:has(#atrakHero)>#mainAppContent .atrak-posthero-ic
   }
 }
 
+
+/* ===== Precision layout: restore a real three-column page rail ===== */
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar,
+html body.atrak-has-scrolled:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;inset:auto!important;top:auto!important;transform:none!important;
+  grid-template-columns:44px minmax(0,1fr) 112px!important;
+  grid-template-rows:44px!important;
+  grid-template-areas:"history route actions"!important;
+  align-items:center!important;justify-items:stretch!important;gap:8px!important;
+  width:100%!important;max-width:1500px!important;min-width:0!important;
+  height:52px!important;min-height:52px!important;max-height:52px!important;
+  margin:0 auto!important;padding:4px clamp(10px,1.2vw,18px)!important;
+  border:0!important;border-bottom:1px solid rgba(190,204,255,.065)!important;
+  border-radius:0!important;background:rgba(255,255,255,.018)!important;
+  box-shadow:none!important;overflow:visible!important;pointer-events:auto!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.nav-history-controls{
+  grid-area:history!important;position:relative!important;inset:auto!important;transform:none!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex-flow:row nowrap!important;gap:5px!important;
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:38px!important;margin:0!important;padding:0!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.nav-history-controls .nav-arrow-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 30px!important;width:30px!important;min-width:30px!important;max-width:30px!important;
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  margin:0!important;padding:0!important;border-radius:10px!important;
+  color:#e9efff!important;background:rgba(255,255,255,.045)!important;
+  border:1px solid rgba(195,210,255,.13)!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>#atrakHistoryArea,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.atrak-history-area{
+  grid-area:route!important;position:relative!important;inset:auto!important;transform:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  margin:0!important;padding:0 12px!important;overflow:hidden!important;
+  border:1px solid rgba(195,210,255,.11)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.025)!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar #atrakHistoryRail,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .atrak-history-rail{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex-flow:row nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:100%!important;margin:0!important;padding:0!important;gap:8px!important;overflow:hidden!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .breadcrumbs,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar #breadcrumbTrail{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;direction:rtl!important;
+  color:rgba(229,235,255,.82)!important;font-size:clamp(11px,.86vw,13px)!important;
+  line-height:1.4!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;text-align:center!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .breadcrumb-item{
+  display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;color:inherit!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .compact-school-title,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .atrak-history-scroll-controls,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .my-advisor-btn{
+  display:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left{
+  grid-area:actions!important;position:relative!important;inset:auto!important;transform:none!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex-flow:row nowrap!important;gap:7px!important;
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:38px!important;margin:0!important;padding:0!important;overflow:visible!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left .compact-theme-toggle,
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left .site-search-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  margin:0!important;padding:0!important;border-radius:11px!important;
+  color:#e9efff!important;background:rgba(255,255,255,.05)!important;
+  border:1px solid rgba(195,210,255,.14)!important;box-shadow:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .site-search-box{
+  position:relative!important;display:flex!important;flex:0 0 34px!important;
+  width:34px!important;min-width:34px!important;max-width:34px!important;
+  height:34px!important;margin:0!important;padding:0!important;overflow:visible!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .site-search-input{
+  display:none!important;
+}
+html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .nav-arrow-btn,
+html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .compact-theme-toggle,
+html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .site-search-button{
+  color:#52618a!important;background:rgba(255,255,255,.38)!important;border-color:rgba(105,120,175,.19)!important;
+}
+html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .breadcrumbs,
+html[data-theme="light"] body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar .breadcrumb-item{
+  color:#66708f!important;
+}
+
+/* Fit the full hero composition to a normal desktop viewport. */
+html body:has(#atrakHero)>#mainAppContent #atrakHero{
+  min-height:100svh!important;height:auto!important;padding-bottom:10px!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{
+  min-height:clamp(280px,36vh,390px)!important;
+  padding-top:clamp(10px,1.5vh,18px)!important;
+  gap:clamp(18px,3.5vw,56px)!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-visual{
+  height:clamp(220px,34vh,350px)!important;min-height:210px!important;max-height:360px!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-stats.atrak-stats-premium{
+  margin-top:clamp(10px,1.6vh,18px)!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero .premium-stat{
+  min-height:clamp(68px,8vh,84px)!important;
+}
+html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-scroll-hint{
+  margin:5px auto 8px!important;
+}
+
+/* The dock is below the whole hero and invisible before its reveal point. */
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
+  min-height:132px!important;padding-top:30px!important;padding-bottom:26px!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translateY(-12px)!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-right{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail .nav-social-link{
+  opacity:0!important;visibility:visible!important;
+}
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .nav-social-link,
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .theme-toggle-btn,
+html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail.is-visible .admin-quick-btn{
+  opacity:1!important;visibility:visible!important;
+}
+@media(max-width:760px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar{
+    grid-template-columns:38px minmax(0,1fr) 76px!important;grid-template-rows:38px!important;
+    height:44px!important;min-height:44px!important;max-height:44px!important;gap:4px!important;padding:3px 4px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.nav-history-controls{
+    width:38px!important;min-width:38px!important;max-width:38px!important;gap:2px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.nav-history-controls .nav-arrow-btn{
+    flex-basis:26px!important;width:26px!important;min-width:26px!important;height:30px!important;min-height:30px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>#atrakHistoryArea,
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.atrak-history-area{
+    height:34px!important;min-height:34px!important;padding:0 6px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left{
+    width:76px!important;min-width:76px!important;max-width:76px!important;gap:4px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left .compact-theme-toggle,
+  html body:has(#atrakHero)>#mainAppContent #atrakHero>.atrak-hero-top-stack>#pageNavigationBar>.compact-nav-left .site-search-button{
+    flex-basis:30px!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-content{
+    min-height:0!important;padding-top:10px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-visual{
+    height:clamp(175px,24vh,220px)!important;min-height:165px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent #atrakHero .atrak-hero-stats.atrak-stats-premium{
+    margin-top:8px!important;
+  }
+  html body:has(#atrakHero)>#mainAppContent .atrak-posthero-icon-rail{
+    min-height:0!important;padding:34px 12px 22px!important;
+  }
+}
+
 </style>
 
 
