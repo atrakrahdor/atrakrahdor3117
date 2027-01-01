@@ -182,7 +182,7 @@
   function scan(root) {
     if (!root) return;
     root.querySelectorAll(CARD_SELECTOR).forEach(bindCard);
-    root.querySelectorAll('.atrak-guide-toc').forEach(bindInteractivePanel);
+    root.querySelectorAll('.atrak-guide-hero').forEach(bindInteractivePanel);
   }
 
   function scheduleScan() {
