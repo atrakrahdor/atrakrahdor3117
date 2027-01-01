@@ -6346,5 +6346,21 @@ html body:has(#atrakHero).atrak-home-hero-tools-ready > #pageNavigationBar.atrak
 }
 </style>
 
+
+<style id="atrak-home-guide-gap-compact-v1-20270101">
+/* Slightly shorten the desktop hero so the guide and following sections sit closer,
+   while preserving the hero's content layout and all navigation spacing. */
+@media (min-width:761px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero{
+    min-height:max(calc(100svh - 44px),716px)!important;
+  }
+}
+@media (max-height:760px) and (min-width:761px){
+  html body:has(#atrakHero)>#mainAppContent #atrakHero{
+    min-height:716px!important;
+  }
+}
+</style>
+
 </body>
 </html>
