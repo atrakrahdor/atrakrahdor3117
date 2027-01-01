@@ -96,27 +96,30 @@
       var cores = navigator.hardwareConcurrency || 4;
       var count = mobile ? 1500 : (W < 1050 ? 3600 : (cores <= 4 ? 5200 : 6400));
       var arms = 8;
+      var coreCount = Math.floor(count * .12);
+      var armStarCount = count - coreCount;
+      var perArmCount = Math.ceil(armStarCount / arms);
 
+      /* Each arm gets the same number of stars in every radial band.
+         Stratified radius sampling removes random clumps while preserving the logarithmic spiral. */
       for (var i = 0; i < count; i++) {
-        var isCore = i < count * .12;
-        var arm = i % arms;
-        var randomRadius = rand();
+        var isCore = i < coreCount;
+        var arm = isCore ? (i % arms) : ((i - coreCount) % arms);
+        var slot = isCore ? 0 : Math.floor((i - coreCount) / arms);
+        var radialUnit = isCore ? 0 : Math.min(.999, (slot + .16 + rand() * .68) / perArmCount);
         var radius = isCore
-          ? .045 + Math.pow(randomRadius, 1.58) * .34
-          : .225 + Math.pow(randomRadius, .72) * 1.10;
+          ? .012 + Math.sqrt(rand()) * .205
+          : .225 + radialUnit * 1.10;
         var baseAngle = arm * Math.PI * 2 / arms;
-        var pitch = .292 + (arm % 2 ? .012 : -.012);
+        var pitch = .295;
         var spiralTurns = Math.log((radius + .075) / .075) / pitch;
-        var branch = !isCore && rand() < .24;
-        var branchSide = rand() < .5 ? -1 : 1;
-        var branchOffset = branch ? branchSide * (.022 + radius * .058) : 0;
-        var interArm = !isCore && rand() < .10;
-        var armScatter = isCore ? 0 : (.022 + radius * .030 + (interArm ? .10 : 0));
+        var interArm = !isCore && rand() < .025;
+        var armScatter = isCore ? 0 : (.007 + radius * .010 + (interArm ? .026 : 0));
         var theta = isCore
           ? rand() * Math.PI * 2
-          : baseAngle + spiralTurns + branchOffset + gauss(rand) * armScatter;
-        radius = Math.max(.008, radius + (isCore ? 0 : gauss(rand) * (.008 + radius * .018)));
-        var spread = isCore ? .014 + radius * .026 : .012 + radius * .030;
+          : baseAngle + spiralTurns + gauss(rand) * armScatter;
+        radius = Math.max(.008, radius + (isCore ? 0 : gauss(rand) * (.0015 + radius * .003)));
+        var spread = isCore ? .014 + radius * .022 : .010 + radius * .020;
         var color = Math.floor(rand() * palette.length);
         var special = rand();
 
@@ -133,26 +136,26 @@
           speed: .035 + (1 - radius / 1.2) * .095,
           direction: 1,
           glow: special > .963, flare: special > .991,
-          diffuse: interArm || branch, seed: rand() * 6.28, core: isCore,
+          diffuse: interArm, seed: rand() * 6.28, core: isCore,
           pullX: 0, pullY: 0, pullVX: 0, pullVY: 0,
           drawX: 0, drawY: 0
         });
       }
 
-      /* Gas clouds trace the same spiral lanes, with a few diffuse halo clouds for depth. */
+      /* Nebula dust follows the same evenly spaced eight-arm structure. */
       var dustCount = lightMode ? (mobile ? 34 : 82) : (mobile ? 96 : 280);
+      var dustPerArm = Math.ceil(dustCount / arms);
       for (var d = 0; d < dustCount; d++) {
-        var haloCloud = d % 4 === 0;
-        var dr = .11 + Math.pow(rand(), .72) * 1.03;
-        var da;
-        if (haloCloud) {
-          da = rand() * Math.PI * 2;
-        } else {
-          var dustArm = d % arms;
-          da = dustArm * Math.PI * 2 / arms
-            + Math.log((dr + .075) / .075) / .30
-            + gauss(rand) * (.075 + dr * .045);
-        }
+        var haloCloud = (d % 7 === 0);
+        var dustArm = d % arms;
+        var dustSlot = Math.floor(d / arms);
+        var dustUnit = Math.min(.999, (dustSlot + .18 + rand() * .64) / dustPerArm);
+        var dr = .22 + dustUnit * 1.08;
+        var da = haloCloud
+          ? rand() * Math.PI * 2
+          : dustArm * Math.PI * 2 / arms
+            + Math.log((dr + .075) / .075) / .295
+            + gauss(rand) * (.032 + dr * .014);
         dust.push({
           x: Math.cos(da) * dr,
           y: Math.sin(da) * dr,
@@ -165,7 +168,6 @@
             : (rand() > .78 ? '170,155,255' : (rand() > .42 ? '90,155,255' : '190,215,255'))
         });
       }
-
       var farCount = lightMode ? (mobile ? 220 : 1050) : (mobile ? 300 : (cores <= 4 ? 1150 : 1550));
       for (var f = 0; f < farCount; f++) {
         distant.push({
@@ -191,7 +193,7 @@
       var dx = pointer.x * W - point.x;
       var dy = pointer.y * H - point.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var radius = Math.max(92, Math.min(184, Math.min(W, H) * .205));
+      var radius = Math.max(126, Math.min(258, Math.min(W, H) * .285));
       var moving = Math.max(0, Math.min(1, pointer.motion)) * pointer.power;
       var influence = moving * Math.exp(-(dist * dist) / (2 * radius * radius));
       var pull = maxPull * influence * (1 - Math.exp(-dist / 30));
@@ -200,11 +202,11 @@
 
       /* Bounded, damped spring: stable over long sessions and on dropped frames. */
       var step = Math.min(.032, Math.max(.001, dt || 1/60));
-      var spring = 54, damping = 15.4;
+      var spring = 76, damping = 18.0;
       var ax = (targetX - state.pullX) * spring - state.pullVX * damping;
       var ay = (targetY - state.pullY) * spring - state.pullVY * damping;
-      state.pullVX = Math.max(-260, Math.min(260, state.pullVX + ax * step));
-      state.pullVY = Math.max(-260, Math.min(260, state.pullVY + ay * step));
+      state.pullVX = Math.max(-420, Math.min(420, state.pullVX + ax * step));
+      state.pullVY = Math.max(-420, Math.min(420, state.pullVY + ay * step));
       state.pullX += state.pullVX * step;
       state.pullY += state.pullVY * step;
       state.pullX = Math.max(-maxPull, Math.min(maxPull, state.pullX));
@@ -330,7 +332,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,11);
+        var pos = attractPoint(d,{x:d.x*W,y:d.y*H},dt,22);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -338,14 +340,14 @@
       });
 
       /* Keep the phase bounded so the spiral never accumulates huge angles. */
-      var spin=((time*.000036)%(Math.PI*2))+pointer.yaw*.3;
+      var spin=((time*.000050)%(Math.PI*2))+pointer.yaw*.3;
       particles.forEach(function(part){
         var a=part.a+spin*part.direction*(.22+part.r*.58);
         var x=Math.cos(a)*part.r;
         var y=Math.sin(a)*part.r+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=attractPoint(part,pos,dt,21);
+        pos=attractPoint(part,pos,dt,52);
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
@@ -406,8 +408,8 @@
       pointer.yaw=smooth(pointer.yaw,pointer.tyaw,dt,5.2);
       pointer.pitch=smooth(pointer.pitch,pointer.tpitch,dt,5.2);
       pointer.power=smooth(pointer.power,pointer.tpower,dt,pointer.active?5.2:2.35);
-      var wantedMotion=(time-pointer.lastMoveAt)<105?pointer.tmotion:0;
-      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?11.5:18);
+      var wantedMotion=(time-pointer.lastMoveAt)<145?pointer.tmotion:0;
+      pointer.motion=smooth(pointer.motion,wantedMotion,dt,wantedMotion>pointer.motion?16:13);
       if(pointer.motion<.004)pointer.motion=0;
       drawSky(time); drawNebula(time%1000000); drawParticles(time,dt);
       hero.style.setProperty('--galaxy-x',(pointer.x-.5).toFixed(3));
@@ -452,7 +454,7 @@
         var dy=e.clientY-pointer.lastClientY;
         var distance=Math.sqrt(dx*dx+dy*dy);
         var speed=distance/elapsed;
-        pointer.tmotion=distance>.45?Math.min(1,Math.pow(speed/.58,.70)):0;
+        pointer.tmotion=distance>.45?Math.min(1,Math.min(1,Math.pow(speed/.42,.62))):0;
       }else{
         pointer.tmotion=0;
       }
