@@ -2663,222 +2663,190 @@ function applyTheme(theme) {
 }
 
 function generatePageTableOfContents() {
-
     const container = document.getElementById('mainAppContent');
     if (!container) return;
 
-    /*
-     * صفحاتی که نباید فهرست مطالب داشته باشند
-     */
     const viewKey = state.currentView;
-
     const excludedViews = [
-
-        // صفحه اصلی
-        'home',
-
-        // سامانه محتوا
-        'lms-portal',
-        'lms-theory',
-        'lms-theory-m1',
-        'lms-theory-m2',
-        'lms-kardanesh',
-
-        // انتخاب پایه‌های سامانه محتوا
-        'm1-p7',
-        'm1-p8',
-        'm1-p9',
-
-        // رشته‌های متوسطه دوم
-        'm2-riazi',
-        'm2-tajrobi',
-        'm2-ensani',
-
-        // صفحات پایه‌های متوسطه دوم
-        'm2-p10-riazi',
-        'm2-p11-riazi',
-        'm2-p12-riazi',
-
-        'm2-p10-tajrobi',
-        'm2-p11-tajrobi',
-        'm2-p12-tajrobi',
-
-        'm2-p10-ensani',
-        'm2-p11-ensani',
-        'm2-p12-ensani',
-
-        // صفحه محتوای درس
-        'content',
-        'questions'
+        'home','lms-portal','lms-theory','lms-theory-m1','lms-theory-m2',
+        'lms-kardanesh','m1-p7','m1-p8','m1-p9','m2-riazi','m2-tajrobi',
+        'm2-ensani','m2-p10-riazi','m2-p11-riazi','m2-p12-riazi',
+        'm2-p10-tajrobi','m2-p11-tajrobi','m2-p12-tajrobi',
+        'm2-p10-ensani','m2-p11-ensani','m2-p12-ensani','content','questions'
     ];
 
+    if (excludedViews.includes(viewKey)) return;
+    if (viewKey.startsWith('lms-')) return;
+    if (/^m1-p[789]-lesson\\d+/.test(viewKey)) return;
+    if (/^m2-/.test(viewKey)) return;
 
-    /*
-     * اگر صفحه مربوط به سامانه محتوا یا یکی از
-     * صفحات دروس باشد، اصلاً فهرست مطالب نساز
-     */
-    if (excludedViews.includes(viewKey)) {
-        return;
-    }
-
-
-    /*
-     * هر صفحه‌ای که با lms- شروع شود،
-     * مربوط به سامانه محتوا محسوب می‌شود.
-     */
-    if (viewKey.startsWith('lms-')) {
-        return;
-    }
-
-
-    /*
-     * صفحات درس‌های متوسطه اول
-     * مثل:
-     * m1-p7-lesson1
-     * m1-p8-lesson3
-     * m1-p9-lesson8
-     */
-    if (/^m1-p[789]-lesson\d+/.test(viewKey)) {
-        return;
-    }
-
-
-    /*
-     * صفحات رشته و پایه‌های متوسطه دوم
-     */
-    if (/^m2-/.test(viewKey)) {
-        return;
-    }
-
-
-    /*
-     * اگر قبلاً فهرست مطالب ساخته شده بود،
-     * قبل از ساخت مجدد حذفش کن.
-     */
     const oldToc = container.querySelector('.atrak-table-of-contents');
+    if (oldToc) oldToc.remove();
 
-    if (oldToc) {
-        oldToc.remove();
-    }
+    const isGuidePage = viewKey === 'site-guide';
+    const headings = isGuidePage
+        ? Array.from(container.querySelectorAll('.atrak-guide-content > section h2'))
+        : Array.from(container.querySelectorAll('h2, h3, h4')).filter(function (heading) {
+            if (heading.classList.contains('service-card-title') && heading.closest('.services-my-page')) return false;
+            if (heading.classList.contains('services-my-cards-title') && heading.closest('.services-my-page')) return false;
+            if (heading.closest('.atrak-admin-comments')) return false;
+            return true;
+        });
 
-
-    const headings = Array.from(
-    container.querySelectorAll('h2, h3, h4')
-).filter(function (heading) {
-
-    /* حذف عنوان‌های ۶ کارت کپی‌شده انتهای صفحه خدمات ما */
-    if (
-        heading.classList.contains('service-card-title') &&
-        heading.closest('.services-my-page')
-    ) {
-        return false;
-    }
-
-    /* حذف عنوان «خدمات و بخش‌های اصلی مدرسه» */
-    if (
-        heading.classList.contains('services-my-cards-title') &&
-        heading.closest('.services-my-page')
-    ) {
-        return false;
-    }
-
-    /* بخش مدیریت نظرات فقط برای مدیران است و نباید در فهرست ابتدای صفحه دیده شود. */
-    if (heading.closest('.atrak-admin-comments')) {
-        return false;
-    }
-
-    return true;
-});
-
-
-    /*
-     * عنوان‌های خالی را حذف کن
-     */
     const validHeadings = headings.filter(function (heading) {
-
         return heading.textContent.trim() !== '';
-
     });
+    if (validHeadings.length < 2) return;
 
+    if (!isGuidePage) {
+        validHeadings.forEach(function (heading, index) {
+            heading.id = 'atrak-toc-heading-' + index;
+        });
+    }
 
-    /*
-     * اگر کمتر از دو عنوان وجود داشت،
-     * فهرست مطالب ساخته نشود.
-     */
-    if (validHeadings.length < 2) {
+    const toc = document.createElement(isGuidePage ? 'aside' : 'aside');
+    toc.className = isGuidePage
+        ? 'atrak-table-of-contents atrak-guide-toc'
+        : 'atrak-table-of-contents';
+
+    if (isGuidePage) {
+        const toFaDigits = function (value) {
+            return String(value).replace(/[0-9]/g, function (digit) {
+                return '۰۱۲۳۴۵۶۷۸۹'[Number(digit)];
+            });
+        };
+
+        toc.setAttribute('aria-label', 'دسترسی سریع به بخش‌های راهنمای سایت');
+        toc.innerHTML = `
+            <div class="atrak-guide-toc-header">
+                <div class="atrak-guide-toc-heading-copy">
+                    <span class="atrak-guide-toc-kicker">راهنمای اترک</span>
+                    <h2>دسترسی سریع</h2>
+                    <p>برای رفتن به هر قسمت، عنوان آن را انتخاب کن.</p>
+                </div>
+                <div class="atrak-guide-toc-count">
+                    <strong>${toFaDigits(validHeadings.length)}</strong>
+                    <span>بخش راهنما</span>
+                </div>
+            </div>
+            <nav class="atrak-toc-list atrak-guide-toc-grid" aria-label="بخش‌های راهنمای سایت"></nav>
+        `;
+
+        const list = toc.querySelector('.atrak-toc-list');
+        const descriptions = [
+            'مسیر پیشنهادی برای شروع کار با سایت',
+            'آشنایی با منوها و ابزارهای بالای سایت',
+            'شناخت صفحه ورودی و خدمات اصلی',
+            'انتخاب پایه، رشته و مسیر آموزشی',
+            'ورود به فضای اختصاصی یادگیری',
+            'کتابخانه، درس‌ها و منابع کمک‌آموزشی',
+            'شیوه استفاده از آزمون‌ها و تمرین‌ها',
+            'ابزارهای محاسباتی و محیط‌های مجازی',
+            'خبرها، اطلاعیه‌ها و وضعیت فعالیت مدرسه',
+            'طرح‌های عضویت و امکانات حساب',
+            'راه‌های دریافت راهنمایی و پاسخ‌گویی',
+            'صفحات تکمیلی و اطلاعات مدرسه',
+            'ابزارهای ویژه حساب مدیر',
+            'راه‌های ارتباط و دریافت پاسخ از اترک'
+        ];
+
+        validHeadings.forEach(function (heading, index) {
+            const target = heading.closest('.atrak-guide-start, .atrak-guide-section, .atrak-guide-final') || heading;
+            if (!target.id) target.id = 'atrak-guide-section-' + (index + 1);
+
+            const item = document.createElement('a');
+            item.className = 'atrak-toc-item atrak-guide-toc-card';
+            item.href = '#' + target.id;
+            item.setAttribute('data-guide-target', target.id);
+            item.setAttribute('aria-label', 'رفتن به بخش ' + heading.textContent.trim());
+
+            const number = document.createElement('span');
+            number.className = 'atrak-guide-toc-number';
+            number.textContent = toFaDigits(index + 1);
+
+            const copy = document.createElement('span');
+            copy.className = 'atrak-guide-toc-card-copy';
+
+            const title = document.createElement('strong');
+            title.className = 'atrak-guide-toc-card-title';
+            title.textContent = heading.textContent.trim();
+
+            const description = document.createElement('small');
+            description.className = 'atrak-guide-toc-card-description';
+            description.textContent = descriptions[index] || 'مشاهده راهنمای این بخش';
+
+            const arrow = document.createElement('span');
+            arrow.className = 'atrak-guide-toc-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '←';
+
+            copy.appendChild(title);
+            copy.appendChild(description);
+            item.appendChild(number);
+            item.appendChild(copy);
+            item.appendChild(arrow);
+
+            item.addEventListener('click', function (event) {
+                event.preventDefault();
+                const destination = document.getElementById(target.id);
+                if (!destination) return;
+
+                list.querySelectorAll('.atrak-guide-toc-card[aria-current="location"]').forEach(function (active) {
+                    active.removeAttribute('aria-current');
+                });
+                item.setAttribute('aria-current', 'location');
+
+                if (window.AtrakGuideEffects && typeof window.AtrakGuideEffects.navigate === 'function') {
+                    window.AtrakGuideEffects.navigate(item, destination);
+                } else {
+                    try {
+                        destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } catch (error) {
+                        destination.scrollIntoView(true);
+                    }
+                }
+            });
+
+            list.appendChild(item);
+        });
+
+        const layout = container.querySelector('.atrak-site-guide > .atrak-guide-layout');
+        const guideContent = layout && layout.querySelector('.atrak-guide-content');
+        if (layout && guideContent) {
+            layout.insertBefore(toc, guideContent);
+        } else {
+            const hero = container.querySelector('.atrak-site-guide > .atrak-guide-hero');
+            if (hero) hero.insertAdjacentElement('afterend', toc);
+            else container.insertBefore(toc, container.firstChild);
+        }
         return;
     }
-
-
-    /*
-     * برای هر عنوان یک ID اختصاص بده
-     */
-    validHeadings.forEach(function (heading, index) {
-
-        heading.id = 'atrak-toc-heading-' + index;
-
-    });
-
-
-    /*
-     * ساخت فهرست مطالب
-     */
-    const toc = document.createElement('aside');
-
-    toc.className = 'atrak-table-of-contents';
-
 
     toc.innerHTML = `
         <div class="atrak-toc-header">
             <span class="atrak-toc-icon">☰</span>
             <span>فهرست مطالب</span>
         </div>
-
         <div class="atrak-toc-list"></div>
     `;
 
-
     const list = toc.querySelector('.atrak-toc-list');
-
-
-    /*
-     * ساخت آیتم‌های فهرست
-     */
     validHeadings.forEach(function (heading) {
-
         const item = document.createElement('button');
-
         item.type = 'button';
-
         item.className = 'atrak-toc-item';
-
         item.textContent = heading.textContent.trim();
-
-
         item.addEventListener('click', function () {
-
             heading.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start'
             });
-
         });
-
-
         list.appendChild(item);
-
     });
 
-
-    /*
-     * فهرست مطالب در ابتدای مطلب قرار می‌گیرد
-     */
-    container.insertBefore(
-        toc,
-        container.firstChild
-    );
+    container.insertBefore(toc, container.firstChild);
 }
-
 function renderCurrentView() {
 
     const container =
@@ -10474,22 +10442,7 @@ views['site-guide'] = `
   </header>
 
   <div class="atrak-guide-layout">
-    <aside class="atrak-guide-index" aria-label="فهرست راهنمای سایت">
-      <div class="atrak-guide-index-title"><span>فهرست راهنما</span><small>پرش به بخش دلخواه</small></div>
-      <a href="#guide-start">شروع سریع</a>
-      <a href="#guide-header">سربرگ و منوها</a>
-      <a href="#guide-home">صفحه اصلی</a>
-      <a href="#guide-education">مقاطع و مسیرهای تحصیلی</a>
-      <a href="#guide-lms">سامانه دانش‌آموزی و LMS</a>
-      <a href="#guide-resources">منابع و محتوای درسی</a>
-      <a href="#guide-exams">آزمون و تمرین</a>
-      <a href="#guide-tools">ابزارهای هوشمند و آزمایشگاه</a>
-      <a href="#guide-news">اخبار، اطلاعیه‌ها و وضعیت مدرسه</a>
-      <a href="#guide-store">اشتراک‌ها و حساب کاربری</a>
-      <a href="#guide-communication">مشاوره و پشتیبانی</a>
-      <a href="#guide-other">سایر صفحات و امکانات</a>
-      <a href="#guide-admin">امکانات مدیریت</a>
-    </aside>
+    
 
     <div class="atrak-guide-content">
       <section class="atrak-guide-start" id="guide-start">
