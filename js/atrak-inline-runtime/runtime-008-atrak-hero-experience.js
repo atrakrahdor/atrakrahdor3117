@@ -250,8 +250,8 @@
       var spring = 600, damping = 48.9;
       var ax = (targetX - state.flowX) * spring - state.flowVX * damping;
       var ay = (targetY - state.flowY) * spring - state.flowVY * damping;
-      state.flowVX = Math.max(-1600, Math.min(1600, state.flowVX + ax * step));
-      state.flowVY = Math.max(-1600, Math.min(1600, state.flowVY + ay * step));
+      state.flowVX = Math.max(-4800, Math.min(4800, state.flowVX + ax * step));
+      state.flowVY = Math.max(-4800, Math.min(4800, state.flowVY + ay * step));
       state.flowX += state.flowVX * step;
       state.flowY += state.flowVY * step;
 
@@ -382,7 +382,7 @@
       pctx.globalCompositeOperation=lightMode?'screen':'lighter';
 
       distant.forEach(function(d){
-        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?7:11);
+        var pos = flowPoint(d,{x:d.x*W,y:d.y*H},dt,W<650?21:33);
         var sprite = starSprites[d.z>.68?0:2] || starSprites[0];
         var diameter = Math.max(2.2,Math.min(7.2,d.size*3.7));
         pctx.globalAlpha=d.alpha*(.74+.26*Math.sin(time*.0007+d.phase));
@@ -399,7 +399,7 @@
         var y=Math.sin(a)*orbitRadius+part.y*.16;
         var z=part.z+Math.sin((time%1000000)*.00024+part.phase)*.018;
         var pos=project(x,y,z,spin*.3);
-        pos=flowPoint(part,pos,dt,W<650?24:(W<1050?38:46));
+        pos=flowPoint(part,pos,dt,W<650?72:(W<1050?114:138));
         var tw=.58+.42*Math.sin((time%1000000)*(.00065+part.twinkle*.00025)+part.phase);
         var alpha=Math.min(1,part.alpha*tw*(.62+pos.scale*.42));
         var size=part.size*pos.scale*(.78+tw*.38);
