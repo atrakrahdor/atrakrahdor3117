@@ -136,35 +136,12 @@
 
   function navigate(card,heading) {
     if (!card || !heading) return;
-    var target=heading.closest('.atrak-guide-section,.atrak-guide-start')||heading;
-    if (!motionAllowed() || typeof document.startViewTransition!=='function') {
-      scrollToTarget(card,target);
-      return;
-    }
-    var transition;
-    try {
-      card.style.viewTransitionName='atrak-guide-nav-source';
-      transition=document.startViewTransition(function(){
-        card.style.viewTransitionName='none';
-        target.style.viewTransitionName='atrak-guide-nav-target';
-        target.classList.add('is-guide-target');
-        target.scrollIntoView({behavior:'instant',block:'start'});
-      });
-    } catch (error) {
-      card.style.removeProperty('view-transition-name');
-      scrollToTarget(card,target);
-      return;
-    }
-    transition.finished.then(function(){
-      card.style.removeProperty('view-transition-name');
-      target.style.removeProperty('view-transition-name');
-      window.setTimeout(function(){target.classList.remove('is-guide-target');},850);
-    }).catch(function(){
-      card.style.removeProperty('view-transition-name');
-      target.style.removeProperty('view-transition-name');
-      target.classList.remove('is-guide-target');
-    });
+    var target = heading.matches && heading.matches('.atrak-guide-section,.atrak-guide-start')
+      ? heading
+      : (heading.closest && heading.closest('.atrak-guide-section,.atrak-guide-start')) || heading;
+    scrollToTarget(card,target);
   }
+
 
   function bindCard(card) {
     if (!card || boundCards.has(card)) return;
