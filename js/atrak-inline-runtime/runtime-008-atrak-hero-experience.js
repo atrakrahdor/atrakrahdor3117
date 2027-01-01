@@ -80,14 +80,14 @@
         center.x = b.left + b.width / 2 - a.left;
         center.y = b.top + b.height / 2 - a.top;
       } else {
-        center.x = W * .30; center.y = H * .47;
+        center.x = W * .5; center.y = H * .48;
       }
-      var edge = Math.max(18, Math.min(34, W * .02));
-      var freeX = Math.max(34, Math.min(center.x - edge, W - center.x - edge));
+      /* Fit a genuine 360-degree galaxy around the emblem with equal clearance. */
+      var edge = Math.max(18, Math.min(30, W * .022));
+      var freeX = Math.max(30, Math.min(center.x - edge, W - center.x - edge));
       var freeY = Math.max(28, Math.min(center.y - edge, H - center.y - edge));
-      /* A broad, symmetric galactic volume with enough vertical body to avoid a flattened banana. */
-      center.rx = Math.max(26, Math.min(freeX * .70, (freeY / .70) * .70));
-      center.ry = center.rx * .70;
+      center.rx = Math.max(24, freeX * .91);
+      center.ry = Math.max(22, Math.min(freeY * .90, center.rx * .78));
     }
 
     function buildField() {
@@ -96,66 +96,83 @@
       var cores = navigator.hardwareConcurrency || 4;
       var count = mobile ? 1500 : (W < 1050 ? 3600 : (cores <= 4 ? 5200 : 6400));
       var arms = 8;
-      var coreCount = Math.floor(count * .12);
-      var armStarCount = count - coreCount;
-      var perArmCount = Math.ceil(armStarCount / arms);
+      var coreCount = Math.floor(count * .10);
+      var haloCount = Math.floor(count * .10);
+      var armStarCount = count - coreCount - haloCount;
 
-      /* Each arm gets the same number of stars in every radial band.
-         Stratified radius sampling removes random clumps while preserving the logarithmic spiral. */
-      for (var i = 0; i < count; i++) {
-        var isCore = i < coreCount;
-        var arm = isCore ? (i % arms) : ((i - coreCount) % arms);
-        var slot = isCore ? 0 : Math.floor((i - coreCount) / arms);
-        var radialUnit = isCore ? 0 : Math.min(.999, (slot + .16 + rand() * .68) / perArmCount);
-        var radius = isCore
-          ? .012 + Math.sqrt(rand()) * .205
-          : .225 + radialUnit * 1.18;
-        var baseAngle = arm * Math.PI * 2 / arms;
-        var pitch = .295;
-        var spiralTurns = Math.log((radius + .075) / .075) / pitch;
-        var interArm = !isCore && rand() < .025;
-        var armScatter = isCore ? 0 : (.007 + radius * .010 + (interArm ? .026 : 0));
-        var theta = isCore
-          ? rand() * Math.PI * 2
-          : baseAngle + spiralTurns + gauss(rand) * armScatter;
-        radius = Math.max(.008, radius + (isCore ? 0 : gauss(rand) * (.0015 + radius * .003)));
-        var spread = isCore ? .014 + radius * .022 : .010 + radius * .020;
+      function makeStar(radius, angle, arm, core, diffuse) {
         var color = Math.floor(rand() * palette.length);
         var special = rand();
-
-        particles.push({
-          r: radius, a: theta, arm: arm,
-          y: gauss(rand) * spread,
-          z: gauss(rand) * (isCore ? .085 : (.075 + radius * .17)),
-          size: lightMode
-            ? (isCore ? .58 + Math.pow(rand(),1.6)*1.72 : .50 + Math.pow(rand(),1.65)*1.92)
-            : (isCore ? .66 + Math.pow(rand(),1.6)*1.98 : .50 + Math.pow(rand(),1.65)*2.08),
-          alpha: lightMode ? (isCore ? .54 + rand()*.38 : .47 + rand()*.47) : (isCore ? .56 + rand()*.40 : .49 + rand()*.49),
-          color: color, phase: rand() * Math.PI * 2,
+        var size = core
+          ? (lightMode ? .62 + Math.pow(rand(),1.55)*1.52 : .72 + Math.pow(rand(),1.55)*1.82)
+          : diffuse
+            ? (lightMode ? .34 + Math.pow(rand(),1.7)*.92 : .38 + Math.pow(rand(),1.7)*1.18)
+            : (lightMode ? .48 + Math.pow(rand(),1.65)*1.74 : .52 + Math.pow(rand(),1.65)*2.02);
+        var alpha = core
+          ? (lightMode ? .58 + rand()*.34 : .62 + rand()*.36)
+          : diffuse
+            ? (lightMode ? .12 + rand()*.15 : .16 + rand()*.22)
+            : (lightMode ? .45 + rand()*.48 : .49 + rand()*.49);
+        var thickness = core ? .10 : diffuse ? (.10 + radius*.11) : (.075 + radius*.16);
+        return {
+          r: radius, a: angle, arm: arm,
+          y: gauss(rand) * (core ? .016 + radius*.018 : diffuse ? .022 + radius*.018 : .012 + radius*.021),
+          z: gauss(rand) * thickness,
+          size: size, alpha: alpha, color: color, phase: rand() * Math.PI * 2,
           twinkle: .45 + rand() * 2.1,
-          speed: .035 + (1 - radius / 1.2) * .095,
+          speed: .035 + (1 - radius / 1.4) * .095,
           direction: 1,
-          glow: special > .963, flare: special > .991,
-          diffuse: interArm, seed: rand() * 6.28, core: isCore,
+          glow: special > (diffuse ? .989 : .963),
+          flare: special > (diffuse ? .997 : .991),
+          diffuse: !!diffuse, seed: rand() * 6.28, core: !!core,
           flowX: 0, flowY: 0, flowVX: 0, flowVY: 0,
           drawX: 0, drawY: 0
-        });
+        };
       }
 
-      /* Nebula dust follows the same evenly spaced eight-arm structure. */
-      var dustCount = lightMode ? (mobile ? 34 : 82) : (mobile ? 96 : 280);
+      /* Compact nucleus. */
+      for (var c = 0; c < coreCount; c++) {
+        var coreRadius = .008 + Math.sqrt(rand()) * .19;
+        particles.push(makeStar(coreRadius, rand() * Math.PI * 2, c % arms, true, false));
+      }
+
+      /* A faint, stratified 360-degree halo fills every side equally without erasing the arms. */
+      for (var h = 0; h < haloCount; h++) {
+        var haloAngle = ((h + .18 + rand() * .64) / haloCount) * Math.PI * 2;
+        var haloRadius = .16 + Math.pow(rand(), .72) * 1.20;
+        particles.push(makeStar(haloRadius, haloAngle, h % arms, false, true));
+      }
+
+      /* Equal populations in all eight arms, with a complete radial distribution in each one. */
+      var basePerArm = Math.floor(armStarCount / arms);
+      var extraArms = armStarCount % arms;
+      for (var arm = 0; arm < arms; arm++) {
+        var armCount = basePerArm + (arm < extraArms ? 1 : 0);
+        for (var slot = 0; slot < armCount; slot++) {
+          var radialUnit = (slot + rand()) / armCount;
+          var radius = .16 + Math.pow(radialUnit, .94) * 1.22;
+          var spiralAngle = Math.log((radius + .16) / .32) / .52;
+          var armWidth = .013 + radialUnit * .035;
+          var theta = arm * Math.PI * 2 / arms + spiralAngle + gauss(rand) * armWidth;
+          radius = Math.max(.01, radius + gauss(rand) * (.002 + radialUnit * .004));
+          particles.push(makeStar(radius, theta, arm, false, false));
+        }
+      }
+
+      /* Nebula filaments use the same balanced eight-arm geometry. */
+      var dustCount = lightMode ? (mobile ? 32 : 80) : (mobile ? 96 : 288);
       var dustPerArm = Math.ceil(dustCount / arms);
       for (var d = 0; d < dustCount; d++) {
-        var haloCloud = (d % 7 === 0);
+        var haloCloud = (d % 6 === 0);
         var dustArm = d % arms;
         var dustSlot = Math.floor(d / arms);
-        var dustUnit = Math.min(.999, (dustSlot + .18 + rand() * .64) / dustPerArm);
-        var dr = .22 + dustUnit * 1.08;
+        var dustUnit = Math.min(.999, (dustSlot + rand()) / dustPerArm);
+        var dr = .16 + dustUnit * 1.16;
         var da = haloCloud
           ? rand() * Math.PI * 2
           : dustArm * Math.PI * 2 / arms
-            + Math.log((dr + .075) / .075) / .295
-            + gauss(rand) * (.032 + dr * .014);
+            + Math.log((dr + .16) / .32) / .52
+            + gauss(rand) * (.035 + dr * .018);
         dust.push({
           x: Math.cos(da) * dr,
           y: Math.sin(da) * dr,
@@ -168,6 +185,7 @@
             : (rand() > .78 ? '170,155,255' : (rand() > .42 ? '90,155,255' : '190,215,255'))
         });
       }
+
       var farCount = lightMode ? (mobile ? 220 : 1050) : (mobile ? 300 : (cores <= 4 ? 1150 : 1550));
       for (var f = 0; f < farCount; f++) {
         distant.push({
@@ -178,10 +196,11 @@
           flowX: 0, flowY: 0, flowVX: 0, flowVY: 0
         });
       }
-      for (var q = 0; q < 22; q++) {
-        var a = rand() * 6.28, r = .65 + rand() * .43;
+      for (var q = 0; q < 24; q++) {
+        var a = ((q + rand() * .7) / 24) * Math.PI * 2;
+        var r = .70 + rand() * .38;
         flares.push({
-          x: Math.cos(a) * r, y: Math.sin(a) * r * .58,
+          x: Math.cos(a) * r, y: Math.sin(a) * r * .76,
           z: gauss(rand) * .20, size: 1.2 + rand() * 2.1,
           phase: rand() * 6.28
         });
