@@ -58,8 +58,8 @@
         center.x = W * .30; center.y = H * .47;
       }
       var mobile = W < 650;
-      center.rx = Math.min(W * (mobile ? .49 : .39), mobile ? 260 : 445);
-      center.ry = Math.min(H * (mobile ? .56 : .66), mobile ? 210 : 310);
+      center.rx = Math.min(W * (mobile ? .43 : .31), mobile ? 220 : 345);
+      center.ry = Math.min(H * (mobile ? .48 : .50), mobile ? 178 : 238);
     }
 
     function buildField() {
